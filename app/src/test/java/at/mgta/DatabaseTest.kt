@@ -77,7 +77,7 @@ class DatabaseTest {
                 it.execSQL("INSERT INTO Progress VALUES (1,'test','Aktiv')")
                 it.version = 1
             }
-            fun open() = Room.databaseBuilder(app, UserDb::class.java, name).addMigrations(USER_MIGRATION).build()
+            fun open() = Room.databaseBuilder(app, UserDb::class.java, name).addMigrations(USER_MIGRATION, USER_MIGRATION_3).build()
             val mark = Mark(1, "test", favorite = true, owned = true)
             val db = open()
             db.players().save(mark)

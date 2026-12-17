@@ -20,10 +20,22 @@ class NavigationTest {
         ui.waitUntil(20000) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** Waits until the profile exists and is the selected one, not just typed into the field. */
+    private fun awaitProfile(name: String) {
+        try {
+            ui.waitUntil(20000) { ui.onAllNodes(hasText(name) and hasText("Ausgewählt")).fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: Throwable) {
+            val lib = androidx.lifecycle.ViewModelProvider(ui.activity)[Library::class.java]
+            println("DEBUG error=${lib.error} selected=${lib.selected} profiles=" +
+                kotlinx.coroutines.runBlocking { lib.players.allProfiles() })
+            throw e
+        }
+    }
+
     @Config(qualifiers = "w320dp-h568dp")
     @Test fun compactScreenScrolls() {
-        awaitText("Alles durchsuchen")
-        ui.onNodeWithText("Alles durchsuchen").performScrollTo().performClick()
+        awaitText("Hauptmissionen")
+        ui.onNodeWithText("Entdecken").performClick()
         ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Dienstleistungen"))
         ui.onNodeWithText("Dienstleistungen").assertIsDisplayed().performClick()
         ui.onNodeWithText("‹ Dienstleistungen").performScrollTo().performClick()
@@ -33,8 +45,8 @@ class NavigationTest {
     }
 
     @Test fun linkedModelAndFavorites() {
-        awaitText("Alles durchsuchen")
-        ui.onNodeWithText("Alles durchsuchen").performClick()
+        awaitText("Hauptmissionen")
+        ui.onNodeWithText("Entdecken").performClick()
         ui.onNodeWithText("Fahrzeuge").performClick()
         ui.onNodeWithText("Katalog · Boote").performClick()
         ui.onNodeWithText("Airgator Airboat 09").performClick()
@@ -50,8 +62,8 @@ class NavigationTest {
     }
 
     @Test fun exploreAndTrack() {
-        awaitText("Alles durchsuchen")
-        ui.onNodeWithText("Alles durchsuchen").performClick()
+        awaitText("Hauptmissionen")
+        ui.onNodeWithText("Entdecken").performClick()
         ui.onNode(hasSetTextAction()).performTextInput("Mitchel Auto")
         ui.onNodeWithText("Mitchel Auto Center").performClick()
         ui.onNodeWithText("Grid · X", substring = true).assertDoesNotExist()
@@ -60,26 +72,27 @@ class NavigationTest {
         ui.onNodeWithText("Auf Karte zeigen").performScrollTo().performClick()
         ui.onNodeWithContentDescription("Koordinatengrid", substring = true)
             .performTouchInput { longClick(center) }
+        ui.onNodeWithText("Spielerposition setzen").performClick()
         ui.waitUntil(5000) { ui.onAllNodes(hasText("Löschen") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Löschen").performClick()
         awaitText("Position nicht gesetzt")
         ui.onNodeWithText("Story").performClick()
         ui.onNodeWithText("Prologue").assertDoesNotExist()
-        ui.onNode(isToggleable()).performClick()
+        spoilersOn()
         ui.onNodeWithText("Prologue").performClick()
         ui.onNodeWithText("Erledigt").performClick()
         ui.onNodeWithText("Home").performClick()
-        awaitText("Haupt 1/91   ·   Neben 0/2")
+        awaitText("1/91")
     }
 
     @Test fun closeGapOnlyAfterConfirmation() {
-        awaitText("Zur Story")
+        awaitText("Hauptmissionen")
         ui.onNodeWithText("Mein Spiel").performClick()
-        ui.onNode(hasSetTextAction()).performTextInput("Lückentest")
-        ui.onNodeWithText("Profil anlegen").performClick()
-        awaitText("Lückentest")
+        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput("Lückentest")
+        ui.onNodeWithText("Profil anlegen").performScrollTo().performClick()
+        awaitProfile("Lückentest")
         ui.onNodeWithText("Story").performClick()
-        ui.onNode(isToggleable()).performClick()
+        spoilersOn()
         ui.onNodeWithText("Gear Up").performScrollTo().performClick()
         ui.onNodeWithText("Aktiv").performClick()
         ui.onNodeWithText("Frühere Missionen offen").assertExists()
@@ -103,13 +116,13 @@ class NavigationTest {
     }
 
     @Test fun previewBeforeConfirming() {
-        awaitText("Zur Story")
+        awaitText("Hauptmissionen")
         ui.onNodeWithText("Mein Spiel").performClick()
-        ui.onNode(hasSetTextAction()).performTextInput("Übernahme")
-        ui.onNodeWithText("Profil anlegen").performClick()
-        awaitText("Übernahme")
+        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput("Übernahme")
+        ui.onNodeWithText("Profil anlegen").performScrollTo().performClick()
+        awaitProfile("Übernahme")
         ui.onNodeWithText("Story").performClick()
-        ui.onNode(isToggleable()).performClick()
+        spoilersOn()
         ui.onNodeWithText("Spielstand übernehmen").performClick()
         ui.onNodeWithText("Gear Up").performClick()
         ui.onNodeWithText("Alle vorherigen Hauptmissionen auswählen").performClick()
@@ -141,13 +154,21 @@ class NavigationTest {
     }
 
     private fun newProfile(name: String) {
-        awaitText("Zur Story")
+        awaitText("Hauptmissionen")
         ui.onNodeWithText("Mein Spiel").performClick()
-        ui.onNode(hasSetTextAction()).performTextInput(name)
-        ui.onNodeWithText("Profil anlegen").performClick()
-        awaitText(name)
+        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput(name)
+        ui.onNodeWithText("Profil anlegen").performScrollTo().performClick()
+        awaitProfile(name)
         ui.onNodeWithText("Story").performClick()
-        ui.onNode(isToggleable()).performClick()
+        spoilersOn()
+    }
+
+    /** Spoilers are stored per profile and the test database outlives a single test, so only switch them on. */
+    private fun spoilersOn() {
+        ui.waitForIdle()
+        if (ui.onAllNodes(isToggleable() and isOff()).fetchSemanticsNodes().isNotEmpty())
+            ui.onNode(isToggleable()).performClick()
+        ui.waitUntil(5000) { ui.onAllNodes(isToggleable() and isOn()).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun homeAndStoryShareProgress() {
@@ -161,13 +182,13 @@ class NavigationTest {
         awaitText("▶ Aktuelle Hauptmission")
         ui.onNodeWithText("Gesamt  ·  Haupt 33/91   ·   Neben 0/2").assertExists()
         ui.onNodeWithText("Home").performClick()
-        awaitText("Haupt 33/91   ·   Neben 0/2")
-        ui.onNodeWithText("▶ Aktuelle Hauptmission").performScrollTo().assertExists()
+        awaitText("33/91")
+        ui.onNodeWithText("▶ Aktuelle Hauptmission", substring = true).performScrollTo().assertExists()
         ui.onNodeWithText("Welcome to Vice City").performScrollTo().performClick()
         ui.onNodeWithText("Erledigt").performClick()
         ui.waitUntil(5000) { ui.onAllNodes(hasText("Erledigt") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("‹ Zurück").performClick()
-        awaitText("Haupt 34/91   ·   Neben 0/2")
+        awaitText("34/91")
         ui.onNodeWithText("Keine aktive Hauptmission").performScrollTo().assertExists()
         ui.onNodeWithText("Welcome to Vice City").assertDoesNotExist()
         ui.onNodeWithText("Story").performClick()
@@ -179,9 +200,9 @@ class NavigationTest {
         newProfile("Hilfe")
         ui.onNodeWithText("Gone Fishing").performScrollTo().performClick()
         ui.onNodeWithText("Auftraggeber · Cal Hampton").performScrollTo().assertExists()
-        ui.onNodeWithText("Ziel (englisch)", substring = true).assertDoesNotExist()
+        ui.onNodeWithText("Kingfishers").assertDoesNotExist()
         ui.onNodeWithText("Stufe 1 öffnen", substring = true).performScrollTo().performClick()
-        ui.onNodeWithText("Ziel (englisch) · Kingfishers").performScrollTo().assertExists()
+        ui.onNodeWithText("Kingfishers").performScrollTo().assertExists()
         ui.onNodeWithText("Hauptziele").assertDoesNotExist()
         ui.onNodeWithText("Stufe 2 öffnen", substring = true).performScrollTo().performClick()
         ui.onNodeWithText("Hauptziele").performScrollTo().assertExists()
@@ -207,26 +228,31 @@ class NavigationTest {
     }
 
     @Test fun cheatsAndCompletion() {
-        awaitText("Zur Story")
-        ui.onNodeWithText("Mein Spiel").performClick()
-        ui.onNodeWithText("Cheats und 100-%-Kriterien", substring = true).performScrollTo().assertExists()
-        ui.onNodeWithText("Story").performClick()
-        ui.onNode(isToggleable()).performClick()
+        awaitText("Hauptmissionen")
+        newProfile("Cheattest")
         ui.onNodeWithText("Mein Spiel").performClick()
         ui.onNodeWithText("Cheats").performScrollTo().performClick()
         ui.onNodeWithText("61 Cheats · 19 mit gemeldeter Eingabe · 42 unvollständig").assertExists()
         ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("\$250,000"))
         ui.onNodeWithText("\$250,000").performClick()
-        ui.onNodeWithText("⊘ Noch gesperrt").performScrollTo().assertExists()
-        ui.onNodeWithText("↑ → ↓ ← ↑ ← ↓ →").assertDoesNotExist()
+        ui.onNodeWithText("Gibt dir sofort 250.000 \$").performScrollTo().assertExists()
+        ui.onNodeWithText("Noch gesperrt").performScrollTo().assertExists()
+        ui.onNodeWithText("Lesbar:", substring = true).assertDoesNotExist()
         ui.onNodeWithText("Gemeldete Eingabe anzeigen").performScrollTo().performClick()
-        ui.onNodeWithText("↑ → ↓ ← ↑ ← ↓ →").performScrollTo().assertExists()
+        ui.onNodeWithText("Lesbar: hoch, rechts, runter, links, hoch, links, runter, rechts").performScrollTo().assertExists()
+        ui.onNodeWithText("Xbox").performClick()
+        ui.onNodeWithText("LB + RB", substring = true).assertExists()
+        ui.onNodeWithText("Daten & Quellen anzeigen").performScrollTo().performClick()
+        ui.onNodeWithText("Hinweis · Instantly gives you \$250,000").performScrollTo().assertExists()
         ui.onNodeWithText("‹ Zurück").performClick()
-        ui.onNodeWithText("‹ Cheats").performClick()
+        ui.onNodeWithText("Mit Eingabe").performClick()
+        ui.onNodeWithText("‹ Zurück").performClick()
         ui.onNodeWithText("100 % Spielfortschritt").performScrollTo().performClick()
         ui.onNodeWithText("Erfüllte 100-%-Kriterien · 0 von 35").assertExists()
-        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Vaults Hit"))
-        ui.onNodeWithText("Vaults Hit").performClick()
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Banküberfälle"))
+        ui.onAllNodesWithText("Fundorte in der App als gefunden markiert").onFirst().assertExists()
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Geknackte Tresorräume"))
+        ui.onNodeWithText("Geknackte Tresorräume").performClick()
         ui.onNodeWithText("Als erfüllt bestätigen").performScrollTo().performClick()
         awaitText("✓ Erfüllt (bestätigt)")
         ui.onNodeWithText("‹ Zurück").performClick()
@@ -236,10 +262,11 @@ class NavigationTest {
 
     @Config(qualifiers = "w320dp-h568dp", fontScale = 1.5f)
     @Test fun largeFontMissionDetails() {
-        awaitText("Zur Story")
+        awaitText("Hauptmissionen")
         ui.onNodeWithText("Story").performClick()
-        ui.onNode(isToggleable()).performClick()
-        ui.onNodeWithText("Prologue").performScrollTo().performClick()
+        spoilersOn()
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Prologue"))
+        ui.onNodeWithText("Prologue").performClick()
         ui.onNodeWithText("Missionshilfe").performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("Stufe 2 öffnen", substring = true).performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("☆ Zu Favoriten").performScrollTo().assertIsDisplayed()
@@ -247,8 +274,8 @@ class NavigationTest {
 
     @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     @Test fun mapSheet() {
-        awaitText("Alles durchsuchen")
-        ui.onNodeWithText("Alles durchsuchen").performClick()
+        awaitText("Hauptmissionen")
+        ui.onNodeWithText("Entdecken").performClick()
         ui.onNode(hasSetTextAction()).performTextInput("Mitchel Auto")
         ui.onNodeWithText("Mitchel Auto Center").performClick()
         ui.onNodeWithText("Auf Karte zeigen").performClick()
@@ -290,5 +317,51 @@ class NavigationTest {
         ui.onNodeWithText("Keine").performScrollTo().performClick()
         ui.onNodeWithText("Fertig · 0 Orte").performClick()
         awaitText("0 Orte · unbestätigt")
+    }
+
+    @Test fun dashboardMarkersNearbyAndHistory() {
+        newProfile("Nähetest")
+        ui.onNodeWithText("Home").performClick()
+        awaitText("Hauptmissionen")
+        ui.onNodeWithText("Position setzen").assertExists()
+        ui.onNodeWithText("Alles durchsuchen").assertDoesNotExist()
+        awaitText("Mission auswählen")
+        ui.onNodeWithText("Keine aktive Hauptmission").assertExists()
+        ui.onNodeWithText("Karte").performClick()
+        val grid = ui.onNodeWithContentDescription("Koordinatengrid", substring = true)
+        grid.performTouchInput { longClick(center) }
+        ui.onNodeWithText("Eigenen Marker erstellen").performClick()
+        ui.onNode(hasSetTextAction() and hasText("Name")).performTextInput("Testmarker")
+        ui.onNodeWithText("Geheimnis").performClick()
+        ui.onNodeWithText("Speichern").performClick()
+        grid.performTouchInput { longClick(center) }
+        ui.onNodeWithText("Spielerposition setzen").performClick()
+        awaitText("Nähe")
+        ui.onNodeWithText("Home").performClick()
+        awaitText("Alle anzeigen ›")
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Eigene Marker"))
+        ui.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+        ui.onAllNodesWithText("Alle anzeigen ›").onFirst().performScrollTo().performClick()
+        awaitText("Erledigte ausblenden")
+        ui.onNodeWithText("Alle").performClick()
+        ui.onNodeWithText("◆ Eigene Marker").performScrollTo().performClick()
+        ui.onNode(hasText("◆ Eigene Marker") and isSelected()).assertExists()
+        // Ranking runs off the main thread, which Compose idling does not track; distance 0 puts the marker first.
+        awaitText("Testmarker")
+        ui.onNodeWithText("Testmarker").performClick()
+        ui.onNodeWithText("Eigener Marker").assertExists()
+        ui.onNodeWithText("Abbrechen").performClick()
+        ui.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+        ui.onNodeWithText("‹ Zurück").performClick()
+        ui.onNodeWithText("Entdecken").performClick()
+        ui.onNode(hasSetTextAction()).performTextInput("Mitchel Auto")
+        ui.onNodeWithText("Mitchel Auto Center").performClick()
+        ui.onNodeWithText("Home").performClick()
+        awaitText("Hauptmissionen")
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Verlauf anzeigen ›"))
+        ui.onNodeWithText("Verlauf anzeigen ›").performClick()
+        ui.onNodeWithText("Mitchel Auto Center").assertExists()
+        ui.onNodeWithText("Entfernen").performClick()
+        awaitText("Noch nichts angesehen.")
     }
 }

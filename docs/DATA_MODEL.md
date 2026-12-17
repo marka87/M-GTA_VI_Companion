@@ -1,5 +1,13 @@
 # Datenmodell
 
+## Implementiert in Version 0.5
+
+- `users.db` Version 3. Migration 2 → 3: `Profile.spoilers` (INTEGER, Standard 0), Tabelle `Pin` (id autoincrement, profile, name, note, kind, color, x, y, created, updated, done; Index auf profile) und `Visit` (profile, content, time; Primärschlüssel profile + content, höchstens 30 je Profil). Alle Daten pro Profil, keine Änderung an Spieldaten.
+- `Pin.kind` ist der Name einer festen Kategorie (Ort, Fahrzeug, Waffe, Sammelobjekt, Geheimnis, Erinnerung, Sonstiges), `color` ein Index in eine feste Palette. Koordinaten im Grid `open-map-1024`.
+- Übersetzungen: beim Import ergänzt die App die Payloads um `<feld>De` neben dem unveränderten Original (wie `nameDe` der Open GTA 6 Map), bei Missionszielen `textDe` je Ziel. Einige Regeln setzen auch den Anzeigetitel (100-%-Kriterien) und ergänzen den Suchtext. Regeln, Texte und Muster in `data/translations/de.json`, Prüfsumme in `manifest.json`. Die Datenversion enthält diese Prüfsumme.
+- Sicherung: JSON-Format Version 1 ([BACKUP.md](BACKUP.md)). Wiederherstellung ersetzt alle fünf Nutzertabellen in einer Transaktion (`Players.replaceAll`).
+- Smart Nearby rechnet im Speicher: euklidischer Abstand im Grid, Nähestufen unter 12, 40 und 120 Einheiten. Verfügbarkeit für Fundorte ist mangels Belegen immer „unbekannt“.
+
 ## Implementiert in Version 0.4
 
 - Kein neues Room-Schema. `game.db` v1 speichert zusätzlich 59 Databank-Einträge (`databank:missions:<slug>`). Die Datenversion enthält die SHA-256 des Databank-Pakets und von `story/mission-map.json`. Eine Änderung ersetzt nur die Spieldaten in einer Transaktion. `users.db` bleibt Version 2.

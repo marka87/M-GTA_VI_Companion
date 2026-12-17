@@ -67,7 +67,15 @@ Bei geänderter Prüfsumme bricht das Skript ab. Änderungen dann prüfen, Manif
 
 [guide/notes.json](guide/notes.json) enthält eigene deutsche Kurzfassungen zu Cheats und 100 % mit Quellen sowie die Verknüpfung von 7 Kriterien mit Fundortkategorien gleicher Gesamtzahl.
 
-## 6. Importregeln / überprüfbare Tests
+## 6. Deutsche Übersetzungen
+
+[translations/de.json](translations/de.json) enthält Regeln (Quelle, Feld, Modus), exakte Übersetzungen und wenige Muster mit Platzhaltern (`{1}`) für gleich aufgebaute Sätze. `python -I tools/translations.py` liest alle Quelltexte, prüft, dass jeder übersetzt ist und keine Übersetzung veraltet ist, und schreibt [translations/manifest.json](translations/manifest.json) mit Prüfsumme und Abdeckung. Die App lehnt eine Übersetzungsdatei mit abweichender Prüfsumme ab. Fehlende Texte listet `python -I tools/translations.py --missing fehlend.json`.
+
+## 7. Datenupdates
+
+Jedes Paket hat ein Manifest mit Schemaversion, Dateiliste und SHA-256. Die App baut daraus ihre Datenversion. Ändert sie sich, werden alle Pakete validiert und `game.db` in einer Transaktion ersetzt. Nutzerdaten bleiben unverändert, auch Einträge zu entfallenen IDs. Neue Pakete werden nur mit der APK ausgeliefert.
+
+## 8. Importregeln / überprüfbare Tests
 
 - Manifest schemaVersion und Dateiliste prüfen. Alle Part-Dateien vollständig lesen und Anzahl, stabile IDs, Kategoriebezug, Koordinaten und Aliasreferenzen validieren.
 - Transaktionale Aktualisierung; bei Fehler alte Daten behalten. Nutzerfortschritt getrennt. IDs niemals aus Name/Index ableiten.

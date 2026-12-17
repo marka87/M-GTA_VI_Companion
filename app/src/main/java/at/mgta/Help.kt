@@ -1,7 +1,13 @@
 package at.mgta
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,7 +62,7 @@ fun MissionGuide(item: Entry, index: DiscoverIndex, play: Play, open: (Entry) ->
     Text(if (item.optional()) "Nebenmission · optional" else "Hauptmission")
     fact("protagonists")?.let { Text("Spielbare Charaktere · $it") }
     fact("giver")?.let { Text("Auftraggeber · $it") }
-    data.value("note")?.let { Caption("Quellenhinweis (englisch) · $it") }
+    data.de("note")?.let { Field("Quellenhinweis", it) }
     if (fact("protagonists") != null || fact("giver") != null) Caption("Laut GTA 6 Databank nach GTA Wiki")
 
     Heading("⟵ Voraussetzungen")
@@ -78,12 +84,12 @@ fun MissionGuide(item: Entry, index: DiscoverIndex, play: Play, open: (Entry) ->
         MissionLinks(disputed, index, play, open)
     }
 
-    val target = fact("target")
+    val target = bank?.de("target")
     val objectives = atlas?.optJSONArray("objectives")?.objects().orEmpty()
     val places = data.strings("locations").mapNotNull(index::entry)
     val rewards = listOf("reward" to "Belohnung", "rewardContent" to "Freigeschaltete Inhalte",
         "rewardAbilities" to "Fähigkeiten", "rewardAchievements" to "Erfolge")
-        .mapNotNull { (key, label) -> fact(key)?.let { label to it } }
+        .mapNotNull { (key, label) -> bank?.de(key)?.let { label to it } }
     val unlocks = play.graph.unlocks[item.id].orEmpty()
     val levels = listOf(target != null, objectives.isNotEmpty() || fact("location") != null || places.isNotEmpty(),
         rewards.isNotEmpty() || unlocks.isNotEmpty())
@@ -96,18 +102,18 @@ fun MissionGuide(item: Entry, index: DiscoverIndex, play: Play, open: (Entry) ->
         Caption("Stufe 0 · spoilerfrei: Allgemeines, Status und Voraussetzungen.")
         if (level >= 1 && levels[0]) {
             Bold("Stufe 1 · ${names[0]}")
-            Text("Ziel (englisch) · $target")
+            Field("Ziel", target!!)
             Caption("GTA 6 Databank nach GTA Wiki")
         }
         if (level >= 2 && levels[1]) {
             Bold("Stufe 2 · ${names[1]}")
             for ((optional, group) in objectives.groupBy { it.getBoolean("optional") }.toSortedMap()) {
                 Text(if (optional) "Optionale Ziele" else "Hauptziele", fontWeight = FontWeight.SemiBold)
-                group.forEach { Text("• " + it.getString("text")) }
+                group.forEach { Text("• " + it.de("text")) }
             }
-            if (objectives.isNotEmpty()) Caption("GTA Atlas · Ziele englisch, aus Videoquellen")
-            fact("location")?.let {
-                Text("Orte (englisch) · $it")
+            if (objectives.isNotEmpty()) Caption("GTA Atlas · Ziele aus Videoquellen, deutsche Übersetzung")
+            bank?.de("location")?.let {
+                Field("Orte", it)
                 Caption("GTA 6 Databank nach GTA Wiki")
             }
             for (place in places) {
@@ -119,7 +125,7 @@ fun MissionGuide(item: Entry, index: DiscoverIndex, play: Play, open: (Entry) ->
             Bold("Stufe 3 · ${names[2]}")
             if (rewards.isNotEmpty()) {
                 Text("Belohnungen", fontWeight = FontWeight.SemiBold)
-                rewards.forEach { (label, value) -> Text("$label (englisch) · $value") }
+                rewards.forEach { (label, value) -> Field(label, value) }
                 Caption("GTA 6 Databank nach GTA Wiki. Fehlende Angaben bedeuten nicht, dass es keine Belohnung gibt.")
             }
             if (unlocks.isNotEmpty()) {
@@ -157,71 +163,145 @@ fun Counterpart(item: Entry, index: DiscoverIndex, open: (Entry) -> Unit) {
         else "Mögliche Entsprechung · unsicher", Group.Main) { open(pair.first) }
 }
 
-@Composable
-fun CheatInfo(item: Entry, index: DiscoverIndex, play: Play) {
-    val data = remember(item) { JSONObject(item.payload) }
-    var reveal by rememberSaveable(item.id) { mutableStateOf(false) }
-    var notes by rememberSaveable(item.id) { mutableStateOf(false) }
-    data.value("hint")?.let { Text("Wirkung (englisch) · $it") }
-    val requires = data.value("requires")
-    requires?.let { Text("Freischaltung (englisch) · $it") }
-    val state = when {
+/** Story gate (Shipmind and GTA Atlas) and the individual challenge (GTA Atlas after one guide) are separate. */
+fun cheatState(item: Entry, play: Play, marks: Map<String, Mark>): Availability {
+    val requires = JSONObject(item.payload).value("requires")
+    return when {
         !play.storyDone -> Availability.Gesperrt
-        requires == "Complete the story" -> Availability.Verfügbar
+        requires == null || requires == "Complete the story" || marks[item.id]?.completed == true -> Availability.Verfügbar
         else -> Availability.Teilweise
     }
-    Text("${state.mark} ${state.label}")
-    Caption(when (state) {
-        Availability.Gesperrt -> "Hauptstory laut Spielstand nicht abgeschlossen."
-        Availability.Teilweise -> "Story abgeschlossen. Die eigene Herausforderung wird nicht erfasst."
-        else -> "Laut Spielstand und Quelle freigeschaltet."
-    })
-    val sequence = data.value("sequence")
-    if (sequence == null) Text("Eingabe unbekannt · Eintrag unvollständig", color = rose)
-    else {
-        OutlinedButton(onClick = { reveal = !reveal }) {
-            Text(if (reveal) "Eingabe verbergen" else "Gemeldete Eingabe anzeigen")
+}
+
+private val platforms = listOf("PlayStation" to "L1 + R1", "Xbox" to "LB + RB")
+
+/** Reported D-pad sequence as symbols plus a readable text for screen readers. */
+@Composable
+fun Sequence(sequence: String) {
+    var platform by rememberSaveable { mutableIntStateOf(0) }
+    Row(horizontalArrangement = gap) {
+        platforms.forEachIndexed { i, (name, _) -> FilterChip(platform == i, { platform = i }, { Text(name) }) }
+    }
+    Text("Handy öffnen, ${platforms[platform].second} halten, dann Steuerkreuz:")
+    FlowRow(Modifier.clearAndSetSemantics { contentDescription = "Steuerkreuz: " + spoken(sequence) },
+        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        arrows(sequence).split(' ').forEach { arrow ->
+            Surface(shape = RoundedCornerShape(8.dp), color = line) {
+                Text(arrow, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.titleLarge)
+            }
         }
-        if (reveal) {
-            Text(arrows(sequence), style = MaterialTheme.typography.titleLarge)
-            Caption("Steuerkreuz: " + spoken(sequence))
-            Caption("Gemeldet von GamesRadar, übernommen von GTA Atlas, nicht getestet.")
+    }
+    Caption("Lesbar: " + spoken(sequence))
+}
+
+@Composable
+fun CheatInfo(item: Entry, index: DiscoverIndex, play: Play, marks: Map<String, Mark>) {
+    val data = remember(item) { JSONObject(item.payload) }
+    var reveal by rememberSaveable(item.id) { mutableStateOf(false) }
+    data.de("hint")?.let { Section("Wirkung") { Text(it) } }
+    val requires = data.value("requires")
+    val challenge = requires != null && requires != "Complete the story"
+    val confirmed = marks[item.id]?.completed == true
+    Section("Freischaltung") {
+        if (play.storyDone) State("✓", "Story-Voraussetzung erfüllt", Tone.Done)
+        else State("⊘", "Story-Voraussetzung offen · Hauptstory laut Spielstand nicht abgeschlossen", Tone.Warn)
+        Caption("Cheat-Menü erst nach der Hauptstory laut Shipmind und GTA Atlas.")
+        if (challenge) {
+            Field("Herausforderung", data.de("requires")!!)
+            if (confirmed) State("✓", "Freischaltung selbst bestätigt", Tone.Done)
+            else State("?", "Herausforderung wird nicht erfasst · selbst bestätigen", Tone.Neutral)
+            Caption("Laut GTA Atlas nach einem einzelnen Guide (GamesRadar).")
         }
+    }
+    val state = cheatState(item, play, marks)
+    Section("Persönlicher Status") {
+        State(state.mark, if (state == Availability.Gesperrt) "Noch gesperrt" else state.label, when (state) {
+            Availability.Verfügbar -> Tone.Done
+            Availability.Gesperrt -> Tone.Warn
+            else -> Tone.Neutral
+        })
+    }
+    Section("Eingabe") {
+        val sequence = data.value("sequence")
+        if (sequence == null) State("?", "Eingabe unbekannt · Eintrag unvollständig", Tone.Neutral)
+        else {
+            OutlinedButton(onClick = { reveal = !reveal }) {
+                Text(if (reveal) "Eingabe verbergen" else "Gemeldete Eingabe anzeigen")
+            }
+            if (reveal) {
+                Sequence(sequence)
+                State("!", "Gemeldet von GamesRadar, übernommen von GTA Atlas, nicht unabhängig bestätigt.", Tone.Warn)
+            }
+        }
+        Field("Plattform", "PlayStation 5 und Xbox Series X|S, gleiche Richtungen. Keine PC-Eingaben.")
     }
     index.entries.find { it.category == "Cheats" && it.title.norm() == item.title.norm() }?.let { other ->
-        Caption("Shipmind führt diesen Cheat ohne Eingabe, weil sich Launch-Guides widersprechen.")
-        if (JSONObject(other.payload).value("unlock") == "story-complete" && requires != "Complete the story")
-            Text("Quellenwiderspruch · Shipmind nennt den Story-Abschluss als Freischaltung.", color = rose)
+        Section("Quellenabgleich") {
+            Caption("Shipmind führt diesen Cheat ohne Eingabe, weil sich Launch-Guides widersprechen.")
+            if (JSONObject(other.payload).value("unlock") == "story-complete" && challenge)
+                State("!", "Quellenwiderspruch · Shipmind nennt den Story-Abschluss als Freischaltung.", Tone.Warn)
+        }
     }
-    TextButton(onClick = { notes = !notes }) { Text(if (notes) "Cheat-Hinweise ausblenden" else "Cheat-Hinweise anzeigen") }
-    if (notes) CheatNotes(play.notes)
+    Expandable("Hinweise und Auswirkungen", item.id + "notes") { CheatNotes(play.notes) }
 }
 
 @Composable
 private fun CheatNotes(notes: JSONObject) {
-    for (note in notes.getJSONArray("cheats").objects()) Caption(note.getString("label") + " · " + note.getString("text"))
+    for (note in notes.getJSONArray("cheats").objects()) Field(note.getString("label"), note.getString("text"))
 }
 
 @Composable
-fun CheatList(index: DiscoverIndex, play: Play, open: (Entry) -> Unit) {
+fun CheatList(index: DiscoverIndex, play: Play, marks: Map<String, Mark>, open: (Entry) -> Unit) {
     val cheats = remember(index) {
         index.entries.filter { it.id.startsWith("atlas:cheats:") }
             .sortedWith(compareBy({ JSONObject(it.payload).optString("type") }, { it.title }))
     }
     val known = cheats.count { "\"sequence\"" in it.payload }
+    val types = remember(cheats) { cheats.mapNotNull { JSONObject(it.payload).value("type") }.distinct() }
+    var query by rememberSaveable { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf("Alle") }
+    var type by rememberSaveable { mutableStateOf<String?>(null) }
+    val shown = cheats.filter { c ->
+        val data = JSONObject(c.payload)
+        (query.isBlank() || query.lowercase() in c.search) && (type == null || data.value("type") == type) && when (mode) {
+            "Mit Eingabe" -> data.has("sequence")
+            "Ohne Eingabe" -> !data.has("sequence")
+            "★ Favoriten" -> marks[c.id]?.favorite == true
+            "Verfügbar" -> cheatState(c, play, marks) == Availability.Verfügbar
+            else -> true
+        }
+    }
     LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Column(verticalArrangement = gap) {
                 Text("${cheats.size} Cheats · $known mit gemeldeter Eingabe · ${cheats.size - known} unvollständig")
-                Text(if (play.storyDone) "Hauptstory laut Spielstand abgeschlossen" else "⊘ Hauptstory laut Spielstand nicht abgeschlossen")
-                CheatNotes(play.notes)
+                if (play.storyDone) State("✓", "Hauptstory abgeschlossen · ${cheats.count { cheatState(it, play, marks) == Availability.Verfügbar }} freigeschaltet laut Quelle und eigener Bestätigung", Tone.Done)
+                else State("⊘", "Hauptstory laut Spielstand nicht abgeschlossen · Cheats noch gesperrt", Tone.Warn)
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Text("Cheat suchen") }, shape = RoundedCornerShape(16.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = gap) {
+                    for (m in listOf("Alle", "Mit Eingabe", "Ohne Eingabe", "★ Favoriten", "Verfügbar"))
+                        FilterChip(mode == m, { mode = m }, { Text(m) })
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = gap) {
+                    FilterChip(type == null, { type = null }, { Text("Alle Kategorien") })
+                    for (t in types) FilterChip(type == t, { type = if (type == t) null else t }, { Text(t) })
+                }
+                Expandable("Allgemeine Hinweise zu Eingabe, Freischaltung und Quellen", "cheat-notes") { CheatNotes(play.notes) }
             }
         }
-        items(cheats, key = { it.id }) { cheat ->
-            val data = JSONObject(cheat.payload)
-            Tile(cheat.title, listOfNotNull(data.value("type"),
-                if (data.has("sequence")) "Eingabe gemeldet · unbestätigt" else "Eingabe unbekannt").joinToString(" · "),
-                Group.Secret) { open(cheat) }
+        if (shown.isEmpty()) item { Caption("Keine passenden Cheats.") }
+        shown.groupBy { JSONObject(it.payload).value("type") ?: "Ohne Kategorie" }.forEach { (name, rows) ->
+            item(key = "type-$name") { Heading("$name · ${rows.size}") }
+            items(rows, key = { it.id }) { cheat ->
+                val data = JSONObject(cheat.payload)
+                val state = cheatState(cheat, play, marks)
+                Tile(cheat.title, listOfNotNull(data.de("hint"),
+                    if (data.has("sequence")) "Eingabe gemeldet" else "Eingabe unbekannt",
+                    "${state.mark} " + if (state == Availability.Gesperrt) "gesperrt" else state.label,
+                    if (marks[cheat.id]?.favorite == true) "★" else null).joinToString(" · "),
+                    Group.Secret, done = state == Availability.Verfügbar) { open(cheat) }
+            }
         }
     }
 }
@@ -240,30 +320,45 @@ class CompletionCounts(index: DiscoverIndex, notes: JSONObject) {
 fun completionDone(item: Entry, play: Play, marks: Map<String, Mark>) =
     marks[item.id]?.completed == true || item.id == "atlas:completion:story-completion" && play.storyDone
 
-fun completionAuto(item: Entry, play: Play, counts: CompletionCounts, marks: Map<String, Mark>): String? {
-    val main = play.missions.filterNot { it.optional() }
-    return if (item.id == "atlas:completion:story-completion")
-        "Story ${main.count { play.progress[it.id] == Status.Erledigt }}/${main.size} Hauptmissionen"
-    else counts.found(item.id, marks)?.let { "App ${it}/${JSONObject(item.payload).getInt("targetTotal")} als gefunden markiert" }
+/** Documented target: "X von Y" from the structured fields, otherwise the translated source text. */
+fun completionTarget(data: JSONObject): String {
+    val count = data.optInt("targetCount", 0)
+    val total = data.optInt("targetTotal", 0)
+    return when {
+        count > 0 && total > 0 -> "$count von $total" + if (count == total) " · alle" else ""
+        else -> data.de("hint") ?: "nicht angegeben"
+    }
 }
 
-fun completionLine(item: Entry, play: Play, counts: CompletionCounts, marks: Map<String, Mark>): String {
+private val completionGroups = listOf("Story and Tasks", "Exploration and Activities", "Discoveries")
+
+/** Separate rows: documented target, app progress (found map points or story), and the own confirmation. */
+@Composable
+private fun CompletionProgress(item: Entry, play: Play, counts: CompletionCounts, marks: Map<String, Mark>) {
     val data = JSONObject(item.payload)
-    return listOfNotNull(data.value("hint"), "Gewicht laut Quelle ${data.getInt("weightPercent")} %",
-        completionAuto(item, play, counts, marks),
-        if (completionDone(item, play, marks)) "✓ Erfüllt" else "○ Nicht bestätigt").joinToString(" · ")
+    Field("Ziel laut Quelle", completionTarget(data))
+    if (item.id == "atlas:completion:story-completion") {
+        val main = play.missions.filterNot { it.optional() }
+        Meter("Hauptmissionen erledigt", main.count { play.progress[it.id] == Status.Erledigt }, main.size)
+    }
+    counts.found(item.id, marks)?.let { Meter("Fundorte in der App als gefunden markiert", it, data.getInt("targetTotal"), Tone.Neutral) }
+    if (completionDone(item, play, marks)) State("✓", if (item.id == "atlas:completion:story-completion")
+        "Erfüllt laut Story-Fortschritt" else "Erfüllt (bestätigt)", Tone.Done)
+    else State("○", "Nicht bestätigt", Tone.Neutral)
 }
 
 @Composable
 fun CompletionInfo(item: Entry, index: DiscoverIndex, play: Play, marks: Map<String, Mark>) {
     val counts = remember(index) { CompletionCounts(index, play.notes) }
     val data = remember(item) { JSONObject(item.payload) }
-    data.value("hint")?.let { Text("Ziel (englisch) · $it") }
-    Text("Gewicht laut Quelle · ${data.getInt("weightPercent")} %")
-    if (data.optBoolean("requiresAll")) Text("Alle Einträge erforderlich")
-    completionAuto(item, play, counts, marks)?.let { Text(it) }
-    Text(if (completionDone(item, play, marks)) "✓ Erfüllt" else "○ Nicht bestätigt")
-    if (item.id in counts.kinds) Caption(play.notes.getJSONObject("completion").getString("linkRule"))
+    Section("Fortschritt") { CompletionProgress(item, play, counts, marks) }
+    if (item.id in counts.kinds) Caption("Ein als gefunden markierter Fundort gilt nicht als abgeschlossene Aktivität. Das Kriterium wird erst durch die eigene Bestätigung erfüllt.")
+    Expandable("Gewichtung und Quellenangabe", item.id) {
+        Field("Gewicht laut Quelle", "${data.getInt("weightPercent")} %")
+        Field("Quellentext", data.value("hint") ?: "–")
+        if (data.optBoolean("requiresAll")) Caption("Laut Quelle sind alle Einträge erforderlich.")
+        if (item.id in counts.kinds) Caption(play.notes.getJSONObject("completion").getString("linkRule"))
+    }
 }
 
 @Composable
@@ -273,19 +368,30 @@ fun CompletionList(index: DiscoverIndex, play: Play, marks: Map<String, Mark>, o
         index.entries.filter { it.id.startsWith("atlas:completion:") }.sortedBy { JSONObject(it.payload).getInt("order") }
     }
     val confirmed = rows.count { completionDone(it, play, marks) }
-    val main = play.missions.filterNot { it.optional() }
     LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Column(verticalArrangement = gap) {
                 Text("Erfüllte 100-%-Kriterien · $confirmed von ${rows.size}", fontWeight = FontWeight.Bold)
-                Text("Story-Fortschritt · Haupt ${main.count { play.progress[it.id] == Status.Erledigt }}/${main.size}")
-                Caption(play.notes.getJSONObject("completion").getString("text"))
-                Caption("Manuell bestätigte Kriterien und App-Sammlungen sind getrennt vom Spielstand des Spiels.")
+                Caption("Kein Gesamtprozentwert: Kriterien, Ziele und Gewichtung stammen aus Guides und sind nicht vollständig geprüft. App-Fortschritt ist nicht der Spielstand des Spiels.")
+                Expandable("Quellen und Zählweise", "completion-notes") {
+                    Caption(play.notes.getJSONObject("completion").getString("text"))
+                    Caption(play.notes.getJSONObject("completion").getString("linkRule"))
+                }
             }
         }
-        items(rows, key = { it.id }) { row ->
-            Tile(row.title, completionLine(row, play, counts, marks), Group.Collect,
-                done = completionDone(row, play, marks)) { open(row) }
+        for (type in completionGroups) {
+            val group = rows.filter { JSONObject(it.payload).value("type") == type }
+            if (group.isEmpty()) continue
+            item(key = type) { Heading("${type.fieldLabel()} · ${group.count { completionDone(it, play, marks) }}/${group.size}") }
+            items(group, key = { it.id }) { row ->
+                Surface(onClick = { open(row) }, shape = RoundedCornerShape(12.dp),
+                    color = if (completionDone(row, play, marks)) Tone.Done.color.copy(alpha = .09f).compositeOver(panel) else panel) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(row.title, fontWeight = FontWeight.SemiBold)
+                        CompletionProgress(row, play, counts, marks)
+                    }
+                }
+            }
         }
     }
 }

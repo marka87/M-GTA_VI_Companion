@@ -1,0 +1,9 @@
+Deutsche Übersetzungen der M-GTA VI Companion App (data/translations/de.json)
+Bearbeitungen der englischen Quelltexte von:
+- GTA Atlas, https://atlasgta.com/data/ · CC BY-SA 4.0
+- GTA 6 Databank, https://gta6databank.com/api/v1 · CC BY-SA 4.0 (Fakten nach GTA Wiki, CC BY-SA 3.0)
+- Shipmind Labs gta6-companion · MIT
+Änderungen: Übersetzung ins Deutsche, Datum- und Zahlformat teilweise angepasst, keine zusätzlichen Fakten. Die Originaltexte bleiben unverändert erhalten und sind in der App unter „Daten & Quellen“ einsehbar.
+Diese Übersetzungen stehen unter CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Der vollständige Lizenztext liegt unter atlas/LICENSE.txt bei.
+Erstellt während der Entwicklung mit KI-Unterstützung (Claude), ohne Übersetzungsdienst zur Laufzeit und ohne Prüfung im Spiel.
+Inoffizielles Fanprojekt, nicht mit Rockstar Games oder Take-Two Interactive verbunden.

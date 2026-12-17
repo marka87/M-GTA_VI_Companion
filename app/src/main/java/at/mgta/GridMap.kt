@@ -107,7 +107,8 @@ fun nearest(points: List<Entry>, pos: Offset) = points.sortedBy { (it.point() - 
 @Composable
 fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: String?, request: Int,
             player: Profile, marks: Map<String, Mark>, maps: MapPackages, reset: () -> Unit,
-            move: (Profile) -> Unit, open: (Entry) -> Unit, info: () -> Unit) {
+            move: (Profile) -> Unit, open: (Entry) -> Unit, info: () -> Unit,
+            pins: List<Pin> = emptyList(), savePin: (Pin) -> Unit = {}, deletePin: (Pin) -> Unit = {}) {
     val all = remember(results) { results.filter { it.x != null } }
     val groups = remember(all) { all.distinctBy { it.category }.associate { it.category to it.group() } }
     val available = Group.entries.drop(2)
@@ -121,6 +122,11 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
         }
     }
     val focus = remember(points, target) { points.find { it.id == target } }
+    var showPins by rememberSaveable { mutableStateOf(true) }
+    val focusPin = remember(pins, target) { pins.find { "pin:${it.id}" == target } }
+    var editing by remember { mutableStateOf<Pin?>(null) }
+    var moving by remember { mutableStateOf<Pin?>(null) }
+    var pressed by remember { mutableStateOf<Offset?>(null) }
     var x by rememberSaveable { mutableFloatStateOf(512f) }
     var y by rememberSaveable { mutableFloatStateOf(512f) }
     var zoom by rememberSaveable { mutableFloatStateOf(0f) }
@@ -131,6 +137,13 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             y = focus.point().y
             zoom = 32f
             selected = arrayListOf(focus.group())
+            applied = request
+        }
+        if (focusPin != null && applied != request) {
+            x = focusPin.x.toFloat()
+            y = focusPin.y.toFloat()
+            zoom = 32f
+            showPins = true
             applied = request
         }
     }
@@ -174,6 +187,7 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                         FilterChip(!custom && selected.size == available.size, { choose(available) }, { Text("Alle") })
                         FilterChip(!custom && selected.isEmpty(), { choose(emptyList()) }, { Text("Keine") })
                         FilterChip(hide, { hide = !hide; if (target != null) reset() }, { Text("Nur offene") })
+                        FilterChip(showPins, { showPins = !showPins }, { Text("◆ Eigene Marker · ${pins.size}") })
                         if (custom) FilterChip(true, { choose(available) },
                             { Text(if (target != null) "Fokus ×" else "Suche ×") })
                     }
@@ -192,7 +206,10 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             },
             confirmButton = { TextButton(onClick = { filters = false }) { Text("Fertig · ${points.size} Orte") } })
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clipToBounds().background(base)) {
+    val pinForm = editing
+    if (pinForm != null) Box(Modifier.fillMaxWidth().weight(1f)) {
+        PinEditor(pinForm, savePin, deletePin, move = { moving = it }, focus = null, close = { editing = null })
+    } else BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clipToBounds().background(base)) {
         val size = IntSize(constraints.maxWidth, constraints.maxHeight)
         val fit = remember(points, size, density) { overview(points, size, 36 * density.density) }
         fun camera() = if (zoom == 0f) fit else Camera(Offset(x, y), zoom, size)
@@ -217,12 +234,22 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                     y = next.origin.y
                     zoom = next.zoom
                 }
-            }.pointerInput(size, player, focus, fit, points) {
+            }.pointerInput(size, player, focus, fit, points, pins, showPins, moving) {
                 detectTapGestures(onLongPress = { tap ->
                     val p = camera().world(tap)
-                    if (p.x in 0f..1024f && p.y in 0f..1024f) move(player.copy(x = p.x.toDouble(), y = p.y.toDouble()))
+                    if (p.x in 0f..1024f && p.y in 0f..1024f) pressed = p
                 }, onTap = { tap ->
                     val cam = camera()
+                    moving?.let { pin ->
+                        val p = cam.world(tap)
+                        if (p.x in 0f..1024f && p.y in 0f..1024f)
+                            savePin(pin.copy(x = p.x.toDouble(), y = p.y.toDouble(), updated = System.currentTimeMillis()))
+                        moving = null
+                        return@detectTapGestures
+                    }
+                    if (showPins) pins.minByOrNull { (cam.screen(Offset(it.x.toFloat(), it.y.toFloat())) - tap).getDistance() }
+                        ?.takeIf { (cam.screen(Offset(it.x.toFloat(), it.y.toFloat())) - tap).getDistance() < 20.dp.toPx() }
+                        ?.let { editing = it; return@detectTapGestures }
                     var best = 24.dp.toPx()
                     var found = emptyList<Entry>()
                     latest.visible(cam, best) { cell, at ->
@@ -276,15 +303,24 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                 drawCircle(base, radius, at)
                 symbol(groups.getValue(it.category), at, 18.dp.toPx())
             }
+            if (showPins) for (pin in pins) {
+                val at = cam.screen(Offset(pin.x.toFloat(), pin.y.toFloat()))
+                if (at.x in -40f..size.width + 40f && at.y in -40f..size.height + 40f)
+                    pinMark(pin, at, (if (focusPin == pin) 26 else 20).dp.toPx())
+            }
             position?.let {
                 val at = cam.screen(it)
+                // Highlights the "In der Nähe" radius of Smart Nearby, in grid units.
+                drawCircle(rose.copy(alpha = .5f), (Closeness.Nah.limit * cam.scale).toFloat(), at,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
                 drawCircle(ink, 9.dp.toPx(), at)
                 drawCircle(rose, 6.dp.toPx(), at)
                 drawCircle(base, 3.dp.toPx(), at)
             }
         }
-        Text("${points.size} Orte · unbestätigt", Modifier.background(panel).padding(5.dp),
-            color = ink, style = MaterialTheme.typography.labelSmall)
+        Text(if (moving != null) "Neue Position für „${moving?.name}“ antippen" else "${points.size} Orte · unbestätigt",
+            Modifier.background(panel).padding(5.dp), color = if (moving != null) accent else ink,
+            style = MaterialTheme.typography.labelSmall)
         Text("Open GTA 6 Map · CC BY 4.0 ⓘ", Modifier.align(Alignment.BottomStart)
             .background(panel).clickable(onClick = info).padding(7.dp), color = accent,
             style = MaterialTheme.typography.labelMedium)
@@ -298,12 +334,30 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             }
         }) {
             Caption(player.coordinates())
-            if (position == null) Caption("Zum Setzen gedrückt halten")
+            if (position == null) Caption("Gedrückt halten für Position oder Marker")
         }
         if (position != null) {
             TextButton(onClick = { nearby = true }, enabled = points.isNotEmpty()) { Text("Nähe") }
             TextButton(onClick = { move(player.copy(x = null, y = null)) }) { Text("Löschen") }
         }
+    }
+    pressed?.let { p ->
+        AlertDialog(onDismissRequest = { pressed = null }, containerColor = panel,
+            title = { Text("An dieser Stelle") }, text = { Caption("Grid · X %.1f   Y %.1f".format(p.x, p.y)) },
+            confirmButton = {
+                Column {
+                    TextButton(onClick = {
+                        move(player.copy(x = p.x.toDouble(), y = p.y.toDouble()))
+                        pressed = null
+                    }) { Text("Spielerposition setzen") }
+                    TextButton(onClick = {
+                        val now = System.currentTimeMillis()
+                        editing = Pin(profile = player.id, name = "", x = p.x.toDouble(), y = p.y.toDouble(), created = now, updated = now)
+                        pressed = null
+                    }) { Text("Eigenen Marker erstellen") }
+                    TextButton(onClick = { pressed = null }) { Text("Abbrechen") }
+                }
+            })
     }
     if (hits.isNotEmpty() || nearby) {
         fun dismiss() {

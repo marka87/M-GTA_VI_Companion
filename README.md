@@ -1,6 +1,6 @@
 # M-GTA VI Companion
 
-Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.4 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.5 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
 
 ## Debug-Build unter Windows
 
@@ -10,9 +10,12 @@ JDK 21, Android SDK 36 und Build Tools 35.0.0 verwenden. Den SDK-Pfad per ANDROI
 .\gradlew.bat testDebugUnitTest assembleDebug lintDebug
 ```
 
-Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für die Installation auf einem angeschlossenen Testgerät mit aktiviertem USB-Debugging dient `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für Updates ohne Datenverlust muss sie mit dem festen Testschlüssel signiert sein, siehe [docs/SIGNING.md](docs/SIGNING.md). Für die Installation auf einem angeschlossenen Testgerät mit aktiviertem USB-Debugging dient `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Bedienung
+
+- **Home** zeigt Profil, Story-Fortschritt, aktuelle Mission, Inhalte in der Nähe, Sammlungen und zuletzt Angesehenes. **Alle anzeigen** öffnet Smart Nearby mit Kategorien, Favoriten, eigenen Markern und relativem Abstand. Die Position wird nur manuell auf der Karte gesetzt.
+- Auf der **Karte** gedrückt halten: **Spielerposition setzen** oder **Eigenen Marker erstellen**. Marker antippen zum Bearbeiten, Verschieben oder Löschen. Unter **Mein Spiel** liegen Marker, Verlauf, Cheats, 100 %, die **Sicherung** ([docs/BACKUP.md](docs/BACKUP.md)) und die installierte Datenversion.
 
 - Unter **Entdecken** eine Kategorie und einen Typ wählen oder global suchen. Katalog und Fundorte sind getrennt. Treffer nach Name und je nach Daten nach Preis oder Nähe sortieren. Neue Suchfilter übernimmt die Karte. In den Details öffnet **Daten & Quellen anzeigen** die Grid-Koordinaten und Quellenangaben.
 - **Gesamtansicht** passt den Ausschnitt an die gefilterten Fundorte an. Unter **Filter** zeigt **Alle** sämtliche Kategorien. Mehrere Kategorien sind kombinierbar. **Keine** leert die Auswahl, **Nur offene** verbirgt gefundene und abgeschlossene Orte. Gruppen antippen zum Vergrößern, Einzelmarker oder Gruppen am Zoomlimit für die Liste antippen. Mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die Position. Koordinaten antippen zum Zentrieren, **Nähe** für die relative Sortierung.

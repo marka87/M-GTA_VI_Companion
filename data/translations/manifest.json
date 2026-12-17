@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "file": "data/translations/de.json",
+  "sha256": "45d27f50b3a8c56e46acc0e3b7f56aca5ad512ff93874e3115785fce106f3676",
+  "texts": 441,
+  "translated": 441,
+  "coverage": [
+    {
+      "prefix": "atlas:cheats:",
+      "field": "hint",
+      "texts": 61,
+      "translated": 61
+    },
+    {
+      "prefix": "atlas:cheats:",
+      "field": "requires",
+      "texts": 59,
+      "translated": 59
+    },
+    {
+      "prefix": "atlas:completion:",
+      "field": "name",
+      "texts": 35,
+      "translated": 35
+    },
+    {
+      "prefix": "atlas:completion:",
+      "field": "hint",
+      "texts": 31,
+      "translated": 31
+    },
+    {
+      "prefix": "shipmind:completion:",
+      "field": "title",
+      "texts": 23,
+      "translated": 23
+    },
+    {
+      "prefix": "atlas:missions:",
+      "field": "objectives",
+      "texts": 14,
+      "translated": 14
+    },
+    {
+      "prefix": "databank:missions:",
+      "field": "target",
+      "texts": 3,
+      "translated": 3
+    },
+    {
+      "prefix": "databank:missions:",
+      "field": "location",
+      "texts": 10,
+      "translated": 10
+    },
+    {
+      "prefix": "databank:missions:",
+      "field": "reward",
+      "texts": 4,
+      "translated": 4
+    },
+    {
+      "prefix": "databank:missions:",
+      "field": "rewardContent",
+      "texts": 1,
+      "translated": 1
+    },
+    {
+      "prefix": "databank:missions:",
+      "field": "rewardAbilities",
+      "texts": 1,
+      "translated": 1
+    },
+    {
+      "prefix": "databank:missions:",
+      "field": "rewardAchievements",
+      "texts": 1,
+      "translated": 1
+    },
+    {
+      "prefix": "shipmind:",
+      "field": "note",
+      "texts": 1,
+      "translated": 1
+    },
+    {
+      "prefix": "atlas:vehicles:",
+      "field": "acquisition",
+      "texts": 64,
+      "translated": 64
+    },
+    {
+      "prefix": "atlas:weapons:",
+      "field": "acquisition",
+      "texts": 119,
+      "translated": 119
+    },
+    {
+      "prefix": "atlas:collectibles:",
+      "field": "hint",
+      "texts": 16,
+      "translated": 16
+    }
+  ]
+}

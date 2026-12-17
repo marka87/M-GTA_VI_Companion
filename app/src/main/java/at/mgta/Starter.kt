@@ -21,8 +21,15 @@ class Starter(private val read: (String) -> String) {
     }
     private val missionMap = read("story/mission-map.json")
     val notes = JSONObject(read("guide/notes.json")).apply { require(getInt("schemaVersion") == 1) }
+    private val german = read("translations/de.json")
+    val translationManifest = JSONObject(read("translations/manifest.json")).apply {
+        require(getInt("schemaVersion") == 1 && getString("sha256") == sha256(german)) { "Übersetzungen passen nicht zum Manifest" }
+    }
+    val translations = Translations(JSONObject(german).apply { require(getInt("schemaVersion") == 1 && getString("language") == "de") })
+    /** Installed game data: changes whenever a source package, the mission map or the translations change. */
     val version = listOf(map, story).joinToString("/") { it.getString("upstreamCommit") } + "/" +
-        listOf(atlas.getString("sha256"), databank.getString("sha256"), sha256(missionMap)).joinToString("/")
+        listOf(atlas.getString("sha256"), databank.getString("sha256"), sha256(missionMap),
+            translationManifest.getString("sha256")).joinToString("/")
 
     private fun rows(path: String) = JSONArray(read(path)).objects()
 
@@ -92,6 +99,6 @@ class Starter(private val read: (String) -> String) {
         extras("cheats", "cheats", "Cheats", "name")
         val all = entries + atlasEntries(atlas, read("atlas/catalog.json"), entries) +
             databankEntries(databank, read("databank/missions.json"))
-        return linkMissions(all, JSONObject(missionMap), notes)
+        return translations.apply(linkMissions(all, JSONObject(missionMap), notes))
     }
 }

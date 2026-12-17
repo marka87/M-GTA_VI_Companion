@@ -29,7 +29,8 @@ import androidx.compose.material.icons.automirrored.filled.List
 
 class Library(app: Application) : AndroidViewModel(app) {
     private val game = Room.databaseBuilder(app, GameDb::class.java, "game.db").build()
-    private val users = Room.databaseBuilder(app, UserDb::class.java, "users.db").addMigrations(USER_MIGRATION).build()
+    private val users = Room.databaseBuilder(app, UserDb::class.java, "users.db")
+        .addMigrations(USER_MIGRATION, USER_MIGRATION_3).build()
     val players = users.players()
     val profiles = players.profiles()
     private val settings = app.getSharedPreferences("local", 0)
@@ -43,6 +44,9 @@ class Library(app: Application) : AndroidViewModel(app) {
     val maps = MapPackages(app)
     var lastSearch: Set<String>? = null
     var locationFilter by mutableStateOf<Set<String>?>(null)
+    var nearby by mutableStateOf(NearbyFilter())
+    /** Personal entries that point to game data ids missing from the installed data version. */
+    var orphans by mutableIntStateOf(0)
 
     fun select(id: Long) {
         selected = id
@@ -63,14 +67,19 @@ class Library(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             try {
-                players.create(Profile(1, "Spielstand 1"))
+                if (players.allProfiles().isEmpty()) players.create(Profile(1, "Spielstand 1"))
                 entries = withContext(Dispatchers.IO) {
                     fun read(path: String) = app.assets.open(path).bufferedReader().use { it.readText() }
                     starter = Starter(::read)
                     licenses = listOf("open-map/LICENSE.txt", "story/LICENSE.txt", "databank/LICENSE.txt",
-                        "atlas/LICENSE.txt", "MapLibre-LICENSE.txt").joinToString("\n", transform = ::read)
+                        "atlas/LICENSE.txt", "translations/LICENSE.txt", "MapLibre-LICENSE.txt").joinToString("\n", transform = ::read)
                     game.load(starter).also { rows ->
                         index = DiscoverIndex(rows)
+                        val known = rows.mapTo(HashSet()) { it.id }
+                        val mine = players.dump()
+                        // Kept, never deleted: ids may return in a later data version or come from a newer backup.
+                        orphans = (mine.progress.map { it.mission } + mine.marks.map { it.content } + mine.visits.map { it.content })
+                            .count { it !in known }
                     }
                 }
             } catch (e: Exception) {
@@ -106,7 +115,8 @@ enum class Page(val label: String) {
 @Composable
 fun CompanionApp(lib: Library) {
     val profiles by lib.profiles.collectAsState(emptyList())
-    val player = profiles.find { it.id == lib.selected }
+    // Falls back to the first profile, e.g. after restoring a backup without the selected id.
+    val player = profiles.find { it.id == lib.selected } ?: profiles.firstOrNull()
     val rows = lib.entries
     if (rows == null || player == null) {
         Box(Modifier.safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -122,20 +132,28 @@ fun CompanionApp(lib: Library) {
         remember { lib.players.marks(player.id).map { list -> list.associateBy { it.content } } }
             .collectAsState(emptyMap())
     }
+    val pins by key(player.id) { remember { lib.players.pins(player.id) }.collectAsState(emptyList()) }
+    val visits by key(player.id) { remember { lib.players.visits(player.id) }.collectAsState(emptyList()) }
+    var view by rememberSaveable { mutableStateOf<View?>(null) }
+    var pinEditing by remember { mutableStateOf<Pin?>(null) }
     var management by rememberSaveable { mutableStateOf(false) }
     var history by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var info by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableStateOf(Page.Home) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    var spoilers by rememberSaveable { mutableStateOf(false) }
+    // Stored per profile, so it survives restarts and is part of the backup.
+    val spoilers = player.spoilers
+    val spoil: (Boolean) -> Unit = { on -> lib.write { move(player.copy(spoilers = on)) } }
     var target by rememberSaveable { mutableStateOf<String?>(null) }
     var focusRequest by rememberSaveable { mutableIntStateOf(0) }
     // Detail trail and page to restore when leaving a map opened from "Auf Karte zeigen".
     var mapReturn by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var returnPage by rememberSaveable { mutableStateOf(Page.Home) }
     fun navigate(next: Page) {
+        pinEditing = null
         mapReturn = emptyList()
+        view = null
         management = false
         info = false
         history = emptyList()
@@ -151,6 +169,7 @@ fun CompanionApp(lib: Library) {
                 history = history.dropLast(1)
             }
             detail != null -> detail = null
+            view != null -> view = null
             page == Page.Map && mapReturn.isNotEmpty() -> {
                 val trail = mapReturn
                 navigate(returnPage)
@@ -160,7 +179,7 @@ fun CompanionApp(lib: Library) {
             else -> navigate(Page.Home)
         }
     }
-    BackHandler(management || info || detail != null || page != Page.Home, onBack = ::back)
+    BackHandler(management || info || detail != null || view != null || page != Page.Home, onBack = ::back)
     val icons = listOf(Icons.Default.Home, Icons.Default.LocationOn, Icons.Default.Search,
         Icons.AutoMirrored.Filled.List, Icons.Default.Person)
     Scaffold(bottomBar = {
@@ -177,9 +196,10 @@ fun CompanionApp(lib: Library) {
             .padding(horizontal = if (fullMap) 0.dp else 14.dp).fillMaxSize()) {
             if (!fullMap) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (management || detail != null || info) TextButton(onClick = ::back) { Text("‹ Zurück") }
+                    if (management || detail != null || info || view != null) TextButton(onClick = ::back) { Text("‹ Zurück") }
                     Column(Modifier.weight(1f)) {
-                        Text(if (management) "Kartenverwaltung" else if (info) "Quellen" else if (detail != null) "Details" else page.label,
+                        Text(if (management) "Kartenverwaltung" else if (info) "Quellen" else if (detail != null) "Details"
+                            else view?.label ?: page.label,
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("Community · unbestätigt", color = rose, style = MaterialTheme.typography.labelSmall)
                     }
@@ -190,6 +210,28 @@ fun CompanionApp(lib: Library) {
             val open: (Entry) -> Unit = { entry ->
                 detail?.let { history = history + it }
                 detail = entry.id
+                lib.write { visit(player.id, entry.id, System.currentTimeMillis()) }
+            }
+            fun locate(place: Entry) {
+                val trail = detail?.let { history + it }.orEmpty()
+                val from = page
+                target = place.id
+                focusRequest++
+                navigate(Page.Map)
+                mapReturn = trail
+                returnPage = from
+            }
+            fun focusPin(pin: Pin) {
+                target = "pin:${pin.id}"
+                lib.locationFilter = null
+                focusRequest++
+                navigate(Page.Map)
+            }
+            fun showOnMap(ids: Set<String>) {
+                lib.locationFilter = ids
+                lib.lastSearch = null
+                target = null
+                navigate(Page.Map)
             }
             val pages = rememberSaveableStateHolder()
             val item = detail?.let { id -> rows.find { it.id == id } }
@@ -201,7 +243,10 @@ fun CompanionApp(lib: Library) {
             fun activate(id: String, previous: Set<String>) {
                 lib.write { applyStory(player.id, main, id, previous, Status.Aktiv) }
             }
-            if (management) MapManagement(lib.maps)
+            val editingPin = pinEditing
+            if (editingPin != null) PinEditor(editingPin, { lib.write { save(it) } }, { lib.write { remove(it) } },
+                move = null, focus = ::focusPin, close = { pinEditing = null })
+            else if (management) MapManagement(lib.maps)
             else if (info) Information(lib, item)
             else if (item != null) {
                 key(item.id, player.id) {
@@ -223,22 +268,24 @@ fun CompanionApp(lib: Library) {
                             item.id in main && status == Status.Aktiv -> activate(item.id, emptySet())
                             else -> lib.write { save(Progress(player.id, item.id, status)) }
                         }
-                    }, open) { place ->
-                        val trail = history + item.id
-                        val from = page
-                        target = place.id
-                        focusRequest++
-                        navigate(Page.Map)
-                        mapReturn = trail
-                        returnPage = from
-                    }
+                    }, open, ::locate)
                 }
+            } else if (view != null) when (view!!) {
+                View.Nearby -> NearbyView(lib, lib.index, pins, player, marks, open, { pinEditing = it },
+                    { navigate(Page.Map) }, ::showOnMap)
+                View.History -> HistoryView(lib.index, visits, spoilers, open, { id -> lib.write { forget(player.id, id) } },
+                    { lib.write { clearVisits(player.id) } })
+                View.Pins -> PinsView(pins, player, { pinEditing = it }, ::focusPin)
+                View.Cheats -> if (spoilers) CheatList(lib.index, play, marks, open) else Caption("Durch den Spoilerschutz verborgen.")
+                View.Completion -> if (spoilers) CompletionList(lib.index, play, marks, open) else Caption("Durch den Spoilerschutz verborgen.")
             } else pages.SaveableStateProvider(page.name) {
                 when (page) {
-                    Page.Home -> Home(player, play, spoilers, open, ::navigate)
+                    Page.Home -> Home(lib, profiles, player, play, lib.index, marks, pins, visits, spoilers, spoil, open,
+                        ::locate, ::navigate, { view = it }) { pinEditing = it }
                     Page.Map -> GridMap(rows, lib.locationFilter, target, focusRequest, player, marks, lib.maps,
-                        { target = null; lib.locationFilter = null }, { lib.write { move(it) } }, open, { info = true })
-                    Page.Search -> Discovery(lib.index, query, { query = it }, spoilers, { spoilers = it }, player,
+                        { target = null; lib.locationFilter = null }, { lib.write { move(it) } }, open, { info = true },
+                        pins, { pin -> lib.write { save(pin) } }, { pin -> lib.write { remove(pin) } })
+                    Page.Search -> Discovery(lib.index, query, { query = it }, spoilers, spoil, player,
                         marks, open) { ids ->
                         if (lib.lastSearch != ids) {
                             lib.lastSearch = ids
@@ -247,10 +294,10 @@ fun CompanionApp(lib: Library) {
                         }
                     }
                     Page.Story -> key(player.id) {
-                        Story(rows, play, spoilers, { spoilers = it }, open, ::activate)
+                        Story(rows, play, spoilers, spoil, open, ::activate)
                     }
-                    Page.Player -> PlayerScreen(lib, profiles, player, lib.index, play, marks, spoilers, open,
-                        { management = true }) { info = true }
+                    Page.Player -> PlayerScreen(lib, profiles, player, lib.index, marks, pins, spoilers, open,
+                        { management = true }, { view = it }) { info = true }
                 }
             }
         }

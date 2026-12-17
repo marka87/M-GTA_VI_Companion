@@ -30,6 +30,10 @@ Der Anbieter erlaubt Bearbeitung und Weitergabe unter [CC BY-SA 4.0](https://cre
 
 **Eigene Kurzfassungen.** [data/guide/notes.json](../data/guide/notes.json) fasst Hinweise zu Cheats und 100 % auf Deutsch zusammen, jeweils mit Quellen. Keine KI-generierten Spielinformationen.
 
+## Phase 5 · Deutsche Übersetzungen
+
+[data/translations/de.json](../data/translations/de.json) übersetzt 441 englische Quelltexte aus GTA Atlas, GTA 6 Databank und Shipmind. Die Übersetzungen wurden während der Entwicklung KI-gestützt erstellt und gegen die Originale gelesen, aber nicht im Spiel geprüft. Sie fügen keine Information hinzu. Eigennamen und Missionsnamen bleiben im Original. Die Originale bleiben im Datenpaket und sind in der App einsehbar. Lizenz: Bearbeitungen der Atlas- und Databank-Texte stehen unter CC BY-SA 4.0 mit Nennung der Quellen und Kennzeichnung der Änderung ([LICENSE.txt](../data/translations/LICENSE.txt)). Keine Übersetzung zur Laufzeit, kein Übersetzungsdienst in der App.
+
 **Geprüft, nicht übernommen.** Vice City API und GTA Town wegen der Weitergabebedingungen (siehe unten). Weitere Komplettlösungen ohne freie Lizenz nicht verwendet. Datenlücken: Missionsbeschreibungen, Lösungswege, Abhängigkeiten ab Kapitel 2, Missionsorte, Freischaltungen von Fahrzeugen, Waffen und Immobilien, Safe-Voraussetzungen.
 
 ## Kartenhintergrund · 17.12.2026

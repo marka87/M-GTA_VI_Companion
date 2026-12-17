@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Phase 4 implementiert (0.4). Phase 3 auf dem Gerät visuell geprüft. Exakter Fundortabgleich, vollständige Offline-Prüfung und die Rechtefreigabe für eine Basiskarte bleiben offen.
+Status: Phase 5 implementiert (0.5), als Update auf dem Gerät installiert, Sichtprüfung offen. Phase 3 auf dem Gerät visuell geprüft. Exakter Fundortabgleich, vollständige Offline-Prüfung und die Rechtefreigabe für eine Basiskarte bleiben offen.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.
@@ -28,9 +28,13 @@ Status: Phase 4 implementiert (0.4). Phase 3 auf dem Gerät visuell geprüft. Ex
 - Cheats mit gemeldeten Eingaben, 100-%-Kriterien mit manueller Bestätigung, Rücksprung von der Karte zur Detailansicht.
 - Offen: weitere belegte Abhängigkeiten, Belohnungen und Missionsorte ab Kapitel 2, deutsche Kurzbeschreibungen aus zulässigen Quellen.
 
-## Phase 5 — Dashboard, Smart Nearby und Qualität
-- Überarbeitung des Home-Dashboards.
-- Entfernungsranking und verfügbare Inhalte unter explizit dokumentierten Bedingungen.
-- JSON-Backup, robuste Updates, Offline-Tests, Bedienbarkeit, Release-APK.
+## Phase 5 — Dashboard, Smart Nearby und Benutzerfreundlichkeit (0.5)
+- Home-Dashboard, Smart Nearby mit relativem Abstand, eigene Kartenmarker, Verlauf pro Profil.
+- Deutsche Spielinformationen mit getrennt gespeicherten Übersetzungen, überarbeitete Cheats, 100 % und Detailansichten.
+- JSON-Sicherung, fester Testschlüssel, sichtbare Datenversion.
+- Offen: Sichtprüfung der Oberfläche auf dem Gerät.
+
+## Phase 6 — Datenupdates, Abschluss-QA und Release
+- Kontrollierte Online-Datenupdates, Release-Signatur, abschließende Qualitätsprüfung.
 
 Jede Phase mit Tests und STATUS.md-Update abschließen. Umfang nur nach verfügbaren verifizierten Daten freischalten.
