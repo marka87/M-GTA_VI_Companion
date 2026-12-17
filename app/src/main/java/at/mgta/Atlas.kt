@@ -11,9 +11,11 @@ private val atlasGroups = mapOf(
     "missions" to "Atlas-Missionen", "cheats" to "Atlas-Cheats"
 )
 
+fun sha256(content: String) = MessageDigest.getInstance("SHA-256")
+    .digest(content.replace("\r\n", "\n").toByteArray()).joinToString("") { "%02x".format(it) }
+
 fun atlasEntries(manifest: JSONObject, content: String, entries: List<Entry>): List<Entry> {
-    val digest = MessageDigest.getInstance("SHA-256").digest(content.replace("\r\n", "\n").toByteArray())
-    require(digest.joinToString("") { "%02x".format(it) } == manifest.getString("sha256"))
+    require(sha256(content) == manifest.getString("sha256"))
     val points = entries.filter { it.x != null && it.alias == null }.associateBy { it.id }
     val ids = mutableSetOf<String>()
     val counts = mutableMapOf<String, Int>()

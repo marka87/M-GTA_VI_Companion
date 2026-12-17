@@ -1,6 +1,6 @@
 # M-GTA VI Companion — Projektdefinition
 
-Stand: 2026-12-17. Phase 3 mit Katalog, Sammlungen und lokalem Kartenimport. Aktueller Umfang siehe STATUS.md.
+Stand: 2026-12-17. Phase 4 mit Missionszuordnung, belegten Abhängigkeiten, Missionshilfe, Cheats und 100-%-Kriterien. Aktueller Umfang siehe STATUS.md.
 
 ## Ziel
 Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter für GTA VI. Nutzer sollen Orte, Fahrzeuge, Waffen, Garagen, Immobilien, Safes, Geheimnisse, Sammelobjekte, Aktivitäten und Missionen finden und ihren persönlichen Fortschritt pflegen. Die Story ist ein Modul unter mehreren.
@@ -12,6 +12,7 @@ Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter 
 - Kategorien für Fahrzeuge, Garagen/Immobilien, Waffen, Safes, Geld, Geheimnisse, Sammelobjekte, Aktivitäten und Story — nur tatsächlich belegte Inhalte anzeigen.
 - Spielstandübernahme pro Profil anhand der Quellenreihenfolge. Bei Lücken vor dem Aktivieren oder Abschließen eine kapitelweise Auswahl anbieten. Nur ausdrücklich gewählte frühere Hauptmissionen nach Bestätigung abschließen. Höchstens eine neu aktivierte Hauptmission, Nebenmissionen separat behandeln.
 - Missionen manuell als offen/verfügbar/aktiv/erledigt führen; Hinweise in mehreren Spoilerstufen.
+- Missionsdaten mehrerer Quellen nur über einen reproduzierbaren Namens- und Kapitelabgleich zusammenführen. Shipmind-IDs bleiben Grundlage des Fortschritts. Verfügbarkeit nur aus belegten Voraussetzungen berechnen, nie aus der Listenposition.
 - Gefunden/Besessen/Favorit unabhängig vom Story-Fortschritt speichern.
 - Keine automatische Minimap-, Kamera- oder GPS-Erkennung der Spielfigur.
 - Spieldaten und Nutzerdaten strikt getrennt, kein erfundener Inhalt.
@@ -43,4 +44,4 @@ Fünf Hauptbereiche: Home, Karte, Entdecken, Story, Mein Spiel. Zentrale Suche, 
 7. Keine unüberprüften Spielinhalte werden als sicher ausgegeben.
 
 ## Offen
-Die Startdatensätze Open GTA 6 Map (Fakten, CC BY 4.0), Shipmind Labs (MIT) und GTA Atlas (CC BY-SA 4.0) sind vorhanden. Offen: Lizenz- und Bildrechte für Kartenassets, Geräteabgleich der Fundorte, eigene Marker, Datenupdates, GTA-Online-Abdeckung, vollständige deutsche Hilfe und Missionsabhängigkeiten. Siehe docs/DATA_SOURCES.md.
+Die Startdatensätze Open GTA 6 Map (Fakten, CC BY 4.0), Shipmind Labs (MIT), GTA Atlas (CC BY-SA 4.0) und GTA 6 Databank (Missionsfakten, CC BY-SA 4.0) sind vorhanden. Offen: Lizenz- und Bildrechte für Kartenassets, Geräteabgleich der Fundorte, eigene Marker, Datenupdates, GTA-Online-Abdeckung, Missionsabhängigkeiten ab Kapitel 2, deutsche Missionsbeschreibungen und vollständige Lösungswege. Siehe docs/DATA_SOURCES.md.

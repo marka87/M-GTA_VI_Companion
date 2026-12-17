@@ -1,0 +1,1938 @@
+{
+ "schemaVersion": 1,
+ "generator": "tools/match_missions.py",
+ "method": "Normalisierter Name (Kleinschreibung, ohne Akzente und Satzzeichen) und gleiches Kapitel = eindeutig. Ähnlicher Name (difflib >= 0.85, eindeutig bester Kandidat) im gleichen Kapitel = unsicher, keine Anreicherung. Listenposition nur zur Bestätigung. Beziehungen nur aus Databank-Fakten zwischen eindeutig zugeordneten Missionen.",
+ "inputs": {
+  "story/chapters.json": "1003f5cb3359e7f4e0f99a5867e586fc59ee9521969ba9911f34c61b09a84001",
+  "story/missions.json": "6ca8b0dc0db6f5ed7daf2b9c27a4d8535d61bf0692879e5bcedfd5ffe1ff6304",
+  "atlas/catalog.json": "d196fbe73f0600bef42fb2b83d66b92511b59f0278454a8ca055abe6b9da9676",
+  "databank/missions.json": "7dbf439225c3cba03ba5641cf0bdd089eab0693be77422c18674a483f9f81078"
+ },
+ "summary": {
+  "atlas": {
+   "rows": 88,
+   "exact": 86,
+   "uncertain": 2,
+   "unmatched": 0
+  },
+  "databank": {
+   "rows": 59,
+   "exact": 58,
+   "uncertain": 0,
+   "unmatched": 1
+  },
+  "shipmind": 93,
+  "shipmindEnriched": 88,
+  "shipmindWithoutExactMatch": [
+   "shipmind:ch2-thrillbillies",
+   "shipmind:ch2-twist-wrist-smash-grab",
+   "shipmind:ch3-steal-the-zorrusso-for-randy",
+   "shipmind:ch4-starting-from-zero",
+   "shipmind:ch5-the-end-of-the-road"
+  ],
+  "relations": 14,
+  "disputedRelations": 0,
+  "locations": 2,
+  "cycles": 0
+ },
+ "matches": [
+  {
+   "mission": "shipmind:ch1-prologue",
+   "source": "atlas",
+   "id": "atlas:missions:prologue",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-gone-fishing",
+   "source": "atlas",
+   "id": "atlas:missions:gone-fishing",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-gear-up",
+   "source": "atlas",
+   "id": "atlas:missions:gear-up",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-just-a-scratch",
+   "source": "atlas",
+   "id": "atlas:missions:just-a-scratch",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-lab-fees",
+   "source": "atlas",
+   "id": "atlas:missions:lab-fees",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-unwanted-attention",
+   "source": "atlas",
+   "id": "atlas:missions:unwanted-attention",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-pipework",
+   "source": "atlas",
+   "id": "atlas:missions:pipework",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-hey-arnold",
+   "source": "atlas",
+   "id": "atlas:missions:hey-arnold",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-island-dreams",
+   "source": "atlas",
+   "id": "atlas:missions:island-dreams",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-feng-shui",
+   "source": "atlas",
+   "id": "atlas:missions:feng-shui",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-coming-home",
+   "source": "atlas",
+   "id": "atlas:missions:coming-home",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-buck-me",
+   "source": "atlas",
+   "id": "atlas:missions:buck-me",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-clean-up-after-donnie",
+   "source": "atlas",
+   "id": "atlas:missions:clean-up-after-donnie",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-down-to-earth",
+   "source": "atlas",
+   "id": "atlas:missions:down-to-earth",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-clear-skies",
+   "source": "atlas",
+   "id": "atlas:missions:clear-skies",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-day-release",
+   "source": "atlas",
+   "id": "atlas:missions:day-release",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-swamped",
+   "source": "atlas",
+   "id": "atlas:missions:swamped",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-recalibration",
+   "source": "atlas",
+   "id": "atlas:missions:recalibration",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-tourist-trap",
+   "source": "atlas",
+   "id": "atlas:missions:tourist-trap",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-home-sweet-home",
+   "source": "atlas",
+   "id": "atlas:missions:home-sweet-home",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-discharge-time",
+   "source": "atlas",
+   "id": "atlas:missions:discharge-time",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-whats-in-the-bag",
+   "source": "atlas",
+   "id": "atlas:missions:whats-in-the-bag",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-ambulance-chaser",
+   "source": "atlas",
+   "id": "atlas:missions:ambulance-chaser",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-just-moved-in",
+   "source": "atlas",
+   "id": "atlas:missions:just-moved-in",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-girls-trip",
+   "source": "atlas",
+   "id": "atlas:missions:girls-trip",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-moses",
+   "source": "atlas",
+   "id": "atlas:missions:moses",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-daily-driver",
+   "source": "atlas",
+   "id": "atlas:missions:daily-driver",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-slam-dunk",
+   "source": "atlas",
+   "id": "atlas:missions:slam-dunk",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-breakfast-run",
+   "source": "atlas",
+   "id": "atlas:missions:breakfast-run",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-coffee-break",
+   "source": "atlas",
+   "id": "atlas:missions:coffee-break",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-afternoon-delight",
+   "source": "atlas",
+   "id": "atlas:missions:afternoon-delight",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-checking-out",
+   "source": "atlas",
+   "id": "atlas:missions:checking-out",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-welcome-to-vice-city",
+   "source": "atlas",
+   "id": "atlas:missions:welcome-to-vice-city",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-dealers-choice",
+   "source": "atlas",
+   "id": "atlas:missions:dealers-choice",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-meet-the-heders",
+   "source": "atlas",
+   "id": "atlas:missions:meet-the-heders",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-dubious-provenance",
+   "source": "atlas",
+   "id": "atlas:missions:dubious-provenance",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-mami-knows-best",
+   "source": "atlas",
+   "id": "atlas:missions:mami-knows-best",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-south-leonida-real-estate",
+   "source": "atlas",
+   "id": "atlas:missions:south-leonida-real-estate",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-tyrone",
+   "source": "atlas",
+   "id": "atlas:missions:tyrone",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-here-kitty-kitty",
+   "source": "atlas",
+   "id": "atlas:missions:here-kitty-kitty",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-car-service",
+   "source": "atlas",
+   "id": "atlas:missions:car-services",
+   "status": "uncertain",
+   "evidence": [
+    "nameVariant",
+    "chapter"
+   ],
+   "similarity": 0.957
+  },
+  {
+   "mission": "shipmind:ch3-top-billing",
+   "source": "atlas",
+   "id": "atlas:missions:top-billing",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-boobie-time",
+   "source": "atlas",
+   "id": "atlas:missions:boobie-time",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-first-impressions",
+   "source": "atlas",
+   "id": "atlas:missions:first-impressions",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-caught-slipping",
+   "source": "atlas",
+   "id": "atlas:missions:caught-slipping",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-crosstown-traffic",
+   "source": "atlas",
+   "id": "atlas:missions:crosstown-traffic",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-credit-check",
+   "source": "atlas",
+   "id": "atlas:missions:credit-check",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-steal-the-zorrusso-for-randy",
+   "source": "atlas",
+   "id": "atlas:missions:steal-the-zorruso-for-randy",
+   "status": "uncertain",
+   "evidence": [
+    "nameVariant",
+    "chapter"
+   ],
+   "similarity": 0.982
+  },
+  {
+   "mission": "shipmind:ch3-sinfrontera-national-bank",
+   "source": "atlas",
+   "id": "atlas:missions:sinfrontera-national-bank",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-security-expert",
+   "source": "atlas",
+   "id": "atlas:missions:security-expert",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-ride-or-die",
+   "source": "atlas",
+   "id": "atlas:missions:ride-or-die",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-company-property",
+   "source": "atlas",
+   "id": "atlas:missions:company-property",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-the-missing-link",
+   "source": "atlas",
+   "id": "atlas:missions:the-missing-link",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-safe-word",
+   "source": "atlas",
+   "id": "atlas:missions:safe-word",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-cooties",
+   "source": "atlas",
+   "id": "atlas:missions:cooties",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-bricked-up",
+   "source": "atlas",
+   "id": "atlas:missions:bricked-up",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-hidden-charges",
+   "source": "atlas",
+   "id": "atlas:missions:hidden-charges",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-the-cartel-heist",
+   "source": "atlas",
+   "id": "atlas:missions:the-cartel-heist",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-ocean-beach",
+   "source": "atlas",
+   "id": "atlas:missions:ocean-beach",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-another-life",
+   "source": "atlas",
+   "id": "atlas:missions:another-life",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-company-cars",
+   "source": "atlas",
+   "id": "atlas:missions:company-cars",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-lawyer-up",
+   "source": "atlas",
+   "id": "atlas:missions:lawyer-up",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-party-hard",
+   "source": "atlas",
+   "id": "atlas:missions:party-hard",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-heavy-lifting",
+   "source": "atlas",
+   "id": "atlas:missions:heavy-lifting",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-photo-shoot",
+   "source": "atlas",
+   "id": "atlas:missions:photo-shoot",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-making-gainz",
+   "source": "atlas",
+   "id": "atlas:missions:making-gainz",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-watch-it",
+   "source": "atlas",
+   "id": "atlas:missions:watch-it",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-cash-injections",
+   "source": "atlas",
+   "id": "atlas:missions:cash-injections",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-amateur-hour",
+   "source": "atlas",
+   "id": "atlas:missions:amateur-hour",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-dirty-work",
+   "source": "atlas",
+   "id": "atlas:missions:dirty-work",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-too-much-baggage",
+   "source": "atlas",
+   "id": "atlas:missions:too-much-baggage",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-adventures-in-babysitting",
+   "source": "atlas",
+   "id": "atlas:missions:adventures-in-babysitting",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-fresh-evidence",
+   "source": "atlas",
+   "id": "atlas:missions:fresh-evidence",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-power-play",
+   "source": "atlas",
+   "id": "atlas:missions:power-play",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-childs-play",
+   "source": "atlas",
+   "id": "atlas:missions:childs-play",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-headliners",
+   "source": "atlas",
+   "id": "atlas:missions:headliners",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-close-surveillance",
+   "source": "atlas",
+   "id": "atlas:missions:close-surveillance",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-delivery-method",
+   "source": "atlas",
+   "id": "atlas:missions:delivery-method",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-team-building",
+   "source": "atlas",
+   "id": "atlas:missions:team-building",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-fully-catered",
+   "source": "atlas",
+   "id": "atlas:missions:fully-catered",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-vcia-takedown",
+   "source": "atlas",
+   "id": "atlas:missions:vcia-takedown",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-sunset",
+   "source": "atlas",
+   "id": "atlas:missions:sunset",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch5-bird-in-the-hand",
+   "source": "atlas",
+   "id": "atlas:missions:bird-in-the-hand",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch5-taking-liberties",
+   "source": "atlas",
+   "id": "atlas:missions:taking-liberties",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch5-vc-baby",
+   "source": "atlas",
+   "id": "atlas:missions:vc-baby",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch5-doggie-bag",
+   "source": "atlas",
+   "id": "atlas:missions:doggie-bag",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch5-operation-savage-glory",
+   "source": "atlas",
+   "id": "atlas:missions:operation-savage-glory",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch5-protective-custody",
+   "source": "atlas",
+   "id": "atlas:missions:protective-custody",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter",
+    "order"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-afternoon-delight",
+   "source": "databank",
+   "id": "databank:missions:afternoon-delight",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-ambulance-chaser",
+   "source": "databank",
+   "id": "databank:missions:ambulance-chaser",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-another-life",
+   "source": "databank",
+   "id": "databank:missions:another-life",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-boobie-time",
+   "source": "databank",
+   "id": "databank:missions:boobie-time",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-breakfast-run",
+   "source": "databank",
+   "id": "databank:missions:breakfast-run",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-bricked-up",
+   "source": "databank",
+   "id": "databank:missions:bricked-up",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-buck-me",
+   "source": "databank",
+   "id": "databank:missions:buck-me",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-car-service",
+   "source": "databank",
+   "id": "databank:missions:car-service",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-caught-slipping",
+   "source": "databank",
+   "id": "databank:missions:caught-slipping",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-checking-out",
+   "source": "databank",
+   "id": "databank:missions:checking-out",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-clean-up-after-donnie",
+   "source": "databank",
+   "id": "databank:missions:clean-up-after-donnie",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-clear-skies",
+   "source": "databank",
+   "id": "databank:missions:clear-skies",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-coffee-break",
+   "source": "databank",
+   "id": "databank:missions:coffee-break",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-coming-home",
+   "source": "databank",
+   "id": "databank:missions:coming-home",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-company-property",
+   "source": "databank",
+   "id": "databank:missions:company-property",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-cooties",
+   "source": "databank",
+   "id": "databank:missions:cooties",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-credit-check",
+   "source": "databank",
+   "id": "databank:missions:credit-check",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-crosstown-traffic",
+   "source": "databank",
+   "id": "databank:missions:crosstown-traffic",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-daily-driver",
+   "source": "databank",
+   "id": "databank:missions:daily-driver",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-day-release",
+   "source": "databank",
+   "id": "databank:missions:day-release",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-dealers-choice",
+   "source": "databank",
+   "id": "databank:missions:dealers-choice",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-discharge-time",
+   "source": "databank",
+   "id": "databank:missions:discharge-time",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-don-gone",
+   "source": "databank",
+   "id": "databank:missions:don-gone",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-down-to-earth",
+   "source": "databank",
+   "id": "databank:missions:down-to-earth",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-dubious-provenance",
+   "source": "databank",
+   "id": "databank:missions:dubious-provenance",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-feng-shui",
+   "source": "databank",
+   "id": "databank:missions:feng-shui",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-first-impressions",
+   "source": "databank",
+   "id": "databank:missions:first-impressions",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-gear-up",
+   "source": "databank",
+   "id": "databank:missions:gear-up",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "uniqueTitle"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-girls-trip",
+   "source": "databank",
+   "id": "databank:missions:girls-trip",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-gone-fishing",
+   "source": "databank",
+   "id": "databank:missions:gone-fishing",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-here-kitty-kitty",
+   "source": "databank",
+   "id": "databank:missions:here-kitty-kitty",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-hey-arnold",
+   "source": "databank",
+   "id": "databank:missions:hey-arnold",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-hidden-charges",
+   "source": "databank",
+   "id": "databank:missions:hidden-charges",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-home-sweet-home",
+   "source": "databank",
+   "id": "databank:missions:home-sweet-home",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-island-dreams",
+   "source": "databank",
+   "id": "databank:missions:island-dreams",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-just-a-scratch",
+   "source": "databank",
+   "id": "databank:missions:just-a-scratch",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-just-moved-in",
+   "source": "databank",
+   "id": "databank:missions:just-moved-in",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-lab-fees",
+   "source": "databank",
+   "id": "databank:missions:lab-fees",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-mami-knows-best",
+   "source": "databank",
+   "id": "databank:missions:mami-knows-best",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-meet-the-heders",
+   "source": "databank",
+   "id": "databank:missions:meet-the-heders",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-moses",
+   "source": "databank",
+   "id": "databank:missions:moses",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch4-ocean-beach",
+   "source": "databank",
+   "id": "databank:missions:ocean-beach",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-pipework",
+   "source": "databank",
+   "id": "databank:missions:pipework",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-prologue",
+   "source": "databank",
+   "id": "databank:missions:prologue",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "uniqueTitle"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-ride-or-die",
+   "source": "databank",
+   "id": "databank:missions:ride-or-die",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-safe-word",
+   "source": "databank",
+   "id": "databank:missions:safe-word",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-security-expert",
+   "source": "databank",
+   "id": "databank:missions:security-expert",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-sinfrontera-national-bank",
+   "source": "databank",
+   "id": "databank:missions:sinfrontera-national-bank",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-slam-dunk",
+   "source": "databank",
+   "id": "databank:missions:slam-dunk",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-swamped",
+   "source": "databank",
+   "id": "databank:missions:swamped",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-the-cartel-heist",
+   "source": "databank",
+   "id": "databank:missions:the-cartel-heist",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-the-missing-link",
+   "source": "databank",
+   "id": "databank:missions:the-missing-link",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-top-billing",
+   "source": "databank",
+   "id": "databank:missions:top-billing",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-tourist-trap",
+   "source": "databank",
+   "id": "databank:missions:tourist-trap",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-tyrone",
+   "source": "databank",
+   "id": "databank:missions:tyrone",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch1-unwanted-attention",
+   "source": "databank",
+   "id": "databank:missions:unwanted-attention",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch3-welcome-to-vice-city",
+   "source": "databank",
+   "id": "databank:missions:welcome-to-vice-city",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  },
+  {
+   "mission": "shipmind:ch2-whats-in-the-bag",
+   "source": "databank",
+   "id": "databank:missions:whats-in-the-bag",
+   "status": "exact",
+   "evidence": [
+    "name",
+    "chapter"
+   ]
+  }
+ ],
+ "unmatched": [
+  {
+   "source": "databank",
+   "id": "databank:missions:clonin-keys-makin-gs",
+   "name": "Clonin' Keys, Makin' Gs",
+   "chapterNumber": 3,
+   "reason": "Kein Shipmind-Titel mit gleichem oder eindeutig ähnlichem Namen im Kapitel"
+  }
+ ],
+ "relations": [
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-coming-home",
+   "to": "shipmind:ch1-buck-me",
+   "sources": [
+    "databank:missions:coming-home"
+   ],
+   "evidence": [
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-coming-home",
+   "to": "shipmind:ch1-clean-up-after-donnie",
+   "sources": [
+    "databank:missions:coming-home"
+   ],
+   "evidence": [
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-feng-shui",
+   "to": "shipmind:ch1-coming-home",
+   "sources": [
+    "databank:missions:coming-home"
+   ],
+   "evidence": [
+    "unlockedBy"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-gear-up",
+   "to": "shipmind:ch1-pipework",
+   "sources": [
+    "databank:missions:gear-up",
+    "databank:missions:pipework"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-gone-fishing",
+   "to": "shipmind:ch1-gear-up",
+   "sources": [
+    "databank:missions:gear-up",
+    "databank:missions:gone-fishing"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-gone-fishing",
+   "to": "shipmind:ch1-just-a-scratch",
+   "sources": [
+    "databank:missions:gone-fishing",
+    "databank:missions:just-a-scratch"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-gone-fishing",
+   "to": "shipmind:ch1-lab-fees",
+   "sources": [
+    "databank:missions:gone-fishing",
+    "databank:missions:lab-fees"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-gone-fishing",
+   "to": "shipmind:ch1-unwanted-attention",
+   "sources": [
+    "databank:missions:gone-fishing",
+    "databank:missions:unwanted-attention"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-hey-arnold",
+   "to": "shipmind:ch1-island-dreams",
+   "sources": [
+    "databank:missions:hey-arnold"
+   ],
+   "evidence": [
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-just-a-scratch",
+   "to": "shipmind:ch1-pipework",
+   "sources": [
+    "databank:missions:just-a-scratch",
+    "databank:missions:pipework"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-lab-fees",
+   "to": "shipmind:ch1-pipework",
+   "sources": [
+    "databank:missions:lab-fees",
+    "databank:missions:pipework"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-pipework",
+   "to": "shipmind:ch1-hey-arnold",
+   "sources": [
+    "databank:missions:hey-arnold",
+    "databank:missions:pipework"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-prologue",
+   "to": "shipmind:ch1-gone-fishing",
+   "sources": [
+    "databank:missions:gone-fishing",
+    "databank:missions:prologue"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  },
+  {
+   "type": "unlocks",
+   "from": "shipmind:ch1-unwanted-attention",
+   "to": "shipmind:ch1-pipework",
+   "sources": [
+    "databank:missions:pipework",
+    "databank:missions:unwanted-attention"
+   ],
+   "evidence": [
+    "unlockedBy",
+    "unlocks"
+   ],
+   "status": "documented"
+  }
+ ],
+ "locations": [
+  {
+   "mission": "shipmind:ch1-pipework",
+   "location": "open-map:L1018",
+   "sources": [
+    "databank:missions:pipework"
+   ],
+   "evidence": "Ortsname Mandy's House; Gebiet passend oder nicht angegeben"
+  },
+  {
+   "mission": "shipmind:ch1-prologue",
+   "location": "open-map:landmark-006",
+   "sources": [
+    "databank:missions:prologue"
+   ],
+   "evidence": "Ortsname Leonida Penitentiary; Gebiet passend oder nicht angegeben"
+  }
+ ],
+ "conflicts": [
+  {
+   "kind": "spelling",
+   "ids": [
+    "shipmind:ch3-car-service",
+    "atlas:missions:car-services"
+   ],
+   "detail": "Schreibweise weicht ab: Car Service / Car Services"
+  },
+  {
+   "kind": "spelling",
+   "ids": [
+    "shipmind:ch3-steal-the-zorrusso-for-randy",
+    "atlas:missions:steal-the-zorruso-for-randy"
+   ],
+   "detail": "Schreibweise weicht ab: Steal the Zorrusso for Randy / Steal the Zorruso for Randy"
+  },
+  {
+   "kind": "missingInSource",
+   "ids": [
+    "shipmind:ch1-don-gone",
+    "shipmind:ch4-starting-from-zero",
+    "shipmind:ch5-the-end-of-the-road",
+    "shipmind:ch2-thrillbillies",
+    "shipmind:ch2-twist-wrist-smash-grab"
+   ],
+   "detail": "Nicht in atlas enthalten"
+  },
+  {
+   "kind": "missingInSource",
+   "ids": [
+    "shipmind:ch1-recalibration",
+    "shipmind:ch3-south-leonida-real-estate",
+    "shipmind:ch3-steal-the-zorrusso-for-randy",
+    "shipmind:ch4-company-cars",
+    "shipmind:ch4-lawyer-up",
+    "shipmind:ch4-party-hard",
+    "shipmind:ch4-heavy-lifting",
+    "shipmind:ch4-photo-shoot",
+    "shipmind:ch4-making-gainz",
+    "shipmind:ch4-watch-it",
+    "shipmind:ch4-cash-injections",
+    "shipmind:ch4-amateur-hour",
+    "shipmind:ch4-dirty-work",
+    "shipmind:ch4-too-much-baggage",
+    "shipmind:ch4-adventures-in-babysitting",
+    "shipmind:ch4-fresh-evidence",
+    "shipmind:ch4-power-play",
+    "shipmind:ch4-childs-play",
+    "shipmind:ch4-headliners",
+    "shipmind:ch4-close-surveillance",
+    "shipmind:ch4-delivery-method",
+    "shipmind:ch4-team-building",
+    "shipmind:ch4-fully-catered",
+    "shipmind:ch4-vcia-takedown",
+    "shipmind:ch4-sunset",
+    "shipmind:ch4-starting-from-zero",
+    "shipmind:ch5-bird-in-the-hand",
+    "shipmind:ch5-taking-liberties",
+    "shipmind:ch5-vc-baby",
+    "shipmind:ch5-doggie-bag",
+    "shipmind:ch5-operation-savage-glory",
+    "shipmind:ch5-protective-custody",
+    "shipmind:ch5-the-end-of-the-road",
+    "shipmind:ch2-thrillbillies",
+    "shipmind:ch2-twist-wrist-smash-grab"
+   ],
+   "detail": "Nicht in databank enthalten"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-buck-me"
+   ],
+   "detail": "Ort ohne eindeutigen Kartenpunkt: Fleeca branch, Key Lento (0 Kandidaten)"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-buck-me"
+   ],
+   "detail": "Ort ohne eindeutigen Kartenpunkt: Jason's House, Key Lento (2 Kandidaten)"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-gear-up"
+   ],
+   "detail": "Ort ohne eindeutigen Kartenpunkt: Ammu-Nation, Key Lento, Leonida (0 Kandidaten)"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-gone-fishing"
+   ],
+   "detail": "Ort ohne eindeutigen Kartenpunkt: Mariana County and the Key Lento, Leonida (0 Kandidaten)"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-hey-arnold"
+   ],
+   "detail": "Nur Gebiet angegeben: Leonida"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-home-sweet-home"
+   ],
+   "detail": "Ort ohne eindeutigen Kartenpunkt: Key Lento Safehouse (0 Kandidaten)"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-just-a-scratch"
+   ],
+   "detail": "Ort ohne eindeutigen Kartenpunkt: Coastal Auto Care garage, Key Lento, Leonida (0 Kandidaten)"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-lab-fees"
+   ],
+   "detail": "Ort ohne eindeutigen Kartenpunkt: Souvenir Shop, Key Lento, Leonida (0 Kandidaten)"
+  },
+  {
+   "kind": "location",
+   "ids": [
+    "shipmind:ch1-unwanted-attention"
+   ],
+   "detail": "Nur Gebiet angegeben: Key Lento, Leonida"
+  }
+ ]
+}

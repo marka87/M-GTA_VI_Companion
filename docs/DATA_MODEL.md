@@ -1,5 +1,13 @@
 # Datenmodell
 
+## Implementiert in Version 0.4
+
+- Kein neues Room-Schema. `game.db` v1 speichert zusätzlich 59 Databank-Einträge (`databank:missions:<slug>`). Die Datenversion enthält die SHA-256 des Databank-Pakets und von `story/mission-map.json`. Eine Änderung ersetzt nur die Spieldaten in einer Transaktion. `users.db` bleibt Version 2.
+- Beim Import validiert `linkMissions` die Zuordnungsdatei und ergänzt die Shipmind-Payloads um `matches` (id, status exact/uncertain), `requires`, `unlocks`, `disputed`, `locations` und `conflicts`. Die Shipmind-ID bleibt der Schlüssel des Fortschritts.
+- `DiscoverIndex.counterparts` bildet Atlas- oder Databank-IDs auf die Shipmind-Mission ab. Eindeutige Duplikate sind aus der Suche ausgeblendet, aber per ID erreichbar.
+- `StoryGraph` berechnet im Speicher Verfügbarkeit aus `requires` und dem Profilfortschritt: alle erledigt = erfüllt, einige = teilweise, keine = gesperrt. Ohne belegte Voraussetzung, bei Zyklen oder umstrittenen Beziehungen: unbekannt. Der manuelle Status bleibt davon getrennt.
+- Bestätigte 100-%-Kriterien nutzen das vorhandene Flag `Mark.completed` der Atlas-ID. App-Zählungen für Kriterien stammen aus `Mark.found` der verknüpften Fundortkategorie (`data/guide/notes.json`), nur bei identischer Gesamtzahl.
+
 ## Implementiert in Version 0.3
 
 - `game.db` v1 enthält Entry und Snapshot. Zur Versionskennung beider Starter-Commits kommt der SHA-256 des Atlas-Katalogs. Ein geänderter Stand ersetzt nur den validierten Spieldatenbestand in einer Transaktion.
@@ -18,7 +26,7 @@
 - ItemLocation: itemId, locationId, acquisitionType (find/buy/reward/unknown), price?, conditions?, confidence.
 - Mission: id, title, chapterId?, previousIds, prerequisites, startLocationId?, description?, verified.
 - Hint: missionId, stepLevel (1/2/3), order, text, spoilerLevel, sourceId.
-- ContentRelation: fromId, toId, type (in_location/requires/unlocks/related).
+- ContentRelation: fromId, toId, type (in_location/requires/unlocks/related). In 0.4 als Missionsbeziehungen `unlocks` und Missionsorte in `story/mission-map.json` mit Quellen und Status umgesetzt.
 - MapSource: id, coordinateSystemId, tilesInfo, attribution, licenseId.
 
 ## UserData (niemals durch Spieldatenupdates ersetzen)

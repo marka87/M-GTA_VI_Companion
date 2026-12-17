@@ -17,7 +17,7 @@ import kotlin.math.hypot
 val ownable = setOf(Group.Car, Group.Weapon, Group.Estate)
 
 fun Entry.atlas() = id.startsWith("atlas:")
-fun Entry.hidden() = id.startsWith("shipmind:") || id.startsWith("atlas:missions:") ||
+fun Entry.hidden() = id.startsWith("shipmind:") || id.startsWith("atlas:missions:") || id.startsWith("databank:") ||
     id.startsWith("atlas:cheats:") || id.startsWith("atlas:completion:")
 
 fun Entry.distance(player: Profile): Double? {
@@ -26,8 +26,15 @@ fun Entry.distance(player: Profile): Double? {
 }
 
 class DiscoverIndex(rows: List<Entry>) {
-    val entries = rows.filter { it.alias == null && it.category != "Kategorien" }
-    private val byId = entries.associateBy { it.id }
+    private val all = rows.filter { it.alias == null && it.category != "Kategorien" }
+    private val byId = all.associateBy { it.id }
+    /** Atlas or Databank mission id → Shipmind mission and match status. */
+    val counterparts = buildMap {
+        for (mission in all) if (mission.chapter != null) JSONObject(mission.payload).optJSONArray("matches")?.objects()
+            ?.forEach { put(it.getString("id"), mission to it.getString("status")) }
+    }
+    /** Searchable rows; exactly matched duplicates of Story missions are merged into the Shipmind mission. */
+    val entries = all.filterNot { counterparts[it.id]?.second == "exact" }
     private val groups = mutableMapOf<String, Group>()
     val prices = mutableMapOf<String, Double>()
     private val types = mutableMapOf<String, String>()
@@ -53,7 +60,8 @@ class DiscoverIndex(rows: List<Entry>) {
         }
     }
 
-    fun group(row: Entry) = groups.getValue(row.id)
+    fun entry(id: String) = byId[id]
+    fun group(row: Entry) = groups[row.id] ?: row.group()
     fun places(row: Entry) = places[row.id].orEmpty()
     fun models(row: Entry) = models[row.id].orEmpty()
     fun section(row: Entry) = when {

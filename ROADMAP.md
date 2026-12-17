@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Phase 3 implementiert, Prüfung der importierten Rasterkarten auf dem Gerät offen. Die Rechtefreigabe für eine Basiskarte bleibt offen.
+Status: Phase 4 implementiert (0.4). Phase 3 auf dem Gerät visuell geprüft. Exakter Fundortabgleich, vollständige Offline-Prüfung und die Rechtefreigabe für eine Basiskarte bleiben offen.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.
@@ -23,10 +23,13 @@ Status: Phase 3 implementiert, Prüfung der importierten Rasterkarten auf dem Ge
 - Profilbezogene Sammlungen, bestätigte Sammelauswahl früherer Hauptmissionen und getrenntes Atlas-Paket.
 - Mehrfachfilter, gemeinsames Grid und Raster-Overlay, SAF-Import und Verwaltung lokaler PMTiles. Keine Verteilung der Kartenpakete.
 
-## Phase 4 — Story und Hinweise
-- Voraussetzungsketten soweit belegt, progressive Hinweise und Spoilerschutz.
+## Phase 4 — Story, Missionshilfen und Spielinformationen (0.4)
+- Reproduzierbare Zuordnung Shipmind/Atlas/Databank, belegte Freischaltketten, Verfügbarkeitsstatus, gestufte Missionshilfe mit Spoilerschutz.
+- Cheats mit gemeldeten Eingaben, 100-%-Kriterien mit manueller Bestätigung, Rücksprung von der Karte zur Detailansicht.
+- Offen: weitere belegte Abhängigkeiten, Belohnungen und Missionsorte ab Kapitel 2, deutsche Kurzbeschreibungen aus zulässigen Quellen.
 
-## Phase 5 — Smart Nearby und Qualität
+## Phase 5 — Dashboard, Smart Nearby und Qualität
+- Überarbeitung des Home-Dashboards.
 - Entfernungsranking und verfügbare Inhalte unter explizit dokumentierten Bedingungen.
 - JSON-Backup, robuste Updates, Offline-Tests, Bedienbarkeit, Release-APK.
 

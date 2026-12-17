@@ -67,8 +67,8 @@ class Library(app: Application) : AndroidViewModel(app) {
                 entries = withContext(Dispatchers.IO) {
                     fun read(path: String) = app.assets.open(path).bufferedReader().use { it.readText() }
                     starter = Starter(::read)
-                    licenses = listOf("open-map/LICENSE.txt", "story/LICENSE.txt", "atlas/LICENSE.txt",
-                        "MapLibre-LICENSE.txt").joinToString("\n", transform = ::read)
+                    licenses = listOf("open-map/LICENSE.txt", "story/LICENSE.txt", "databank/LICENSE.txt",
+                        "atlas/LICENSE.txt", "MapLibre-LICENSE.txt").joinToString("\n", transform = ::read)
                     game.load(starter).also { rows ->
                         index = DiscoverIndex(rows)
                     }
@@ -131,7 +131,11 @@ fun CompanionApp(lib: Library) {
     var spoilers by rememberSaveable { mutableStateOf(false) }
     var target by rememberSaveable { mutableStateOf<String?>(null) }
     var focusRequest by rememberSaveable { mutableIntStateOf(0) }
+    // Detail trail and page to restore when leaving a map opened from "Auf Karte zeigen".
+    var mapReturn by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
+    var returnPage by rememberSaveable { mutableStateOf(Page.Home) }
     fun navigate(next: Page) {
+        mapReturn = emptyList()
         management = false
         info = false
         history = emptyList()
@@ -147,6 +151,12 @@ fun CompanionApp(lib: Library) {
                 history = history.dropLast(1)
             }
             detail != null -> detail = null
+            page == Page.Map && mapReturn.isNotEmpty() -> {
+                val trail = mapReturn
+                navigate(returnPage)
+                detail = trail.last()
+                history = trail.dropLast(1)
+            }
             else -> navigate(Page.Home)
         }
     }
@@ -186,6 +196,8 @@ fun CompanionApp(lib: Library) {
             val missions = remember(rows) { orderedMissions(rows) }
             val primary = remember(missions) { missions.filterNot { it.optional() } }
             val main = remember(primary) { primary.map { it.id } }
+            val graph = remember(missions) { StoryGraph(missions) }
+            val play = Play(missions, progress, graph, lib.starter.notes)
             fun activate(id: String, previous: Set<String>) {
                 lib.write { applyStory(player.id, main, id, previous, Status.Aktiv) }
             }
@@ -201,7 +213,7 @@ fun CompanionApp(lib: Library) {
                             lib.write { applyStory(player.id, main, id, previous, pending) }
                             requested = null
                         }
-                    } else Details(item, { info = true }, lib.index, player, marks,
+                    } else Details(item, { info = true }, lib.index, player, play, marks,
                         { mark -> lib.write { save(mark) } }, current, { status ->
                         when {
                             status == current -> Unit
@@ -212,14 +224,18 @@ fun CompanionApp(lib: Library) {
                             else -> lib.write { save(Progress(player.id, item.id, status)) }
                         }
                     }, open) { place ->
+                        val trail = history + item.id
+                        val from = page
                         target = place.id
                         focusRequest++
                         navigate(Page.Map)
+                        mapReturn = trail
+                        returnPage = from
                     }
                 }
             } else pages.SaveableStateProvider(page.name) {
                 when (page) {
-                    Page.Home -> Home(player, missions, progress, spoilers, open, ::navigate)
+                    Page.Home -> Home(player, play, spoilers, open, ::navigate)
                     Page.Map -> GridMap(rows, lib.locationFilter, target, focusRequest, player, marks, lib.maps,
                         { target = null; lib.locationFilter = null }, { lib.write { move(it) } }, open, { info = true })
                     Page.Search -> Discovery(lib.index, query, { query = it }, spoilers, { spoilers = it }, player,
@@ -231,9 +247,9 @@ fun CompanionApp(lib: Library) {
                         }
                     }
                     Page.Story -> key(player.id) {
-                        Story(rows, missions, progress, spoilers, { spoilers = it }, open, ::activate)
+                        Story(rows, play, spoilers, { spoilers = it }, open, ::activate)
                     }
-                    Page.Player -> PlayerScreen(lib, profiles, player, lib.index, marks, spoilers, open,
+                    Page.Player -> PlayerScreen(lib, profiles, player, lib.index, play, marks, spoilers, open,
                         { management = true }) { info = true }
                 }
             }

@@ -16,7 +16,13 @@ class Starter(private val read: (String) -> String) {
     val map = manifest("open-map", "open-map")
     val story = manifest("story", "shipmind")
     val atlas = JSONObject(read("atlas/manifest.json"))
-    val version = listOf(map, story).joinToString("/") { it.getString("upstreamCommit") } + "/" + atlas.getString("sha256")
+    val databank = JSONObject(read("databank/manifest.json")).apply {
+        require(getInt("schemaVersion") == 1 && getString("sourceId") == "databank")
+    }
+    private val missionMap = read("story/mission-map.json")
+    val notes = JSONObject(read("guide/notes.json")).apply { require(getInt("schemaVersion") == 1) }
+    val version = listOf(map, story).joinToString("/") { it.getString("upstreamCommit") } + "/" +
+        listOf(atlas.getString("sha256"), databank.getString("sha256"), sha256(missionMap)).joinToString("/")
 
     private fun rows(path: String) = JSONArray(read(path)).objects()
 
@@ -84,6 +90,8 @@ class Starter(private val read: (String) -> String) {
         }
         extras("completion", "requirements", "Spielziele", "title")
         extras("cheats", "cheats", "Cheats", "name")
-        return entries + atlasEntries(atlas, read("atlas/catalog.json"), entries)
+        val all = entries + atlasEntries(atlas, read("atlas/catalog.json"), entries) +
+            databankEntries(databank, read("databank/missions.json"))
+        return linkMissions(all, JSONObject(missionMap), notes)
     }
 }

@@ -31,12 +31,14 @@ fun summary(list: List<Entry>, progress: Map<String, Status>): String {
 }
 
 @Composable
-fun ColumnScope.Story(rows: List<Entry>, missions: List<Entry>, progress: Map<String, Status>,
+fun ColumnScope.Story(rows: List<Entry>, play: Play,
           spoilers: Boolean, change: (Boolean) -> Unit, open: (Entry) -> Unit,
           transfer: (String, Set<String>) -> Unit) {
+    val missions = play.missions
+    val progress = play.progress
     var wizard by rememberSaveable { mutableStateOf(false) }
     val main = remember(missions) { missions.filterNot { it.optional() } }
-    val active = main.filter { progress[it.id] == Status.Aktiv }
+    val active = activeMain(missions, progress)
     if (wizard && spoilers) {
         Takeover(main, progress, { wizard = false }) { current, previous ->
             transfer(current, previous)
@@ -55,6 +57,7 @@ fun ColumnScope.Story(rows: List<Entry>, missions: List<Entry>, progress: Map<St
             item { Caption("Für Missionstitel und Spielstandübernahme die Story freigeben.") }
             return@LazyColumn
         }
+        if (active.isEmpty()) item { Caption("Keine aktive Hauptmission") }
         items(active, key = { "active-" + it.id }) { m -> Tile(m.title, "▶ Aktuelle Hauptmission", Group.Main, true) { open(m) } }
         item {
             Button(onClick = { wizard = true }) { Text("Spielstand übernehmen") }
@@ -72,14 +75,8 @@ fun ColumnScope.Story(rows: List<Entry>, missions: List<Entry>, progress: Map<St
                 items(section, key = { it.id }) { m ->
                     val group = if (m.optional()) Group.Side else Group.Main
                     val status = progress[m.id] ?: Status.Offen
-                    val mark = when (status) {
-                        Status.Aktiv -> "▶"
-                        Status.Erledigt -> "✓"
-                        Status.Offen -> "○"
-                        Status.Verfügbar -> "◇"
-                    }
                     Box(Modifier.padding(start = 8.dp)) {
-                        Tile(m.title, "$mark $status", group, status == Status.Aktiv, status == Status.Erledigt) { open(m) }
+                        Tile(m.title, missionLine(m.id, play), group, status == Status.Aktiv, status == Status.Erledigt) { open(m) }
                     }
                 }
             }

@@ -78,11 +78,12 @@
     },
     {
       "id": "databank",
-      "status": "secondary_reference",
+      "status": "imported_mission_facts",
       "license": "CC BY-SA 4.0, underlying notices",
       "documentation": "https://gta6databank.com/developers",
       "baseUrl": "https://gta6databank.com/api/v1",
-      "notes": "Source links and notices required. Completion overlaps Shipmind; avoid duplicate."
+      "notes": "Phase 4: 59 mission entries via /api/v1/groups/missions and /api/v1/entities/missions/<slug>, short infobox facts only (GTA Wiki, CC BY-SA 3.0 via CC BY-SA 4.0). Keep sourceUrl per row. Completion list not imported (Shipmind already included).",
+      "localManifest": "databank/manifest.json"
     },
     {
       "id": "vice-city",

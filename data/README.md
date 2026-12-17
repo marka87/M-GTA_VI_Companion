@@ -30,7 +30,7 @@ Missionstitel und Reihenfolge stammen aus dem genannten Guide; keine bestätigte
 
 ## 3. GTA Atlas
 
-[Manifest](atlas/manifest.json) und [Lizenz](atlas/LICENSE.txt) zur getrennten CC-BY-SA-4.0-Projektion. 801 eindeutige IDs nach dem Muster `atlas:<Dateistamm>:<slug>` (Cheats verwenden id). 324 Fahrzeuge, 198 Waffen, 19 Immobilien, 88 Missionen, 61 Cheats ohne Sequenzen, 39 Sammel-Einträge, 35 Ziele und 37 Innenräume. Atlas-Missionen bleiben ein eigener Suchindex ohne Einfluss auf Shipmind. Bei Cheats entsprechen confidence und last_verified den Feldern status und last_checked, Quellenlink aus unlock_source. Originalnamen bleiben erhalten.
+[Manifest](atlas/manifest.json) und [Lizenz](atlas/LICENSE.txt) zur getrennten CC-BY-SA-4.0-Projektion. 801 eindeutige IDs nach dem Muster `atlas:<Dateistamm>:<slug>` (Cheats verwenden id). 324 Fahrzeuge, 198 Waffen, 19 Immobilien, 88 Missionen, 61 Cheats (19 mit gemeldeter Sequenz), 39 Sammel-Einträge, 35 Ziele und 37 Innenräume. Seit 0.4 zusätzlich `order`, `chapterNumber` und `objectives` bei Missionen, `sequence` und `sequenceSource` bei Cheats sowie `order`, `weightPercent`, `targetCount`, `targetTotal` und `requiresAll` bei Zielen. Atlas-Missionen bleiben ein eigener Suchindex ohne Einfluss auf Shipmind. Bei Cheats entsprechen confidence und last_verified den Feldern status und last_checked, Quellenlink aus unlock_source. Originalnamen bleiben erhalten.
 
 154 Katalogeinträge verweisen über 332 feste IDs auf mögliche Fundorte. [Zuordnungsliste](../tools/atlas-links.json) nach Abgleich identischer Originalnamen und passender Kategorie (vehicle, weapon, safehouse). Keine Aliasziele oder unscharfen Treffer, keine automatische Erweiterung bei Datenupdates. Preis und Stellplätze stimmen überein, soweit beidseitig angegeben. Keine Bestätigung von Verfügbarkeit oder Spawn.
 
@@ -45,7 +45,29 @@ foreach ($file in $manifest.files.PSObject.Properties) {
 python tools/import_atlas.py $dir
 ```
 
-## 4. Importregeln / überprüfbare Tests
+## 4. GTA 6 Databank — Missionsfakten (CC BY-SA 4.0)
+
+[Manifest](databank/manifest.json), [Lizenzhinweis](databank/LICENSE.txt), [missions.json](databank/missions.json): 59 Einträge `databank:missions:<slug>` mit name, aliases, confirmed, chapter, chapterNumber, giver, protagonists, location, target, reward, rewardContent, rewardAbilities, rewardAchievements, unlocks, unlockedBy, sourceUrl, sourceLicense und updated. Nur kurze Infobox-Fakten, keine Zusammenfassungen. Quellwerte bleiben englisch. Reproduktion:
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+New-Item -ItemType Directory -Path (Join-Path $dir m) | Out-Null
+Invoke-WebRequest https://gta6databank.com/api/v1/groups/missions -OutFile (Join-Path $dir missions.json)
+foreach ($e in (Get-Content -Raw (Join-Path $dir missions.json) | ConvertFrom-Json).entities) {
+    Invoke-WebRequest $e.api -OutFile (Join-Path $dir "m/$($e.id.Split('/')[1]).json")
+}
+python tools/import_databank.py $dir
+```
+
+Bei geänderter Prüfsumme bricht das Skript ab. Änderungen dann prüfen, Manifest bewusst aktualisieren und die Zuordnung neu erzeugen.
+
+## 5. Missionszuordnung und Kurzfassungen
+
+`python tools/match_missions.py` erzeugt [story/mission-map.json](story/mission-map.json) aus Shipmind, Atlas und Databank: Zuordnungen mit Status und Belegen, nicht zuordenbare Einträge, Beziehungen `unlocks` mit Quellen, Missionsorte und Konflikte. Kriterien: normalisierter Name und gleiches Kapitel (eindeutig), eindeutiger Titel ohne Kapitelangabe (eindeutig), ähnlicher Name im gleichen Kapitel (unsicher, ohne Anreicherung). Listenpositionen nur als Bestätigung. Beziehungen nur zwischen eindeutig zugeordneten Databank-Missionen, Orte nur bei genau einem kanonischen Kartenpunkt gleichen Namens im genannten Gebiet. Die App validiert die Datei beim Import.
+
+[guide/notes.json](guide/notes.json) enthält eigene deutsche Kurzfassungen zu Cheats und 100 % mit Quellen sowie die Verknüpfung von 7 Kriterien mit Fundortkategorien gleicher Gesamtzahl.
+
+## 6. Importregeln / überprüfbare Tests
 
 - Manifest schemaVersion und Dateiliste prüfen. Alle Part-Dateien vollständig lesen und Anzahl, stabile IDs, Kategoriebezug, Koordinaten und Aliasreferenzen validieren.
 - Transaktionale Aktualisierung; bei Fehler alte Daten behalten. Nutzerfortschritt getrennt. IDs niemals aus Name/Index ableiten.

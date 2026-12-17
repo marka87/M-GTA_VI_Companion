@@ -1,0 +1,6 @@
+GTA 6 Databank, with data from the GTA Wiki (gta.fandom.com) and Wikipedia contributors, and gtadb.org and all contributors
+https://gta6databank.com/api/v1 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+Missionsfakten stammen laut Anbieter aus dem GTA Wiki (CC BY-SA 3.0, https://gta.fandom.com/wiki/Grand_Theft_Auto_VI). Jede Zeile behält ihren sourceUrl.
+Bearbeitung unter CC BY-SA 4.0: Auszug kurzer Infobox-Fakten (Kapitel, Auftraggeber, Charaktere, Ort, Ziel, Belohnungen, Freischaltungen), IDs mit Namensraum databank:missions:, keine Zusammenfassungen, Bilder oder Koordinaten. Zuordnung zu Shipmind-Missionen und Open-GTA-6-Map-Orten in story/mission-map.json.
+Der vollständige Lizenztext CC BY-SA 4.0 liegt dem Paket unter atlas/LICENSE.txt bei.
+Inoffizielles Fanprojekt, nicht mit Rockstar Games oder Take-Two Interactive verbunden.

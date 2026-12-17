@@ -9,7 +9,7 @@ class StarterTest {
 
     @Test fun bundledSnapshot() {
         val rows = Starter(::read).parse()
-        assertEquals(11305, rows.size)
+        assertEquals(11364, rows.size)
         assertEquals(rows.size, rows.distinctBy { it.id }.size)
         assertEquals(10322, rows.count { it.x != null && it.alias == null })
         assertEquals(93, rows.count { it.chapter != null })

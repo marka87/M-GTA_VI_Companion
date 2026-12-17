@@ -3,6 +3,7 @@ GTA VI Map Tiles (CC BY 4.0), map.gtadb.org
 GTA VI Landmarks Data (CC BY 4.0), map.gtadb.org
 https://atlasgta.com/data/ · https://creativecommons.org/licenses/by-sa/4.0/
 Bearbeitung unter CC BY-SA 4.0: Faktenauszug, deutsche Typen, IDs, Zuordnung zu Open GTA 6 Map (fbritoferreira and contributors, CC BY 4.0, https://github.com/fbritoferreira/gta6).
+Änderungen 0.4: zusätzlich strukturierte Felder (Missionskapitel und -reihenfolge, Missionsziele, gemeldete Cheat-Steuerkreuzfolgen mit Quelle, Gewichtung und Zielwerte der 100-%-Liste). Keine Prosa, Bilder oder Koordinaten. Zuordnung zu Shipmind-Missionen in story/mission-map.json.
 
 Attribution-ShareAlike 4.0 International
 

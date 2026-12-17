@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "databank",
+  "source": "GTA 6 Databank",
+  "api": "https://gta6databank.com/api/v1",
+  "group": "https://gta6databank.com/api/v1/groups/missions",
+  "retrievedAt": "2026-12-17",
+  "dataRefreshed": "2026-11-29",
+  "licence": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "GTA 6 Databank, with data from the GTA Wiki (gta.fandom.com) and Wikipedia contributors, and gtadb.org and all contributors",
+    "terms": "https://gta6databank.com/api/v1"
+  },
+  "rows": 59,
+  "fields": "name, aliases, confirmed, chapter, giver, protagonists, location, target, reward*, unlocks, unlockedBy, sourceUrl, sourceLicense, updated",
+  "excluded": "summary prose, related links, real-world data, images",
+  "sha256": "7dbf439225c3cba03ba5641cf0bdd089eab0693be77422c18674a483f9f81078"
+}

@@ -46,6 +46,17 @@ def project(dataset, row):
                   locationIds=links.pop(key, None), sources=row.get("sources") or [row["unlock_source"]],
                   confidence=row.get("confidence") or row["status"],
                   last_verified=row.get("last_verified") or row["last_checked"])
+    # Phase 4: structured fields only, never prose, images or coordinates.
+    if dataset == "missions":
+        result.update(order=row["order"], chapterNumber=int(row["strand"].split(":")[0].split()[-1]),
+                      objectives=[dict(text=o["text"], optional=o["optional"], sources=o["sources"])
+                                  for o in row.get("objectives") or []] or None)
+    elif dataset == "cheats":
+        result.update(sequence=" ".join(row["sequence"]) if row.get("sequence") else None,
+                      sequenceSource=row.get("sequence_source"))
+    elif dataset == "completion":
+        result.update(order=row["order"], weightPercent=row["weight_percent"], targetCount=row["target_count"],
+                      targetTotal=row["target_total"], requiresAll=row["requires_everything"])
     if not result["name"] or not all(result["sources"]):
         raise ValueError(key)
     return {k: v for k, v in result.items() if v is not None and v != ""}
@@ -64,6 +75,7 @@ for dataset, spec in manifest["files"].items():
 if links or len({r["id"] for r in rows}) != len(rows):
     raise ValueError("Unresolved references or duplicate IDs")
 output = "[" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "]\n"
-if hashlib.sha256(output.encode()).hexdigest() != manifest["sha256"]:
-    raise ValueError("Unexpected projection")
+digest = hashlib.sha256(output.encode()).hexdigest()
+if digest != manifest["sha256"]:
+    raise ValueError("Unexpected projection " + digest)
 (dest / "catalog.json").write_bytes(output.encode())

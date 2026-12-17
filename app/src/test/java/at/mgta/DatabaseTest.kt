@@ -27,7 +27,7 @@ class DatabaseTest {
             fun users() = Room.databaseBuilder(app, UserDb::class.java, "players-test").build()
             val game = Room.inMemoryDatabaseBuilder(app, GameDb::class.java).build()
             val rows = game.load(starter)
-            assertEquals(11303, rows.size)
+            assertEquals(11362, rows.size)
             val garage = rows.first { it.id == "open-map:garage-002" }
             val index = DiscoverIndex(rows)
             assertFalse(index.find("", false, null, null).any { it.chapter != null })

@@ -43,23 +43,30 @@ fun Tile(title: String, subtitle: String, group: Group? = null, active: Boolean 
 fun Profile.coordinates() = if (x == null) "Position nicht gesetzt" else "X %.1f   Y %.1f".format(x, y)
 
 @Composable
-fun Home(player: Profile, missions: List<Entry>, progress: Map<String, Status>,
-         spoilers: Boolean, open: (Entry) -> Unit, go: (Page) -> Unit) {
-    val done = missions.count { progress[it.id] == Status.Erledigt }
+fun Home(player: Profile, play: Play, spoilers: Boolean, open: (Entry) -> Unit, go: (Page) -> Unit) {
+    val missions = play.missions
+    val progress = play.progress
+    val main = missions.filterNot { it.optional() }
+    val done = main.count { progress[it.id] == Status.Erledigt }
     LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 12.dp)) {
         item {
             Column(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(22.dp)).padding(20.dp), gap) {
                 Text("M  /  VI     •     OFFLINE", color = accent, style = MaterialTheme.typography.labelLarge)
                 Text(player.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(summary(missions, progress))
-                LinearProgressIndicator(progress = { done.toFloat() / missions.size }, modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(progress = { done.toFloat() / main.size }, modifier = Modifier.fillMaxWidth())
                 Button(onClick = { go(Page.Story) }) { Text("Zur Story") }
             }
         }
         item { Tile("Karte öffnen", player.coordinates()) { go(Page.Map) } }
         item { Tile("Alles durchsuchen", "Fundorte, Kategorien und Story") { go(Page.Search) } }
-        if (spoilers) items(missions.filter { progress[it.id] == Status.Aktiv }) { m ->
-            Tile(m.title, "▶ Aktiv", m.group(), true) { open(m) }
+        if (spoilers) {
+            val active = activeMain(missions, progress)
+            if (active.isEmpty()) item { Caption("Keine aktive Hauptmission") }
+            items(active, key = { it.id }) { m -> Tile(m.title, "▶ Aktuelle Hauptmission", m.group(), true) { open(m) } }
+            items(missions.filter { it.optional() && progress[it.id] == Status.Aktiv }, key = { it.id }) { m ->
+                Tile(m.title, "▶ Aktive Nebenmission", m.group(), true) { open(m) }
+            }
         }
     }
 }
@@ -116,7 +123,7 @@ private fun confidence(value: String?) = when (value) {
 }
 
 @Composable
-fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile,
+fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile, play: Play,
             marks: Map<String, Mark>, update: (Mark) -> Unit, status: Status, save: (Status) -> Unit,
             open: (Entry) -> Unit, locate: (Entry) -> Unit) {
     val data = remember(item) { JSONObject(item.payload) }
@@ -151,13 +158,17 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
             data.value("reportedParkingSpots")?.let { Text("Gemeldete Stellplätze · $it") }
             val hints = mapOf("acquisition" to "Erwerb", "requires" to "Voraussetzungen",
                 "location" to "Standort", "hint" to "Hinweis").filterKeys { data.value(it) != null }
+                .takeUnless { item.id.startsWith("atlas:cheats:") || item.id.startsWith("atlas:completion:") }.orEmpty()
             if (hints.isNotEmpty()) {
                 OutlinedButton(onClick = { reveal = !reveal }) {
                     Text(if (reveal) "Hinweise verbergen" else "Hinweise anzeigen · Spoiler")
                 }
                 if (reveal) hints.forEach { (key, title) -> Text("$title · ${data.value(key)}") }
             }
+            if (item.id.startsWith("atlas:cheats:")) CheatInfo(item, index, play)
+            if (item.id.startsWith("atlas:completion:")) CompletionInfo(item, index, play, marks)
         }
+        if (item.id.startsWith("atlas:missions:") || item.id.startsWith("databank:")) Counterpart(item, index, open)
         if (item.category == "Kapitel") {
             orderedMissions(index.entries).filter { it.chapter == item.id }.forEach { mission ->
                 Tile(mission.title, mission.group().label, mission.group()) { open(mission) }
@@ -186,6 +197,7 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
                     }
                 }
             }
+            MissionGuide(item, index, play, open, locate)
         }
         if (item.category == "Cheats") Caption("Keine bestätigte Eingabe verfügbar.")
         data.value("needed")?.let { Text("Gemeldetes Ziel · $it " + data.optString("unit").fieldLabel()) }
@@ -203,6 +215,9 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
             if (group == Group.Activity)
                 FilterChip(mark.completed, { update(mark.copy(completed = !mark.completed)) },
                     { Text(if (mark.completed) "✓ Abgeschlossen" else "Als abgeschlossen markieren") })
+            if (item.id.startsWith("atlas:completion:") && item.id != "atlas:completion:story-completion")
+                FilterChip(mark.completed, { update(mark.copy(completed = !mark.completed)) },
+                    { Text(if (mark.completed) "✓ Erfüllt (bestätigt)" else "Als erfüllt bestätigen") })
         }
         for (model in index.models(item)) {
             Tile(model.title, "Atlas · möglicher Treffer nach Name und Kategorie", group) { open(model) }
@@ -223,6 +238,7 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
         Caption(when {
             item.atlas() -> "GTA Atlas · CC BY-SA 4.0"
             item.id.startsWith("open-map:") -> "Open GTA 6 Map · CC BY 4.0"
+            item.id.startsWith("databank:") -> "GTA 6 Databank · CC BY-SA 4.0"
             else -> "Shipmind Labs · MIT"
         })
         TextButton(onClick = { expanded = !expanded }) {
@@ -248,6 +264,7 @@ fun Entry.group(): Group = when {
         "completion", "collectibles" -> Group.Collect
         else -> Group.Service
     }
+    id.startsWith("databank:") -> Group.Main
     optional() -> Group.Side
     chapter != null || category == "Kapitel" -> Group.Main
     category == "Spielziele" -> Group.Collect
@@ -266,14 +283,27 @@ fun Information(lib: Library, item: Entry?) {
                 Caption("https://atlasgta.com/data/")
                 data.value("confidence")?.let { Caption("Quellenstatus · ${confidence(it)}") }
                 data.value("last_verified")?.let { Caption("Prüfdatum der Quelle · $it") }
+            } else if (item.id.startsWith("databank:")) {
+                Heading("GTA 6 Databank · CC BY-SA 4.0")
+                Caption(lib.starter.databank.getString("api") + " · Stand " + lib.starter.databank.getString("dataRefreshed"))
+                data.value("sourceLicense")?.let { Caption("Herkunft · GTA Wiki · $it") }
             } else Source(if (map) lib.starter.map else lib.starter.story)
             Caption(item.id)
+            data.value("sourceUrl")?.let { Caption(it) }
             if (map) Caption("public/data/" + (data.value("sourceFile") ?: "categories.json"))
             data.optJSONArray("sources")?.let { sources ->
                 for (i in 0 until sources.length()) Caption(sources.optJSONObject(i)?.optString("url") ?: sources.getString(i))
             }
             data.optJSONArray("sourceUrls")?.let { urls ->
                 for (i in 0 until urls.length()) Caption(urls.getString(i))
+            }
+            data.optJSONArray("matches")?.objects()?.forEach { match ->
+                val other = lib.index.entry(match.getString("id")) ?: return@forEach
+                val extra = JSONObject(other.payload)
+                Heading(other.category + if (match.getString("status") == "exact") " · eindeutig" else " · unsicher")
+                Caption(other.id)
+                extra.value("sourceUrl")?.let { Caption(it) }
+                extra.optJSONArray("sources")?.let { urls -> for (i in 0 until urls.length()) Caption(urls.getString(i)) }
             }
         } else {
             Source(lib.starter.map)
@@ -285,10 +315,17 @@ fun Information(lib: Library, item: Entry?) {
 }
 
 @Composable
-fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, index: DiscoverIndex,
+fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, index: DiscoverIndex, play: Play,
                  marks: Map<String, Mark>, spoilers: Boolean, open: (Entry) -> Unit,
                  manage: () -> Unit, info: () -> Unit) {
     var selected by rememberSaveable(current.id) { mutableStateOf<String?>(null) }
+    val guides = listOf("Cheats", "100 % Spielfortschritt")
+    if (selected in guides && spoilers) {
+        BackHandler { selected = null }
+        TextButton(onClick = { selected = null }) { Text("‹ $selected") }
+        if (selected == guides[0]) CheatList(index, play, open) else CompletionList(index, play, marks, open)
+        return
+    }
     val collections = remember(index, marks, spoilers) {
         val marked = index.entries.filter { it.id in marks && (spoilers || !it.hidden()) }
         val collectibles = index.entries.filter { it.x != null && index.group(it) == Group.Collect }
@@ -323,6 +360,11 @@ fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, index:
             lib.write { lib.select(create(profile)) }
             name = ""
         }) { Text("Profil anlegen") }
+        Heading("Spielinformationen")
+        if (spoilers) {
+            Tile(guides[0], "Wirkung, Freischaltung und gemeldete Eingaben") { selected = guides[0] }
+            Tile(guides[1], "Kriterien laut Quelle und eigene Bestätigung") { selected = guides[1] }
+        } else Caption("Cheats und 100-%-Kriterien sind bei aktivem Spoilerschutz verborgen.")
         Heading("Meine Sammlungen")
         if (!spoilers) Caption("Story-Favoriten sind bei aktivem Spoilerschutz verborgen.")
         collections.forEach { (title, rows) ->

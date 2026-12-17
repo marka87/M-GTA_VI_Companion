@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "license": "Eigene deutsche Kurzfassungen ohne Prosaübernahme. Angaben aus GTA Atlas (CC BY-SA 4.0) und Shipmind Labs (MIT). Diese Datei steht unter CC BY-SA 4.0.",
+  "cheats": [
+    {
+      "label": "Freischaltung",
+      "text": "Das Cheat-Menü erscheint laut Shipmind und GTA Atlas erst nach dem Ende der Hauptstory im Fortschrittsbereich des Menüs. Laut GTA Atlas schaltet danach eine eigene Herausforderung den jeweiligen Cheat frei.",
+      "sources": ["https://atlasgta.com/data/cheats.json", "https://github.com/shipmindlabs/gta6-companion/tree/6afa7a5e170a1653dcbc903c08a297aded28292b/data"]
+    },
+    {
+      "label": "Eingabe",
+      "text": "Laut GTA Atlas nach GamesRadar: im freien Spiel das Handy öffnen, auf dem Startbildschirm L1 + R1 (PlayStation) oder LB + RB (Xbox) halten und die Steuerkreuzfolge eingeben.",
+      "sources": ["https://atlasgta.com/data/cheats.json", "https://www.gamesradar.com/games/grand-theft-auto/gta-6-cheats/"]
+    },
+    {
+      "label": "Plattformen",
+      "text": "PlayStation 5 und Xbox Series X|S mit denselben Richtungen. Keine PC-Eingaben, da laut Shipmind keine PC-Version angekündigt ist.",
+      "sources": ["https://github.com/shipmindlabs/gta6-companion/tree/6afa7a5e170a1653dcbc903c08a297aded28292b/data"]
+    },
+    {
+      "label": "Auswirkungen",
+      "text": "Laut GTA Atlas nach GamesRadar schaltet ein Cheat Trophäen und Erfolge für die laufende Sitzung ab und verhindert dort das Speichern. Vorher speichern.",
+      "sources": ["https://atlasgta.com/data/cheats.json"]
+    },
+    {
+      "label": "Quellenlage",
+      "text": "GTA Atlas übernimmt 19 Folgen aus einem einzigen Guide und hat keine selbst getestet. Shipmind veröffentlicht Folgen erst bei zwei übereinstimmenden Quellen und nennt für seine vier Cheats keine. Für 42 Cheats ist keine Folge bekannt.",
+      "sources": ["https://atlasgta.com/data/cheats.json", "https://github.com/shipmindlabs/gta6-companion/tree/6afa7a5e170a1653dcbc903c08a297aded28292b/data"]
+    }
+  ],
+  "completion": {
+    "text": "35 Kriterien laut GTA Atlas: Bezeichnungen und Gewichtung nach IGN, Zielwerte nach PowerPyx, Stand 19.11.2026. Shipmind führt 23 davon gegengeprüft. Die App berechnet keinen Gesamtprozentwert.",
+    "sources": ["https://atlasgta.com/data/completion.json", "https://github.com/shipmindlabs/gta6-companion/tree/6afa7a5e170a1653dcbc903c08a297aded28292b/data"],
+    "links": [
+      {"completion": "atlas:completion:underwater-discoveries", "kind": "underwater"},
+      {"completion": "atlas:completion:cocaine-flamingos-destroyed", "kind": "flamingo"},
+      {"completion": "atlas:completion:basketball-hoops", "kind": "hoop"},
+      {"completion": "atlas:completion:bank-robberies", "kind": "bank"},
+      {"completion": "atlas:completion:payday-loan-jobs", "kind": "payday"},
+      {"completion": "atlas:completion:smash-n-grabs", "kind": "smash"},
+      {"completion": "atlas:completion:top-fun-drone-time-trials", "kind": "drone"}
+    ],
+    "linkRule": "Nur Kategorien der Open GTA 6 Map mit passendem Namen und identischer Gesamtzahl. Gezählt werden in der App als gefunden markierte Fundorte, nicht der Spielstand."
+  }
+}

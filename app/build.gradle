@@ -12,8 +12,8 @@ android {
         applicationId 'at.mgta.companion'
         minSdk 26
         targetSdk 36
-        versionCode 4
-        versionName '0.3.1'
+        versionCode 5
+        versionName '0.4'
     }
     testOptions.unitTests.includeAndroidResources = true
     buildFeatures { compose true }
@@ -28,7 +28,8 @@ def starter = tasks.register('copyStarter', Sync) {
     from('../data') {
         include 'atlas/*.json', 'atlas/LICENSE.txt', 'open-map/points-*.json', 'open-map/categories.json',
                 'story/chapters.json', 'story/missions.json', 'story/completion.json', 'story/cheats.json',
-                'open-map/manifest.json', 'story/manifest.json', 'open-map/LICENSE.txt', 'story/LICENSE.txt'
+                'open-map/manifest.json', 'story/manifest.json', 'open-map/LICENSE.txt', 'story/LICENSE.txt',
+                'story/mission-map.json', 'databank/*.json', 'databank/LICENSE.txt', 'guide/notes.json'
     }
     into layout.buildDirectory.dir('starter')
 }
