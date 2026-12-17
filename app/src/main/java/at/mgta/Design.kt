@@ -70,3 +70,5 @@ fun Badge(group: Group) {
 
 val pinColors = listOf("Koralle" to accent, "Rosa" to rose, "Blau" to Group.Car.tint,
     "Grün" to Group.Cash.tint, "Violett" to Group.Secret.tint, "Weiß" to ink)
+
+const val communityNotice = "Community · unbestätigt"

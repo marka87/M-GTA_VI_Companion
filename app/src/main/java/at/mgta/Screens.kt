@@ -278,6 +278,7 @@ fun Entry.group(): Group = when {
 @Composable
 fun Information(lib: Library, item: Entry?) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), gap) {
+        Caption("Inoffizieller, unabhängiger Companion. Keine Verbindung zu Rockstar Games oder Take-Two. Community-Daten sind unbestätigt.")
         if (item != null) {
             val data = JSONObject(item.payload)
             val map = item.id.startsWith("open-map:")
@@ -362,6 +363,7 @@ fun PlayerScreen(lib: Library, play: Play, spoil: (Boolean) -> Unit, selected: S
             BackupSection(lib)
             DataUpdates(lib)
             Heading("Quellen und Daten")
+            Caption("M-GTA VI Companion · " + appVersion(androidx.compose.ui.platform.LocalContext.current))
             DataVersion(lib)
             OutlinedButton(onClick = info) { Text("Quellen & Lizenzen") }
             return@Column

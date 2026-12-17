@@ -20,6 +20,24 @@ class PersonalTest {
     private fun point(id: String, kind: String, x: Double, y: Double) =
         Entry("open-map:$id", id, kind, null, null, x, y, id, JSONObject().put("kind", kind).toString())
 
+    @Test fun invalidOptionalFieldsMustNotSilentlyEraseData() {
+        val data = UserData(listOf(Profile(1, "Test")), emptyList(), emptyList(), emptyList(), emptyList())
+        val raw = exportBackup(data, 1, "0.9.0", "v", 0)
+        for (field in listOf("pins", "history", "spoilers")) {
+            val json = JSONObject(raw)
+            json.getJSONArray("profiles").getJSONObject(0).put(field, "defekt")
+            assertThrows(IllegalArgumentException::class.java) { parseBackup(json.toString()) }
+        }
+        assertEquals(data.profiles, parseBackup(JSONObject(raw).put("future", true).toString()).data.profiles)
+    }
+
+    @Test fun bundledAssetBytesMatchManifest() {
+        val files = JSONObject(app.assets.open("pack.json").bufferedReader().use { it.readText() }).getJSONObject("files")
+        for (name in files.keys()) {
+            assertEquals(name, files.getString(name), app.assets.open(name).use { sha256(it.readBytes()) })
+        }
+    }
+
     @Test fun translationsKeepOriginals() {
         val s = starter()
         assertEquals(s.translationManifest.getInt("texts"), s.translationManifest.getInt("translated"))

@@ -1,6 +1,8 @@
 package at.mgta
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -193,17 +195,13 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
         Box {
             TextButton(onClick = { layers = true }) {
                 Icon(Icons.AutoMirrored.Filled.List, "Kartenebene")
-                Text(when (active?.name?.lowercase()) {
-                    null -> "Grid"
-                    "leonida-day" -> "Tag"
-                    "leonida-night" -> "Nacht"
-                    else -> "Karte wählen"
-                })
+                Text(active?.displayName ?: "Grid", maxLines = 1, modifier = Modifier.widthIn(max = 94.dp),
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             DropdownMenu(layers, { layers = false }) {
                 DropdownMenuItem({ Text("Koordinatengrid") }, { maps.select(null); layers = false })
                 maps.installed.filter { it.minZoom >= 0 }.forEach { map ->
-                    DropdownMenuItem({ Text(map.name) }, { maps.select(map); layers = false })
+                    DropdownMenuItem({ Text(map.displayName) }, { maps.select(map); layers = false })
                 }
             }
         }
@@ -213,10 +211,10 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                 search != null -> "Suche"
                 else -> "${selected.size}/${available.size}"
             }
-            Icon(Icons.Default.Settings, "Kartenfilter")
+            Icon(androidx.compose.ui.res.painterResource(R.drawable.filter), "Kartenfilter")
             Text(label + if (hide) " · offen" else "")
         }
-        IconButton(onClick = { zoom = 0f }) { Icon(Icons.Default.Home, "Gesamtansicht") }
+        IconButton(onClick = { zoom = 0f }) { Icon(androidx.compose.ui.res.painterResource(R.drawable.overview), "Gesamtansicht") }
     }
     if (!filters) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), horizontalArrangement = gap) {
         FilterChip(!custom && selected == available, { choose(available) }, { Text("Alle") })
@@ -238,15 +236,19 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                         if (custom) FilterChip(true, { choose(available) },
                             { Text(if (target != null) "Fokus ×" else "Suche ×") })
                     }
-                    FlowRow(horizontalArrangement = gap) {
-                        for (group in available) {
-                            FilterChip(!custom && group in selected, {
+                    for (group in available) {
+                        val checked = !custom && group in selected
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .toggleable(checked, role = Role.Checkbox) { on ->
                                 choose(when {
                                     custom -> listOf(group)
-                                    group in selected -> selected - group
-                                    else -> selected + group
+                                    on -> selected + group
+                                    else -> selected - group
                                 })
-                            }, { Text(group.label) }, leadingIcon = { Badge(group) })
+                            }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = gap) {
+                            Badge(group)
+                            Text(group.label, Modifier.weight(1f))
+                            Checkbox(checked, onCheckedChange = null)
                         }
                     }
                 }
@@ -273,7 +275,7 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             }
         }
         Canvas(Modifier.fillMaxSize()
-            .semantics { contentDescription = "${active?.name ?: "Koordinatengrid"} · ${points.size} Orte. Halten für Position." }
+            .semantics { contentDescription = "${active?.displayName ?: "Koordinatengrid"} · ${points.size} Orte. Halten für Position." }
             .pointerInput(size, fit) {
                 detectTransformGestures { centroid, pan, scale, _ ->
                     val next = camera().transform(centroid, pan, scale)
@@ -392,7 +394,7 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                 zoom = (current.zoom * factor).coerceIn(1f, 256f)
             }) { Text(if (factor > 1) "+" else "−", style = MaterialTheme.typography.titleLarge) }
         }
-        Text(if (moving != null) "Neue Position für „${moving?.name}“ antippen" else "${points.size} Orte · unbestätigt",
+        Text(if (moving != null) "Neue Position für „${moving?.name}“ antippen" else "${points.size} Orte · $communityNotice",
             Modifier.background(panel).padding(5.dp), color = if (moving != null) accent else ink,
             style = MaterialTheme.typography.labelSmall)
         Text("Open GTA 6 Map · CC BY 4.0 ⓘ", Modifier.align(Alignment.BottomStart)

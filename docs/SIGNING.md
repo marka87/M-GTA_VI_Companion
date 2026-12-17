@@ -36,3 +36,9 @@ Erwartet: `Signer #1 certificate SHA-256 digest: 77168c282939d629f59b2d54a88ada0
 ## Wenn ein Update wegen der Signatur scheitert
 
 Die installierte App nicht deinstallieren. Entweder mit dem passenden Schlüssel neu bauen oder zuerst unter **Mein Spiel → Einstellungen → Sicherung → Exportieren** eine JSON-Sicherung anlegen (ab 0.5), dann neu installieren und wiederherstellen. Kartenpakete danach erneut importieren.
+
+## Schlüsselverwaltung ab 0.9.0
+
+Den bestehenden Testschlüssel außerhalb des Repositorys verschlüsselt auf einem separaten Datenträger sichern. Zugangsdaten getrennt verwahren. Wiederherstellung an einer Kopie durch Zertifikatsvergleich und Testbuild prüfen. Eine externe Sicherung wurde in Phase 8 nicht durchgeführt. Bei Verlust keinen Ersatzschlüssel generieren.
+
+Vor öffentlicher Verteilung Produktionsschlüssel und Aufbewahrung gesondert festlegen. Bei neuer Signatur ohne kompatible Signaturlinie scheitert das reguläre Update. Vor einem Wechsel Export und Wiederherstellung mit Testdaten prüfen und Kartenpakete separat aufbewahren. Keine Umstellung ohne ausdrückliche Freigabe.

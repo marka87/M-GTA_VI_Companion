@@ -1,5 +1,14 @@
 # Projektstatus · 17.12.2026
 
+**Phase 8 · 0.9.0 (10) · RC-Prüfstand mit Testsignatur**
+
+- Feature- und Design-Freeze. Kartenfilter, Anzeigenamen, Kapitelstatus und Community-Hinweise präzisiert. Adaptives Icon und Versionsangabe ergänzt.
+- Backup-Eingabe begrenzt, fehlerhafte optionale Felder und unbrauchbare Missionsreihenfolgen abgewiesen. LF-Normalisierung beim Build. Keine Datenmigration.
+- 46/46 Tests, Lint 0 Fehler und 2 Warnungen, APK gebaut und Zertifikat bestätigt. [Checkliste und Messwerte](docs/RELEASE_CHECKLIST.md).
+- Kein ADB-Gerät oder Emulator in Phase 8. Update über 0.7.1 und persönliche Daten auf dem Gerät zuerst prüfen. Keine Freigabe für 1.0 oder öffentliche Verteilung.
+
+## Vorversion 0.7.1
+
 **0.7.1 · VersionCode 9 · signierte Debug-APK** · Feature Freeze
 
 - Fünf Smartphone-Screenshots von 0.7 und vier Referenzentwürfe ausgewertet. Kompaktere Übersichten, differenzierte Illustrationen, Story-Kapitel mit Fortschritt, Kartensteuerung und gruppierte Einstellungen. Siehe [DESIGN.md](docs/DESIGN.md).

@@ -1,4 +1,4 @@
-# Vice City · Designsystem 0.7.1
+# Vice City · Designsystem 0.9.0
 
 ## Palette
 Design.kt definiert Hintergrund #11101B, Fläche #201C2D, erhöhte Fläche #30263C, Koralle #FF6B78, Sunset Pink #F34F9B, Text #FFF2DF, Sekundärtext #B9B2C5 und Linien #3D3549.
@@ -28,6 +28,9 @@ Kategorie über Symbol und Farbe erhalten. Persönlichen Status getrennt anzeige
 - Die Küstenstraße auf Home, die Bucht in Entdecken, die Hochhäuser in Story und das Art-déco-Motiv in Mein Spiel unterscheiden die Seiten. Kachelmotive nutzen nur den freien Platz neben Symbol und Zahl. Violettes Herz für Favoriten, Pin für eigene Marker.
 - Die Navigation markiert die Auswahl mit Fläche und korallfarbenem Inhalt. Kapitel zeigen getrennte Zahlen, einen gemeinsamen Balken und den Klappzustand. Ein Haken setzt alle zugehörigen Missionen voraus.
 - Technische Details stehen in aufklappbaren Abschnitten. Bestätigungen und Hinweise auf nicht zugeordnete Daten bleiben sichtbar.
+
+## Korrekturen in 0.9.0
+Der Kartenfilter verwendet eine Checkboxzeile je Kategorie. Trichter und gefaltete Karte kennzeichnen Filter und Gesamtansicht. Die Kapitelanzeige unterscheidet erledigte Hauptmissionen von vollständig erledigten Kapiteln. Eigene Vektoren für Filter und Übersicht ergänzen das bestehende M-Signet als adaptives Startsymbol mit monochromer Ebene.
 
 ## Herkunft und Grenzen
 Eigene Compose-Zeichenpfade und Verläufe in Design.kt und Sunset.kt. Keine fremden Grafik- oder Schriftdateien eingebettet. Android stellt die Systemschrift bereit. Bestehende Compose-Material-Symbole über AndroidX (Apache 2.0). Keine Bilddownloads.

@@ -87,6 +87,11 @@ fun ColumnScope.Story(rows: List<Entry>, play: Play,
                             Text(if (shown) "▴" else "▾", color = ink)
                         }
                         Caption(summary(list, progress))
+                        when {
+                            complete -> Text("Kapitel abgeschlossen", color = Tone.Done.color, style = MaterialTheme.typography.labelMedium)
+                            storyComplete(list, progress) -> Text("Hauptmissionen erledigt · Nebenmissionen offen",
+                                color = Group.Main.tint, style = MaterialTheme.typography.labelMedium)
+                        }
                         ProgressTrack(done, list.size, tint)
                     }
                 }

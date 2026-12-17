@@ -100,7 +100,7 @@ fun Sunset(title: String, search: (() -> Unit)? = null) {
     }.padding(horizontal = 10.dp, vertical = 7.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (search == null) "M / VI   Companion" else "Community · unbestätigt", style = MaterialTheme.typography.labelMedium, color = rose, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold)
+                Text(if (title == "Mein Spiel") "M / VI   Companion" else communityNotice, style = MaterialTheme.typography.labelMedium, color = rose, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold)
                 Text(title, Modifier.clearAndSetSemantics { heading(); contentDescription = title }, fontSize = 32.sp, lineHeight = 38.sp, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Black)
                 Spacer(Modifier.width(90.dp).height(3.dp).background(Brush.horizontalGradient(listOf(rose, accent))))
             }

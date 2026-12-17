@@ -21,7 +21,7 @@ import java.util.*
 
 const val BACKUP_FORMAT = "m-gta-vi-companion-backup"
 const val BACKUP_VERSION = 1
-private const val MAX_BACKUP = 20 * 1024 * 1024
+private const val MAX_BACKUP = 20L * 1024 * 1024
 
 /** Validated backup content; nothing is written before the user confirms. */
 class Backup(val data: UserData, val selected: Long?, val created: String, val app: String, val gameData: String, val mapView: MapViewPrefs? = null) {
@@ -84,31 +84,36 @@ fun parseBackup(text: String): Backup {
             val x = coordinate(p, "x")
             val y = coordinate(p, "y")
             check((x == null) == (y == null), "Unvollständige Spielerposition.")
+            check(!p.has("spoilers") || p.get("spoilers") is Boolean, "Ungültiger Spoilerschutz.")
             profiles += Profile(id, name, x, y, p.optBoolean("spoilers", false))
+            val missionIds = mutableSetOf<String>()
+            val markedIds = mutableSetOf<String>()
+            val visitedIds = mutableSetOf<String>()
             for (r in p.getJSONArray("progress").objects()) {
                 val mission = r.getString("mission")
                 val status = Status.entries.find { it.name == r.getString("status") }
                 check(mission.isNotBlank() && status != null, "Ungültiger Missionsstatus.")
-                check(progress.none { it.profile == id && it.mission == mission }, "Doppelter Missionsfortschritt.")
+                check(missionIds.add(mission), "Doppelter Missionsfortschritt.")
                 progress += Progress(id, mission, status!!)
             }
             for (r in p.getJSONArray("marks").objects()) {
                 val content = r.getString("content")
-                check(content.isNotBlank() && marks.none { it.profile == id && it.content == content }, "Doppelte Markierung.")
+                check(content.isNotBlank() && markedIds.add(content), "Doppelte Markierung.")
                 marks += Mark(id, content, r.getBoolean("favorite"), r.getBoolean("found"), r.getBoolean("owned"), r.getBoolean("completed"))
             }
-            for (r in p.optJSONArray("pins")?.objects().orEmpty()) {
+            if (p.has("pins")) for (r in p.getJSONArray("pins").objects()) {
+                check(!r.isNull("x") && !r.isNull("y"), "Unvollständige Markerposition.")
                 val pin = Pin(r.getLong("id"), id, r.getString("name").trim(), r.optString("note"), r.getString("kind"),
                     r.getInt("color"), coordinate(r, "x")!!, coordinate(r, "y")!!, r.getLong("created"), r.getLong("updated"),
                     r.getBoolean("done"))
                 check(pin.id > 0 && pinIds.add(pin.id), "Doppelte Marker-ID.")
-                check(pin.name.isNotEmpty() && PinKind.entries.any { it.name == pin.kind } && pin.color in pinColors.indices,
+                check(pin.name.length in 1..60 && pin.note.length <= 500 && PinKind.entries.any { it.name == pin.kind } && pin.color in pinColors.indices,
                     "Ungültiger Marker.")
                 pins += pin
             }
-            for (r in p.optJSONArray("history")?.objects().orEmpty()) {
+            if (p.has("history")) for (r in p.getJSONArray("history").objects()) {
                 val content = r.getString("content")
-                check(content.isNotBlank() && visits.none { it.profile == id && it.content == content }, "Doppelter Verlaufseintrag.")
+                check(content.isNotBlank() && visitedIds.add(content), "Doppelter Verlaufseintrag.")
                 visits += Visit(id, content, r.getLong("time"))
             }
         }
@@ -130,7 +135,9 @@ private fun safetyDir(context: Context) = File(context.filesDir, "backups")
 
 suspend fun Library.backupText(context: Context) =
     exportBackup(players.dump(), selected, appVersion(context), starter.version, System.currentTimeMillis(),
-        maps.view.copy(layer = maps.active?.file?.name))
+        maps.view.copy(layer = maps.active?.file?.name)).also {
+        require(it.toByteArray().size <= MAX_BACKUP) { "Sicherung überschreitet 20 MiB." }
+    }
 
 /** Saves the current state first, then replaces all personal data in one transaction. */
 suspend fun Library.restore(context: Context, backup: Backup) {
@@ -158,6 +165,8 @@ fun BackupSection(lib: Library) {
                 block()
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: PackError) {
+                message = e.message ?: "Sicherung zu groß."
             } catch (e: IllegalArgumentException) {
                 message = e.message ?: "Sicherung ungültig."
             } catch (_: Exception) {
@@ -167,10 +176,11 @@ fun BackupSection(lib: Library) {
             }
         }
     }
-    fun load(read: () -> String) = run {
+    fun load(read: () -> java.io.InputStream) = run {
         pending = withContext(Dispatchers.IO) {
-            val text = read()
-            if (text.length > MAX_BACKUP) throw IllegalArgumentException("Datei zu groß für eine Sicherung.")
+            val text = read().use {
+                it.readLimited(MAX_BACKUP, "Datei zu groß für eine Sicherung.").toString(Charsets.UTF_8)
+            }
             parseBackup(text)
         }
     }
@@ -185,7 +195,7 @@ fun BackupSection(lib: Library) {
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) load {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: error("Kein Zugriff")
+            context.contentResolver.openInputStream(uri) ?: error("Kein Zugriff")
         }
     }
     Heading("Sicherung")
@@ -202,7 +212,7 @@ fun BackupSection(lib: Library) {
         }
     }
     val previous = safetyDir(context).listFiles()?.maxByOrNull { it.name }
-    if (previous != null) TextButton(enabled = !busy, onClick = { load { previous.readText() } }) {
+    if (previous != null) TextButton(enabled = !busy, onClick = { load { previous.inputStream() } }) {
         Text("Stand vor der letzten Wiederherstellung zurückholen")
     }
     if (message.isNotBlank()) Text(message, color = accent)

@@ -181,7 +181,7 @@ fun MapManagement(maps: MapPackages) {
         }
         items(maps.installed, key = { it.file.name }) { map ->
             HorizontalDivider()
-            Text(map.name, style = MaterialTheme.typography.titleMedium)
+            Text(map.displayName, style = MaterialTheme.typography.titleMedium)
             Text(Formatter.formatFileSize(context, map.file.length()))
             if (map.minZoom < 0) Text("Datei beschädigt. Bitte löschen und erneut importieren.", color = rose)
             FlowRow {
@@ -202,7 +202,7 @@ fun MapManagement(maps: MapPackages) {
         }, dismissButton = { TextButton(onClick = { editing = null }) { Text("Abbrechen") } })
     }
     removing?.let { map ->
-        AlertDialog(onDismissRequest = { removing = null }, text = { Text("Lokale Kopie von „${map.name}“ für alle Profile löschen?") },
+        AlertDialog(onDismissRequest = { removing = null }, text = { Text("Lokale Kopie von „${map.displayName}“ für alle Profile löschen?") },
             confirmButton = {
                 TextButton(onClick = {
                     message = if (maps.delete(map)) "Kopie gelöscht." else "Löschen fehlgeschlagen."
@@ -233,3 +233,10 @@ data class MapViewPrefs(
         }
     }
 }
+
+val MapPackage.displayName: String
+    get() = when (name.lowercase().removeSuffix(".pmtiles")) {
+        "leonida-day", "day" -> "Tag"
+        "leonida-night", "night" -> "Nacht"
+        else -> name
+    }

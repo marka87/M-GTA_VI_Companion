@@ -32,8 +32,8 @@ android {
         applicationId 'at.mgta.companion'
         minSdk 26
         targetSdk 36
-        versionCode 9
-        versionName '0.7.1'
+        versionCode 10
+        versionName '0.9.0'
     }
     testOptions.unitTests.includeAndroidResources = true
     buildFeatures { compose true; buildConfig true }
@@ -50,6 +50,13 @@ def starter = tasks.register('copyStarter', Sync) {
     from('../data') { include(pack.files.keySet() + ['pack.json']) }
     inputs.file('../data/pack.json')
     into layout.buildDirectory.dir('starter')
+    // Match tools/build_pack.py even with pre-existing Windows checkouts.
+    doLast {
+        destinationDir.eachFileRecurse(groovy.io.FileType.FILES) { asset ->
+            def text = asset.getText('UTF-8')
+            if (text.contains('\r\n')) asset.setText(text.replace('\r\n', '\n'), 'UTF-8')
+        }
+    }
 }
 preBuild.dependsOn starter
 

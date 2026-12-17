@@ -7,8 +7,32 @@ import org.junit.Test
 class StarterTest {
     private fun read(path: String) = File("../data", path).readText()
 
+    @Test fun rejectMissionWithoutOrder() {
+        assertThrows(IllegalArgumentException::class.java) {
+            Starter { path ->
+                if (path == "story/missions.json") read(path).replaceFirst("\"order\": 1,", "")
+                else read(path)
+            }.parse()
+        }
+    }
+
     @Test fun bundledSnapshot() {
+        val start = System.nanoTime()
         val rows = Starter(::read).parse()
+        val parsed = System.nanoTime()
+        val index = DiscoverIndex(rows)
+        val indexed = System.nanoTime()
+        val player = Profile(1, "Test", 512.0, 512.0)
+        val points = index.entries.filter { it.x != null }
+        val search = List(11) { kotlin.system.measureNanoTime {
+            assertTrue(index.find("auto", true, null, null).isNotEmpty())
+        } }.sorted()
+        val nearby = List(11) { kotlin.system.measureNanoTime {
+            assertTrue(rankNearby(points, index::group, emptyList(), player, emptyMap(), NearbyFilter()).isNotEmpty())
+        } }.sorted()
+        println("JVM ms parse=${(parsed-start)/1e6} index=${(indexed-parsed)/1e6} search=${search[5]/1e6} nearby=${nearby[5]/1e6}")
+        assertTrue(rows.all { it.category.isNotBlank() })
+        assertEquals(91, rows.count { it.chapter != null && !it.optional() })
         assertEquals(11364, rows.size)
         assertEquals(rows.size, rows.distinctBy { it.id }.size)
         assertEquals(10322, rows.count { it.x != null && it.alias == null })

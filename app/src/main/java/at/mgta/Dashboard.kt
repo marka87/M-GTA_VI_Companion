@@ -109,7 +109,7 @@ fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, ind
                     if (list.isEmpty()) Caption("Keine offenen Einträge.")
                     list.forEach { spot ->
                         Tile(spot.title, closeness(spot.distance).label + if (spot.pin != null) " · ◆ Eigener Marker"
-                            else " · " + spot.availability.mark, spot.group) {
+                            else " · " + spot.availability.label, spot.group) {
                             spot.entry?.let(open) ?: spot.pin?.let(editPin)
                         }
                     }

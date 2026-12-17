@@ -51,6 +51,20 @@ class NavigationTest {
         ui.onNodeWithText("BSD 2-Clause License", substring = true).performScrollTo().assertIsDisplayed()
     }
 
+    @Config(qualifiers = "w600dp-h960dp", fontScale = 1.3f)
+    @Test fun mapCheckboxesRemainReachableOnWideScreen() {
+        awaitText("Hauptmissionen")
+        ui.onNodeWithText("Karte").performClick()
+        ui.onNodeWithContentDescription("Kartenfilter").performClick()
+        ui.onNodeWithText("Keine").performScrollTo().performClick()
+        for (g in Group.entries.drop(2)) {
+            ui.onNodeWithText(g.label).performScrollTo().assertIsDisplayed().assertIsOff().performClick()
+            ui.onNodeWithText(g.label).assertIsOn()
+        }
+        ui.onNodeWithText("Fertig · 10322 Orte").performClick()
+        ui.onNodeWithContentDescription("Gesamtansicht").performClick()
+    }
+
     @Test fun linkedModelAndFavorites() {
         awaitText("Hauptmissionen")
         ui.onNodeWithText("Entdecken").performClick()
@@ -326,22 +340,23 @@ class NavigationTest {
         ui.onNodeWithText("Mitchel Auto Center").performClick()
         ui.onNodeWithText("Auf Karte zeigen").performClick()
         ui.onNodeWithText("Fokus").performClick()
-        ui.onNodeWithText("Fahrzeuge").performClick()
+        ui.onNodeWithText("Fahrzeuge").performScrollTo().assertIsOff().performClick()
+        ui.onNodeWithText("Fahrzeuge").assertIsOn()
         awaitText("Fertig · 849 Orte")
         ui.onNodeWithText("Waffen").performScrollTo().performClick()
         ui.onNodeWithText("Fertig · 1211 Orte").performClick()
         ui.onNodeWithContentDescription("Gesamtansicht").performClick()
-        awaitText("1211 Orte · unbestätigt")
+        awaitText("1211 Orte · Community · unbestätigt")
         ui.onNodeWithText("Mein Spiel").performClick()
         ui.onNodeWithText("Einstellungen").performScrollTo().performClick()
         ui.onNodeWithText("Kartenverwaltung").performScrollTo().performClick()
         ui.onNodeWithText("Kartenpaket importieren").assertExists()
         ui.onNodeWithText("Karte").performClick()
-        awaitText("1211 Orte · unbestätigt")
+        awaitText("1211 Orte · Community · unbestätigt")
         ui.onNodeWithText("2/8").performClick()
         ui.onNodeWithText("Keine").performScrollTo().performClick()
         ui.onNodeWithText("Fertig · 0 Orte").performClick()
-        awaitText("0 Orte · unbestätigt")
+        awaitText("0 Orte · Community · unbestätigt")
     }
 
     @Test fun dashboardMarkersNearbyAndHistory() {

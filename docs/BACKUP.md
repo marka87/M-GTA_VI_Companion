@@ -2,6 +2,8 @@
 
 Seit 0.7 unter **Mein Spiel → Einstellungen → Sicherung**. Export und Wiederherstellung laufen über die Android-Dateiauswahl (Storage Access Framework). Die App braucht dafür keine Speicherrechte und keinen Internetzugang.
 
+Seit 0.9.0 gilt das Limit von 20 MiB in UTF-8 schon beim Einlesen und auch beim Export. Fehlende optionale Felder bleiben für ältere Sicherungen zulässig. Beschädigte Marker- und Verlaufslisten sowie ungültige Spoilerschalter brechen die Vorschau ab.
+
 ## Inhalt
 
 Eine Datei `m-gta-vi-sicherung-JJJJ-MM-TT.json` mit:

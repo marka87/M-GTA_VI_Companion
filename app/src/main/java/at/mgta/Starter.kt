@@ -79,15 +79,20 @@ class Starter(private val read: (String) -> String) {
 
         val chapters = rows("story/chapters.json")
         require(chapters.size == story.getInt("chapters"))
+        require(chapters.map { it.getInt("number") }.distinct().size == chapters.size)
+        val chapterIds = chapters.map { "shipmind:chapter:" + it.getString("id") }.toSet()
         for (c in chapters) {
             add(c, "shipmind:chapter:" + c.getString("id"), "Kapitel", c.getString("title"))
         }
         val missions = rows("story/missions.json")
         require(missions.count { it.getBoolean("optional") } == story.getInt("optionalMissions"))
         require(missions.count { !it.getBoolean("optional") } == story.getInt("mandatoryMissions"))
+        val orders = mutableSetOf<Pair<String, Int>>()
         for (m in missions) {
             val chapter = "shipmind:chapter:" + m.getString("chapterId")
-            require(chapter in ids && m.getString("id") == "shipmind:" + m.getString("sourceId"))
+            val order = m.optInt("order", -1)
+            require(order > 0 && orders.add(chapter to order)) { "Fehlende oder ungültige Missionsreihenfolge" }
+            require(chapter in chapterIds && m.getString("id") == "shipmind:" + m.getString("sourceId"))
             add(m, m.getString("id"), "Missionen", m.getString("title"), chapter)
         }
         fun extras(file: String, key: String, group: String, title: String) {
@@ -99,6 +104,8 @@ class Starter(private val read: (String) -> String) {
         extras("cheats", "cheats", "Cheats", "name")
         val all = entries + atlasEntries(atlas, read("atlas/catalog.json"), entries) +
             databankEntries(databank, read("databank/missions.json"))
-        return translations.apply(linkMissions(all, JSONObject(missionMap), notes))
+        val translated = translations.apply(linkMissions(all, JSONObject(missionMap), notes))
+        require(translated.map { it.id }.toSet().size == translated.size && translated.all { it.category.isNotBlank() })
+        return translated
     }
 }

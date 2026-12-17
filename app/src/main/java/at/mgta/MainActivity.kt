@@ -256,7 +256,7 @@ fun CompanionApp(lib: Library) {
                         if (management || detail != null || info || view != null) Text(if (management) "Kartenverwaltung" else if (info) "Quellen" else if (detail != null) "Details"
                             else view?.label ?: page.label,
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Community · unbestätigt", color = rose, style = MaterialTheme.typography.labelSmall)
+                        Text(communityNotice, color = rose, style = MaterialTheme.typography.labelSmall)
                     }
                     IconButton(onClick = { navigate(Page.Search) }) { Icon(Icons.Default.Search, "Suche", tint = accent) }
                 }

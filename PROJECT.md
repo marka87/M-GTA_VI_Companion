@@ -1,6 +1,6 @@
 # M-GTA VI Companion — Projektdefinition
 
-Stand: 2026-12-17. Phase 7 (0.7.1) verfeinert die Oberfläche und sichert Karteneinstellungen bei bestehendem Feature Freeze. Aktueller Umfang siehe STATUS.md.
+Stand: 2026-12-17. Phase 8 (0.9.0) prüft den Release Candidate bei Feature- und Design-Freeze. Freigabe durch den Nutzer steht aus. Aktueller Umfang siehe STATUS.md.
 
 ## Ziel
 Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter für GTA VI. Nutzer sollen Orte, Fahrzeuge, Waffen, Garagen, Immobilien, Safes, Geheimnisse, Sammelobjekte, Aktivitäten und Missionen finden und ihren persönlichen Fortschritt pflegen. Die Story ist ein Modul unter mehreren.
