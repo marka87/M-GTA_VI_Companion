@@ -34,9 +34,11 @@ Ergebnis 17.12.2026: `gradlew.bat testDebugUnitTest assembleDebug lintDebug --co
 
 APK geprüft: Paket `at.mgta.companion`, versionCode 5, versionName 0.4, Start-Activity unverändert. 32 Assets, neue Dateien bytegleich zu `data/`, keine PMTiles. Berechtigungen unverändert (nur Netzwerkstatus durch MapLibre, keine Internet-, Standort- oder Speicherrechte). Signatur v2 mit lokalem Debug-Zertifikat SHA-256 `0785f95220af6e3f2f54636c57d9d142a44e33f19e0eb2fd94e1b61813f346d4`. Ob es dem Zertifikat der installierten 0.3.1 entspricht, war ohne deren APK nicht prüfbar. Schlägt die Installation als Update fehl, die App nicht deinstallieren, da sonst die lokalen Spielstände verloren gehen.
 
+Installation auf dem Gerät 17.12.2026: Das Update über 0.3.1 wurde wegen eines anderen Signaturschlüssels abgelehnt (0.3.1 stammt von einem anderen Rechner). Vorgehen per ADB (debuggable Build, `run-as`): App beendet, App-Datenverzeichnis außerhalb des Repos gesichert, Sicherung geprüft (SHA-256 gleich zum Gerät, `users.db` integrity_check ok, 1 Profil, 36 Fortschrittseinträge), 0.3.1 deinstalliert, 0.4 installiert, `users.db`, `shared_prefs` (`local`, `maps`) und `files/maps` vor dem ersten Start zurückgespielt; `game.db` importiert 0.4 selbst. Nach dem Start: kein Absturz, Home zeigt Haupt 36/91 · Neben 0/2, Kartenpaket bytegleich vorhanden. Künftige Updates müssen mit dem Debug-Schlüssel dieses Rechners signiert werden.
+
 ## Nicht geprüft
 
-Kein Gerät über ADB verbunden. Nicht geprüft: Update über 0.3.1 mit realem Spielstand, Erhalt importierter Kartenpakete auf dem Gerät, Offline-Kaltstart, Darstellung und Leistung auf dem Smartphone, TalkBack. Die Richtigkeit der Community-Angaben (Zuordnungen, Freischaltungen, Cheat-Folgen, Gewichtung) ist nicht im Spiel geprüft.
+Nicht geprüft: Anzeige des zurückgespielten Kartenpakets im Karten-Tab, Offline-Kaltstart, Darstellung und Leistung auf dem Smartphone, TalkBack. Die Richtigkeit der Community-Angaben (Zuordnungen, Freischaltungen, Cheat-Folgen, Gewichtung) ist nicht im Spiel geprüft.
 
 ## Nächster Schritt
 
