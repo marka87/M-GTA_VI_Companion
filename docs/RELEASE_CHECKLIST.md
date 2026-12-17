@@ -26,6 +26,12 @@ Lokale JVM, ein Durchlauf vor den Korrekturen und der abschließende Testlauf. S
 | 1.000 Sichtbereichsabfragen | 13,4 ms | 13,2 ms |
 | APK in Byte | 62.917.546 | 63.618.129 |
 
+## Wiederholungsprüfung des unveränderten RC
+
+Bei Stand `18a49d5` gab es seit dem Tag `v0.9.0` ausschließlich Dokumentationsänderungen. Mit `gradlew.bat --offline :app:testDebugUnitTest --rerun :app:lintDebug :app:assembleDebug --continue` bestanden erneut 46 Tests. Die vorhandene APK war aktuell. Zertifikat, SHA-256 des GitHub-Assets und alle 34 gebündelten Dateien stimmen überein. Das prüft den Build mit lokalen Abhängigkeiten. Der Android-Flugmodus bleibt offen.
+
+JVM-Wiederholung in ms · Parser 774,4 · Index 99,1 · Suche 7,9 · Nearby 16,2 · 1.000 Sichtbereichsabfragen 15,8. Keine belastbare Aussage zur Hardwareleistung.
+
 ## Vor 1.0 offen
 
 Kein Gerät in ADB und kein lokaler Emulator. Die Screenshots zeigen 0.7.1. Keine bekannte kritische Regression aus den durchgeführten Tests. Die folgenden Punkte bleiben ungeprüft.

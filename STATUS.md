@@ -7,6 +7,7 @@
 - Feature- und Design-Freeze. Kartenfilter, Anzeigenamen, Kapitelstatus und Community-Hinweise präzisiert. Adaptives Icon und Versionsangabe ergänzt.
 - Backup-Eingabe begrenzt, fehlerhafte optionale Felder und unbrauchbare Missionsreihenfolgen abgewiesen. LF-Normalisierung beim Build. Keine Datenmigration.
 - 46/46 Tests, Lint 0 Fehler und 2 Warnungen, APK gebaut und Zertifikat bestätigt. [Checkliste und Messwerte](docs/RELEASE_CHECKLIST.md).
+- Wiederholungsprüfung mit lokalen Gradle-Abhängigkeiten erfolgreich. 46 Tests erneut ausgeführt und unveränderte APK gegen GitHub-Asset geprüft.
 - Kein ADB-Gerät oder Emulator in Phase 8. Update über 0.7.1 und persönliche Daten auf dem Gerät zuerst prüfen. Keine Freigabe für 1.0 oder öffentliche Verteilung.
 
 ## Vorversion 0.7.1
