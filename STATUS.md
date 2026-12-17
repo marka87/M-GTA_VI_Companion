@@ -1,6 +1,16 @@
 # Projektstatus · 17.12.2026
 
-**Phase 6 · Debug-APK 0.6 (versionCode 7)** ab Android 8, Ziel-API 36. Update über 0.5 ohne Deinstallation, signiert mit dem festen Testschlüssel ([docs/SIGNING.md](docs/SIGNING.md)). Artefakt `app/build/outputs/apk/debug/app-debug.apk`. Nach dieser Phase gilt ein Feature Freeze ([ROADMAP.md](ROADMAP.md)).
+**Phase 7 · Debug-APK 0.7 (versionCode 8)** · `at.mgta.companion` · `app/build/outputs/apk/debug/app-debug.apk`. Feature Freeze bleibt bestehen.
+
+## Änderungen in 0.7
+
+- [Designsystem](docs/DESIGN.md) mit eigenen Canvas-Illustrationen, adaptiven Kacheln und getrennten Fortschrittsanzeigen. Home begrenzt Nähe und Verlauf auf je drei Einträge. Story behält Kapitel und bestätigte Übernahme.
+- Karte mit Suche, Ebenenwahl, Zoom, Kategoriezeile und Fundstatus im Einzel-Sheet. Entdecken trennt Katalog und Fundorte. Mein Spiel bündelt technische Funktionen unter Einstellungen. Keine Datenmigration oder neuen Berechtigungen.
+- `gradlew.bat testDebugUnitTest lintDebug assembleDebug --continue` erfolgreich. 41 Tests einschließlich 11 Navigationstests bestanden. Lint meldet 0 Fehler und 2 Warnungen zu Gradle-Version und Speicherplatzabfrage.
+- APK mit apksigner verifiziert. SHA-256 des Zertifikats `77168c282939d629f59b2d54a88ada0fac5f72d2a6df757f8b3dbd8f5ce6d896` stimmt mit der zuvor lokal vorhandenen APK überein. Der dokumentierte Schlüssel aus [SIGNING.md](docs/SIGNING.md) fehlt lokal. Kein Update über eine mit `0785f952…46d4` signierte Installation möglich.
+- Ohne Gerät oder Emulator. Offen bleiben Screenshots, visueller Vergleich, importierte PMTiles, Offline-Kaltstart und Update-Installation. Für den dokumentierten 0.6-Build zuerst mit dessen Schlüssel neu bauen.
+
+## Historie bis 0.6
 
 ## Änderungen in 0.6
 

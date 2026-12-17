@@ -1,6 +1,8 @@
 # M-GTA VI Companion
 
-Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.6 läuft lokal ab Android 8.0 und braucht kein Internet. Nur die Datenupdates nutzen es auf Knopfdruck. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.7 läuft lokal ab Android 8.0 und braucht kein Internet. Nur die Datenupdates nutzen es auf Knopfdruck. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+
+[Designsystem](docs/DESIGN.md) · VersionCode 8. Vor einer Update-Installation das Zertifikat mit dem bisherigen Build vergleichen. Der lokale Build 0.7 hat eine abweichende Signatur gegenüber dem dokumentierten Testschlüssel.
 
 ## Debug-Build unter Windows
 
@@ -15,7 +17,7 @@ Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für 
 ## Bedienung
 
 - **Home** zeigt Profil, Story-Fortschritt, aktuelle Mission, Inhalte in der Nähe, Sammlungen und zuletzt Angesehenes. **Alle anzeigen** öffnet Smart Nearby mit Kategorien, Favoriten, eigenen Markern und relativem Abstand. Die Position wird nur manuell auf der Karte gesetzt.
-- Auf der **Karte** gedrückt halten: **Spielerposition setzen** oder **Eigenen Marker erstellen**. Marker antippen zum Bearbeiten, Verschieben oder Löschen. Unter **Mein Spiel** liegen Marker, Verlauf, Cheats, 100 %, die **Sicherung** ([docs/BACKUP.md](docs/BACKUP.md)) und die installierte Datenversion mit **Datenupdates**: **Nach Updates suchen**, **Update herunterladen**, Vorschau, **Installieren**, **Lokal importieren** (ZIP-Datenpaket), **Vorherige Version wiederherstellen** und **Mitgelieferte Daten verwenden** ([docs/DATA_UPDATES.md](docs/DATA_UPDATES.md)).
+- Auf der **Karte** gedrückt halten: **Spielerposition setzen** oder **Eigenen Marker erstellen**. Marker antippen zum Bearbeiten, Verschieben oder Löschen. Unter **Mein Spiel** liegen Marker, Verlauf, Cheats und Abschlusskriterien. **Mein Spiel → Einstellungen** enthält die **Sicherung** ([docs/BACKUP.md](docs/BACKUP.md)) und die installierte Datenversion mit **Datenupdates**: **Nach Updates suchen**, **Update herunterladen**, Vorschau, **Installieren**, **Lokal importieren** (ZIP-Datenpaket), **Vorherige Version wiederherstellen** und **Mitgelieferte Daten verwenden** ([docs/DATA_UPDATES.md](docs/DATA_UPDATES.md)).
 
 - Unter **Entdecken** eine Kategorie und einen Typ wählen oder global suchen. Katalog und Fundorte sind getrennt. Treffer nach Name und je nach Daten nach Preis oder Nähe sortieren. Neue Suchfilter übernimmt die Karte. In den Details öffnet **Daten & Quellen anzeigen** die Grid-Koordinaten und Quellenangaben.
 - **Gesamtansicht** passt den Ausschnitt an die gefilterten Fundorte an. Unter **Filter** zeigt **Alle** sämtliche Kategorien. Mehrere Kategorien sind kombinierbar. **Keine** leert die Auswahl, **Nur offene** verbirgt gefundene und abgeschlossene Orte. Gruppen antippen zum Vergrößern, Einzelmarker oder Gruppen am Zoomlimit für die Liste antippen. Mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die Position. Koordinaten antippen zum Zentrieren, **Nähe** für die relative Sortierung.
@@ -26,7 +28,7 @@ Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für 
 
 1. Die APK als Update installieren. Die bisherige App für den Erhalt der Spielstände installiert lassen.
 2. Nutzungsrechte vorab klären. Der Import erteilt keine Erlaubnis für fremde Spielgrafiken. Technische Referenzen für eigene Downloads auf dem Smartphone sind [leonida-day.pmtiles](https://github.com/fbritoferreira/gta6/releases/download/tiles/leonida-day.pmtiles) und [leonida-night.pmtiles](https://github.com/fbritoferreira/gta6/releases/download/tiles/leonida-night.pmtiles). Genug freien Speicher für eine zusätzliche lokale Kopie vorsehen.
-3. **Mein Spiel → Kartenverwaltung → Kartenpaket importieren** öffnen. Über die Android-Dateiauswahl die lokale Day-Datei wählen und bis zur Bestätigung in der Ansicht bleiben. Bei Bedarf **Import abbrechen** wählen.
+3. **Mein Spiel → Einstellungen → Kartenverwaltung → Kartenpaket importieren** öffnen. Über die Android-Dateiauswahl die lokale Day-Datei wählen und bis zur Bestätigung in der Ansicht bleiben. Bei Bedarf **Import abbrechen** wählen.
 4. Den Vorgang mit Night wiederholen. Der letzte erfolgreiche Import wird aktiv. Die installierten Kopien gelten für alle Profile. Über **Aktivieren** zwischen ihnen wechseln oder **Zum Koordinatengrid** wählen. Umbenennen und Löschen betreffen nur die interne Kopie.
 5. Unter **Karte** im Flugmodus beide Pakete, Marker und Zoom prüfen. Bei Darstellungsfehlern zum Grid wechseln. Unterstützt wird das [Leonida-Rasterformat](docs/DATA_SOURCES.md), keine beliebigen PMTiles.
 

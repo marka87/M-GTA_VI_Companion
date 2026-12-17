@@ -51,14 +51,15 @@ fun ColumnScope.Story(rows: List<Entry>, play: Play,
         mutableStateOf(listOfNotNull(chapters.firstOrNull()?.id, active.firstOrNull()?.chapter))
     }
     LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
+        item { Sunset("Story") }
         item { SpoilerSwitch(spoilers, change) }
-        item { Text("Gesamt  ·  " + summary(missions, progress), fontWeight = FontWeight.Bold) }
+        item { ProgressBlock(play) }
         if (!spoilers) {
             item { Caption("Für Missionstitel und Spielstandübernahme die Story freigeben.") }
             return@LazyColumn
         }
         if (active.isEmpty()) item { Caption("Keine aktive Hauptmission") }
-        items(active, key = { "active-" + it.id }) { m -> Tile(m.title, "▶ Aktuelle Hauptmission", Group.Main, true) { open(m) } }
+        items(active, key = { "active-" + it.id }) { m -> Hero { Tile(m.title, "▶ Aktuelle Hauptmission", Group.Main, true) { open(m) } } }
         item {
             Button(onClick = { wizard = true }) { Text("Spielstand übernehmen") }
         }
@@ -76,7 +77,7 @@ fun ColumnScope.Story(rows: List<Entry>, play: Play,
                     val group = if (m.optional()) Group.Side else Group.Main
                     val status = progress[m.id] ?: Status.Offen
                     Box(Modifier.padding(start = 8.dp)) {
-                        Tile(m.title, missionLine(m.id, play), group, status == Status.Aktiv, status == Status.Erledigt) { open(m) }
+                        Tile(m.title, "${JSONObject(m.payload).getInt("order")} · " + missionLine(m.id, play), group, status == Status.Aktiv, status == Status.Erledigt) { open(m) }
                     }
                 }
             }

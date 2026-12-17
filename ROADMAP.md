@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Phase 6 implementiert (0.6): Datenupdates, Rollback und Veröffentlichungswerkzeuge. Danach gilt ein **Feature Freeze**: keine großen funktionalen Erweiterungen ohne ausdrücklichen Auftrag. Offen bleiben die Sichtprüfung auf dem Gerät, der exakte Fundortabgleich und die Rechtefreigabe für eine Basiskarte.
+Status: Phase 7 (0.7) im Code umgesetzt. Es gilt ein **Feature Freeze**: keine großen funktionalen Erweiterungen ohne ausdrücklichen Auftrag. Offen bleiben die Sichtprüfung auf dem Gerät, der exakte Fundortabgleich und die Rechtefreigabe für eine Basiskarte.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.
@@ -40,7 +40,7 @@ Status: Phase 6 implementiert (0.6): Datenupdates, Rollback und Veröffentlichun
 - Offen: Herausgeber-Signatur der Pakete, Download eines neueren Pakets auf dem Gerät (erst mit Paket 2 möglich).
 
 ## Phase 7 — Vollständiges UX/UI-Redesign (0.7)
-- Informationshierarchie, Farbgebung, visuelle Trennung, Informationsdichte. Wird separat geplant und ausdrücklich beauftragt.
+- Sunset-Header, adaptive Kategorien, kompaktere Übersichten und getrennte Einstellungen umgesetzt. Gerätevergleich und Update mit dem dokumentierten Testschlüssel offen.
 
 ## Phase 8 — Qualitätssicherung und Release-Vorbereitung (0.9)
 - Abschließende Qualitätsprüfung, Performance, Geräteprüfung, Release-Signatur.

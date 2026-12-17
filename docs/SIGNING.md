@@ -33,4 +33,4 @@ Erwartet: `Signer #1 certificate SHA-256 digest: 0785f952…46d4`. Bei abweichen
 
 ## Wenn ein Update wegen der Signatur scheitert
 
-Die installierte App nicht deinstallieren. Entweder mit dem passenden Schlüssel neu bauen oder zuerst unter **Mein Spiel → Sicherung → Exportieren** eine JSON-Sicherung anlegen (ab 0.5), dann neu installieren und wiederherstellen. Kartenpakete danach erneut importieren.
+Die installierte App nicht deinstallieren. Entweder mit dem passenden Schlüssel neu bauen oder zuerst unter **Mein Spiel → Einstellungen → Sicherung → Exportieren** eine JSON-Sicherung anlegen (ab 0.5), dann neu installieren und wiederherstellen. Kartenpakete danach erneut importieren.

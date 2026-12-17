@@ -1,6 +1,6 @@
 # JSON-Sicherung
 
-Ab 0.5 unter **Mein Spiel → Sicherung**. Export und Wiederherstellung laufen über die Android-Dateiauswahl (Storage Access Framework). Die App braucht dafür keine Speicherrechte und keinen Internetzugang.
+Seit 0.7 unter **Mein Spiel → Einstellungen → Sicherung**. Export und Wiederherstellung laufen über die Android-Dateiauswahl (Storage Access Framework). Die App braucht dafür keine Speicherrechte und keinen Internetzugang.
 
 ## Inhalt
 
@@ -24,8 +24,8 @@ Spieldaten (`game.db`) und Kartenpakete bleiben unberührt.
 ## Nach einer Neuinstallation
 
 1. APK installieren und einmal starten.
-2. **Mein Spiel → Sicherung → Wiederherstellen** und die exportierte Datei wählen.
-3. Kartenpakete unter **Mein Spiel → Kartenverwaltung** erneut importieren. Bis dahin zeigt die Karte das Koordinatengrid.
+2. **Mein Spiel → Einstellungen → Sicherung → Wiederherstellen** und die exportierte Datei wählen.
+3. Kartenpakete unter **Mein Spiel → Einstellungen → Kartenverwaltung** erneut importieren. Bis dahin zeigt die Karte das Koordinatengrid.
 
 ## Nach Datenupdates (0.6)
 

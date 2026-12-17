@@ -29,9 +29,6 @@ enum class PinKind(val label: String, val group: Group?) {
     Erinnerung("Erinnerung", null), Sonstiges("Sonstiges", null)
 }
 
-val pinColors = listOf("Orange" to accent, "Rosa" to rose, "Blau" to Color(0xFF60A5FA),
-    "Grün" to Color(0xFF4ADE80), "Violett" to Color(0xFFA78BFA), "Weiß" to ink)
-
 fun Pin.kindOf() = PinKind.entries.find { it.name == kind } ?: PinKind.Sonstiges
 fun Pin.tint() = pinColors[color.coerceIn(0, pinColors.lastIndex)].second
 

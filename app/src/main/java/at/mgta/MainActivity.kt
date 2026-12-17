@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -178,6 +179,7 @@ fun CompanionApp(lib: Library) {
     val visits by key(player.id) { remember { lib.players.visits(player.id) }.collectAsState(emptyList()) }
     var view by rememberSaveable { mutableStateOf<View?>(null) }
     var pinEditing by remember { mutableStateOf<Pin?>(null) }
+    var collection by rememberSaveable(player.id) { mutableStateOf<String?>(null) }
     var management by rememberSaveable { mutableStateOf(false) }
     var history by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var info by rememberSaveable { mutableStateOf(false) }
@@ -228,19 +230,27 @@ fun CompanionApp(lib: Library) {
         NavigationBar(containerColor = panel) {
             Page.entries.forEachIndexed { index, item ->
                 NavigationBarItem(selected = page == item, onClick = { navigate(item) },
+                    colors = NavigationBarItemDefaults.colors(selectedIconColor = accent, selectedTextColor = accent,
+                        indicatorColor = raised, unselectedIconColor = muted, unselectedTextColor = muted),
                     icon = { Icon(icons[index], null) },
-                    label = { Text(item.label, style = MaterialTheme.typography.labelSmall) })
+                    label = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(item.label, style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (page == item) FontWeight.Bold else FontWeight.Normal)
+                            if (page == item) Spacer(Modifier.padding(top = 3.dp).size(28.dp, 3.dp).background(accent))
+                        }
+                    })
             }
         }
     }) { padding ->
         val fullMap = page == Page.Map && detail == null && !info
         Column(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()
             .padding(horizontal = if (fullMap) 0.dp else 14.dp).fillMaxSize()) {
-            if (!fullMap) {
+            if (!fullMap && (page == Page.Home || management || detail != null || info || view != null)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (management || detail != null || info || view != null) TextButton(onClick = ::back) { Text("‹ Zurück") }
                     Column(Modifier.weight(1f)) {
-                        Text(if (management) "Kartenverwaltung" else if (info) "Quellen" else if (detail != null) "Details"
+                        if (management || detail != null || info || view != null) Text(if (management) "Kartenverwaltung" else if (info) "Quellen" else if (detail != null) "Details"
                             else view?.label ?: page.label,
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("Community · unbestätigt", color = rose, style = MaterialTheme.typography.labelSmall)
@@ -248,7 +258,7 @@ fun CompanionApp(lib: Library) {
                     IconButton(onClick = { navigate(Page.Search) }) { Icon(Icons.Default.Search, "Suche", tint = accent) }
                 }
             }
-            lib.error?.let { Text(it, color = rose) }
+            lib.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             val open: (Entry) -> Unit = { entry ->
                 detail?.let { history = history + it }
                 detail = entry.id
@@ -324,10 +334,10 @@ fun CompanionApp(lib: Library) {
             } else pages.SaveableStateProvider(page.name) {
                 when (page) {
                     Page.Home -> Home(lib, profiles, player, play, lib.index, marks, pins, visits, spoilers, spoil, open,
-                        ::locate, ::navigate, { view = it }) { pinEditing = it }
+                        ::locate, ::navigate, { collection = it; navigate(Page.Player) }, { view = it }) { pinEditing = it }
                     Page.Map -> GridMap(rows, lib.locationFilter, target, focusRequest, player, marks, lib.maps,
                         { target = null; lib.locationFilter = null }, { lib.write { move(it) } }, open, { info = true },
-                        pins, { pin -> lib.write { save(pin) } }, { pin -> lib.write { remove(pin) } })
+                        { mark -> lib.write { save(mark) } }, pins, { pin -> lib.write { save(pin) } }, { pin -> lib.write { remove(pin) } })
                     Page.Search -> Discovery(lib.index, query, { query = it }, spoilers, spoil, player,
                         marks, open) { ids ->
                         if (lib.lastSearch != ids) {
@@ -339,7 +349,7 @@ fun CompanionApp(lib: Library) {
                     Page.Story -> key(player.id) {
                         Story(rows, play, spoilers, spoil, open, ::activate)
                     }
-                    Page.Player -> PlayerScreen(lib, profiles, player, lib.index, marks, pins, spoilers, open,
+                    Page.Player -> PlayerScreen(lib, play, spoil, collection, { collection = it }, profiles, player, lib.index, marks, pins, spoilers, open,
                         { management = true }, { view = it }) { info = true }
                 }
             }

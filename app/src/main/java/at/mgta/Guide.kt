@@ -100,7 +100,7 @@ fun linkMissions(entries: List<Entry>, map: JSONObject, notes: JSONObject): List
 enum class Availability(val label: String, val mark: String) {
     Verfügbar("Voraussetzungen erfüllt", "◇"),
     Teilweise("Voraussetzungen teilweise erfüllt", "◐"),
-    Gesperrt("Noch gesperrt", "⊘"),
+    Gesperrt("Noch gesperrt", "🔒"),
     Unbekannt("Verfügbarkeit unbekannt", "?")
 }
 

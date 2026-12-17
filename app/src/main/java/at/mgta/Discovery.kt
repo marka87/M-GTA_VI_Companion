@@ -91,7 +91,8 @@ fun ResultTile(row: Entry, player: Profile, mark: Mark?, open: (Entry) -> Unit) 
         row.distance(player)?.let { "Abstand %.2f (relativ)".format(it) },
         if (mark?.favorite == true) "★" else null, if (mark?.found == true) "✓ Gefunden" else null,
         if (mark?.owned == true) "✓ Besitz" else null, if (mark?.completed == true) "✓ Erledigt" else null)
-    Tile(row.title, subtitle.joinToString(" · "), row.group()) { open(row) }
+    Tile(row.title, subtitle.joinToString(" · "), row.group(),
+        done = mark?.let { it.found || it.owned || it.completed } == true) { open(row) }
 }
 
 @Composable
@@ -146,24 +147,17 @@ fun Discovery(index: DiscoverIndex, query: String, edit: (String) -> Unit, spoil
         trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { edit("") }) { Text("Leeren") } })
     key(group, type, query, spoilers, pending, selectedSort) {
         LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
+            if (root) item { Sunset("Entdecken") }
             if (group == null) item { SpoilerSwitch(spoilers, change) }
             if (root) {
                 val counts = results.filterNot { it.hidden() }.groupingBy(index::group).eachCount()
-                items(Group.entries.filter { it in counts }.chunked(2)) { pair ->
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = gap) {
-                        pair.forEach { g ->
-                            Surface(onClick = { group = g }, modifier = Modifier.weight(1f).fillMaxHeight(),
-                                shape = RoundedCornerShape(12.dp), color = panel) {
-                                Column(Modifier.padding(10.dp), gap) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = gap) {
-                                        Badge(g)
-                                        Text("${counts[g]}", color = g.tint)
-                                    }
-                                    Text(g.label)
-                                }
-                            }
-                        }
-                    }
+                item {
+                    val places = results.filter { it.x != null }
+                    Meter("Fundorte gefunden", places.count { marks[it.id]?.found == true }, places.size)
+                    Heading("Kategorien")
+                    Categories(Group.entries.filter { it in counts }.map { g ->
+                        CardLink(g.label, counts[g].toString(), g) { group = g }
+                    })
                 }
                 item { Caption("Einträge inklusive einzelner Fundorte") }
                 return@LazyColumn

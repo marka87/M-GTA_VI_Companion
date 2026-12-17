@@ -108,16 +108,18 @@ fun nearest(points: List<Entry>, pos: Offset) = points.sortedBy { (it.point() - 
 fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: String?, request: Int,
             player: Profile, marks: Map<String, Mark>, maps: MapPackages, reset: () -> Unit,
             move: (Profile) -> Unit, open: (Entry) -> Unit, info: () -> Unit,
-            pins: List<Pin> = emptyList(), savePin: (Pin) -> Unit = {}, deletePin: (Pin) -> Unit = {}) {
+            updateMark: (Mark) -> Unit, pins: List<Pin> = emptyList(), savePin: (Pin) -> Unit = {}, deletePin: (Pin) -> Unit = {}) {
     val all = remember(results) { results.filter { it.x != null } }
     val groups = remember(all) { all.distinctBy { it.category }.associate { it.category to it.group() } }
     val available = Group.entries.drop(2)
     var selected by rememberSaveable { mutableStateOf<List<Group>>(available) }
     var hide by rememberSaveable { mutableStateOf(false) }
-    val points = remember(all, selected, hide, marks, search, target) {
+    var query by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(request) { if (target != null) query = "" }
+    val points = remember(all, selected, hide, marks, search, target, query) {
         all.filter { row ->
             val mark = marks[row.id]
-            row.id == target || (if (search != null && target == null) row.id in search
+            row.id == target || row.title.contains(query.trim(), ignoreCase = true) && (if (search != null && target == null) row.id in search
                 else groups[row.category] in selected) && (!hide || mark?.found != true && mark?.completed != true)
         }
     }
@@ -167,8 +169,22 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
         selected = next
         reset()
     }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = { filters = true }, modifier = Modifier.weight(1f)) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    if (searching) OutlinedTextField(query, { query = it; if (custom) reset() }, Modifier.fillMaxWidth(),
+        singleLine = true, placeholder = { Text("Fundort suchen") })
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
+        TextButton(onClick = { searching = !searching; query = "" }) { Text(if (searching) "Schließen" else "Suche") }
+        var layers by remember { mutableStateOf(false) }
+        Box {
+            TextButton(onClick = { layers = true }) { Text(active?.name ?: "Grid") }
+            DropdownMenu(layers, { layers = false }) {
+                DropdownMenuItem({ Text("Koordinatengrid") }, { maps.select(null); layers = false })
+                maps.installed.filter { it.minZoom >= 0 }.forEach { map ->
+                    DropdownMenuItem({ Text(map.name) }, { maps.select(map); layers = false })
+                }
+            }
+        }
+        TextButton(onClick = { filters = true }) {
             val label = when {
                 target != null -> "Fokus"
                 search != null -> "Suche"
@@ -176,7 +192,13 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             }
             Text("Filter · $label" + if (hide) " · offen" else "")
         }
-        TextButton(onClick = { zoom = 0f }, modifier = Modifier.weight(1f)) { Text("Gesamtansicht") }
+        TextButton(onClick = { zoom = 0f }) { Text("Gesamtansicht") }
+    }
+    if (!filters) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), horizontalArrangement = gap) {
+        FilterChip(!custom && selected == available, { choose(available) }, { Text("Alle") })
+        available.forEach { g ->
+            FilterChip(!custom && selected == listOf(g), { choose(listOf(g)) }, { Text(g.label) }, leadingIcon = { Badge(g) })
+        }
     }
     if (filters) {
         AlertDialog(onDismissRequest = { filters = false }, containerColor = panel,
@@ -248,7 +270,7 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                         return@detectTapGestures
                     }
                     if (showPins) pins.minByOrNull { (cam.screen(Offset(it.x.toFloat(), it.y.toFloat())) - tap).getDistance() }
-                        ?.takeIf { (cam.screen(Offset(it.x.toFloat(), it.y.toFloat())) - tap).getDistance() < 20.dp.toPx() }
+                        ?.takeIf { (cam.screen(Offset(it.x.toFloat(), it.y.toFloat())) - tap).getDistance() < 24.dp.toPx() }
                         ?.let { editing = it; return@detectTapGestures }
                     var best = 24.dp.toPx()
                     var found = emptyList<Entry>()
@@ -268,7 +290,7 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                         return@detectTapGestures
                     }
                     hits = if (focus != null && (cam.screen(focus.point()) - tap).getDistance() <= 16.dp.toPx())
-                        listOf(focus) + found else found
+                        (listOf(focus) + found).distinctBy { it.id } else found
                 })
             }) {
             val cam = camera()
@@ -291,11 +313,22 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             val radius = 14.dp.toPx()
             latest.visible(cam, radius) { cell, at ->
                 val single = cell.members.singleOrNull()
+                if (single != null && hits.singleOrNull()?.id == single.id) drawCircle(accent, radius + 5.dp.toPx(), at)
+                val finished = single != null && marks[single.id]?.let { it.found || it.completed } == true
+                if (finished) {
+                    drawCircle(Tone.Done.color, radius + 3.dp.toPx(), at)
+                }
                 drawCircle(panel, radius, at)
                 drawCircle(cell.tint(groups),
                     radius, at, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
                 if (single != null) symbol(groups.getValue(single.category), at, 17.dp.toPx())
                 else drawContext.canvas.nativeCanvas.drawText(cell.count, at.x, at.y + paint.textSize * .36f, paint)
+                if (finished) {
+                    val tick = at + Offset(radius, -radius)
+                    drawCircle(Tone.Done.color, radius * .56f, tick)
+                    drawLine(base, tick - Offset(4.dp.toPx(), 0f), tick + Offset(0f, 3.dp.toPx()), 2.dp.toPx())
+                    drawLine(base, tick + Offset(0f, 3.dp.toPx()), tick + Offset(4.dp.toPx(), -4.dp.toPx()), 2.dp.toPx())
+                }
             }
             focus?.let {
                 val at = cam.screen(it.point())
@@ -317,6 +350,14 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                 drawCircle(rose, 6.dp.toPx(), at)
                 drawCircle(base, 3.dp.toPx(), at)
             }
+        }
+        Column(Modifier.align(Alignment.CenterEnd).background(panel, RoundedCornerShape(14.dp))) {
+            for (factor in listOf(2f, .5f)) TextButton(onClick = {
+                val current = camera()
+                x = current.origin.x
+                y = current.origin.y
+                zoom = (current.zoom * factor).coerceIn(1f, 256f)
+            }) { Text(if (factor > 1) "+" else "−", style = MaterialTheme.typography.titleLarge) }
         }
         Text(if (moving != null) "Neue Position für „${moving?.name}“ antippen" else "${points.size} Orte · unbestätigt",
             Modifier.background(panel).padding(5.dp), color = if (moving != null) accent else ink,
@@ -387,9 +428,16 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                     val distance = position?.let { "Δ %.2f".format((row.point() - it).getDistance()) }
                     val fields = listOfNotNull(row.category, data.value("typeDe") ?: data.value("type"),
                         data.value("area"), distance, data.value("reportedPrice")?.let { "Preis $it" })
-                    Tile(row.title, fields.distinct().joinToString(" · "), groups[row.category]) {
+                    val mark = marks[row.id] ?: Mark(player.id, row.id)
+                    Tile(row.title, fields.distinct().joinToString(" · "), groups[row.category], done = mark.found) {
                         dismiss()
                         open(row)
+                    }
+                    if (list.size == 1) Row {
+                        Button(onClick = { dismiss(); open(row) }) { Text("Details") }
+                        TextButton(onClick = { updateMark(mark.copy(found = !mark.found)) }) {
+                            Text(if (mark.found) "✓ Gefunden" else "○ Offen")
+                        }
                     }
                 }
             }

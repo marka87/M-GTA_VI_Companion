@@ -33,7 +33,7 @@ fun missionLine(id: String, play: Play): String {
     val status = play.progress[id] ?: Status.Offen
     val availability = play.graph.availability(id, play.progress)
     return "${status.mark()} $status" +
-        if (status != Status.Aktiv && status != Status.Erledigt && availability != Availability.Unbekannt)
+        if (status != Status.Aktiv && status != Status.Erledigt)
             " · ${availability.mark} ${availability.label}" else ""
 }
 
@@ -204,7 +204,7 @@ fun CheatInfo(item: Entry, index: DiscoverIndex, play: Play, marks: Map<String, 
     val confirmed = marks[item.id]?.completed == true
     Section("Freischaltung") {
         if (play.storyDone) State("✓", "Story-Voraussetzung erfüllt", Tone.Done)
-        else State("⊘", "Story-Voraussetzung offen · Hauptstory laut Spielstand nicht abgeschlossen", Tone.Warn)
+        else State("🔒", "Story-Voraussetzung offen · Hauptstory laut Spielstand nicht abgeschlossen", Tone.Warn)
         Caption("Cheat-Menü erst nach der Hauptstory laut Shipmind und GTA Atlas.")
         if (challenge) {
             Field("Herausforderung", data.de("requires")!!)
@@ -276,7 +276,7 @@ fun CheatList(index: DiscoverIndex, play: Play, marks: Map<String, Mark>, open: 
             Column(verticalArrangement = gap) {
                 Text("${cheats.size} Cheats · $known mit gemeldeter Eingabe · ${cheats.size - known} unvollständig")
                 if (play.storyDone) State("✓", "Hauptstory abgeschlossen · ${cheats.count { cheatState(it, play, marks) == Availability.Verfügbar }} freigeschaltet laut Quelle und eigener Bestätigung", Tone.Done)
-                else State("⊘", "Hauptstory laut Spielstand nicht abgeschlossen · Cheats noch gesperrt", Tone.Warn)
+                else State("🔒", "Hauptstory laut Spielstand nicht abgeschlossen · Cheats noch gesperrt", Tone.Warn)
                 OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
                     placeholder = { Text("Cheat suchen") }, shape = RoundedCornerShape(16.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = gap) {
@@ -300,7 +300,7 @@ fun CheatList(index: DiscoverIndex, play: Play, marks: Map<String, Mark>, open: 
                     if (data.has("sequence")) "Eingabe gemeldet" else "Eingabe unbekannt",
                     "${state.mark} " + if (state == Availability.Gesperrt) "gesperrt" else state.label,
                     if (marks[cheat.id]?.favorite == true) "★" else null).joinToString(" · "),
-                    Group.Secret, done = state == Availability.Verfügbar) { open(cheat) }
+                    Group.Secret) { open(cheat) }
             }
         }
     }
@@ -382,11 +382,11 @@ fun CompletionList(index: DiscoverIndex, play: Play, marks: Map<String, Mark>, o
         for (type in completionGroups) {
             val group = rows.filter { JSONObject(it.payload).value("type") == type }
             if (group.isEmpty()) continue
-            item(key = type) { Heading("${type.fieldLabel()} · ${group.count { completionDone(it, play, marks) }}/${group.size}") }
+            item(key = type) { Meter(type.fieldLabel(), group.count { completionDone(it, play, marks) }, group.size) }
             items(group, key = { it.id }) { row ->
                 Surface(onClick = { open(row) }, shape = RoundedCornerShape(12.dp),
-                    color = if (completionDone(row, play, marks)) Tone.Done.color.copy(alpha = .09f).compositeOver(panel) else panel) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    color = if (completionDone(row, play, marks)) Tone.Done.color.copy(alpha = .09f).compositeOver(panel) else androidx.compose.ui.graphics.Color.Transparent) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(row.title, fontWeight = FontWeight.SemiBold)
                         CompletionProgress(row, play, counts, marks)
                     }

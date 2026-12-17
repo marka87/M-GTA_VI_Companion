@@ -21,21 +21,21 @@ val gap = Arrangement.spacedBy(6.dp)
 fun Caption(text: String) = Text(text, color = muted, style = MaterialTheme.typography.bodyMedium)
 
 @Composable
-fun Heading(text: String) = Text(text, color = accent, fontWeight = FontWeight.Bold,
+fun Heading(text: String) = Text(text, color = ink, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black,
     modifier = Modifier.padding(top = 8.dp))
 
 @Composable
 fun Tile(title: String, subtitle: String, group: Group? = null, active: Boolean = false, done: Boolean = false, click: () -> Unit) {
     Surface(onClick = click, shape = RoundedCornerShape(12.dp),
-        color = if (done) Group.Cash.tint.copy(alpha = .09f).compositeOver(panel) else panel,
+        color = if (done) Group.Cash.tint.copy(alpha = .09f).compositeOver(panel) else if (active) raised else Color.Transparent,
         border = if (active) BorderStroke(1.dp, accent) else null) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             group?.let { Badge(it) }
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, color = if (done) Group.Cash.tint else muted, style = MaterialTheme.typography.bodyMedium)
             }
-            Text("›", color = accent, style = MaterialTheme.typography.headlineSmall)
+            Text(if (done) "✓" else if (active) "▶" else "›", color = if (done) Tone.Done.color else accent, style = MaterialTheme.typography.headlineSmall)
         }
     }
 }
@@ -112,7 +112,8 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
                 else -> item.category
             }, color = group.tint)
         }
-        Text(item.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(item.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
         if (item.x != null) {
             State("?", Availability.Unbekannt.label, Tone.Neutral)
             item.distance(player)?.let { State("◎", "${closeness(it).label} · Abstand %.1f (relativ)".format(it), Tone.Neutral) }
@@ -317,16 +318,19 @@ fun Information(lib: Library, item: Entry?) {
 }
 
 @Composable
-fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, index: DiscoverIndex,
+fun PlayerScreen(lib: Library, play: Play, spoil: (Boolean) -> Unit, selected: String?,
+                 selectCollection: (String?) -> Unit, profiles: List<Profile>, current: Profile, index: DiscoverIndex,
                  marks: Map<String, Mark>, pins: List<Pin>, spoilers: Boolean, open: (Entry) -> Unit,
                  manage: () -> Unit, show: (View) -> Unit, info: () -> Unit) {
-    var selected by rememberSaveable(current.id) { mutableStateOf<String?>(null) }
-    val collections = remember(index, marks, spoilers) {
+    val collections = remember(index, marks, spoilers, selected) {
         val marked = index.entries.filter { it.id in marks && (spoilers || !it.hidden()) }
         val collectibles = index.entries.filter { it.x != null && index.group(it) == Group.Collect }
         buildMap {
             put("Favoriten", marked.filter { marks.getValue(it.id).favorite })
             put("Gefunden", marked.filter { marks.getValue(it.id).found })
+            if (selected == "Weitere Fundorte gefunden") put(selected, marked.filter {
+                it.x != null && marks.getValue(it.id).found && index.group(it) != Group.Collect
+            })
             for (group in ownable) put("Besitz · ${group.label}",
                 marked.filter { marks.getValue(it.id).owned && index.group(it) == group })
             put("Abgeschlossene Aktivitäten", marked.filter { marks.getValue(it.id).completed && index.group(it) == Group.Activity })
@@ -335,46 +339,68 @@ fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, index:
     }
     val list = collections[selected]
     if (list != null) {
-        BackHandler { selected = null }
-        TextButton(onClick = { selected = null }) { Text("‹ $selected") }
+        BackHandler { selectCollection(null) }
+        TextButton(onClick = { selectCollection(null) }) { Text("‹ $selected") }
+        if (list.isEmpty()) Caption("Noch keine Einträge.")
         LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
             items(list, key = { it.id }) { row -> ResultTile(row, current, marks[row.id], open) }
         }
         return
     }
     var name by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), gap) {
-        Tile("Kartenverwaltung", "Offline-Karten und Grid", click = manage)
-        Heading("Lokale Profile")
-        for (profile in profiles) {
-            Tile(profile.name, if (profile == current) "Ausgewählt" else "Wechseln") { lib.select(profile.id) }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    val overviewScroll = rememberScrollState()
+    val settingsScroll = rememberScrollState()
+    Column(Modifier.verticalScroll(if (settings) settingsScroll else overviewScroll).padding(bottom = 24.dp), gap) {
+        var profilesOpen by rememberSaveable { mutableStateOf(false) }
+        if (settings) {
+            BackHandler { settings = false }
+            TextButton(onClick = { settings = false }) { Text("‹ Einstellungen") }
+            SpoilerSwitch(spoilers, spoil)
+            Tile("Kartenverwaltung", "Offline-Karten und Grid", Group.Service, click = manage)
+            BackupSection(lib)
+            Heading("Installierte Spieldaten")
+            DataVersion(lib)
+            DataUpdates(lib)
+            OutlinedButton(onClick = info) { Text("Quellen & Lizenzen") }
+            return@Column
         }
-        OutlinedTextField(name, { name = it.take(40) }, label = { Text("Neues Profil") }, singleLine = true)
-        Button(enabled = name.isNotBlank() && profiles.none { it.name == name.trim() }, onClick = {
-            val profile = Profile(name = name.trim())
-            lib.write { lib.select(create(profile)) }
-            name = ""
-        }) { Text("Profil anlegen") }
+        Sunset("Mein Spiel")
+        Hero {
+            Tile(current.name, "Ausgewählt", Group.Service, true) { profilesOpen = !profilesOpen }
+            TextButton(onClick = { profilesOpen = !profilesOpen }) { Text("Profile verwalten") }
+        }
+        if (profilesOpen) {
+            Section("Lokale Profile") {
+                for (profile in profiles.filter { it != current }) {
+                    Tile(profile.name, "Wechseln") { lib.select(profile.id) }
+                }
+                OutlinedTextField(name, { name = it.take(40) }, label = { Text("Neues Profil") }, singleLine = true)
+                Button(enabled = name.isNotBlank() && profiles.none { it.name == name.trim() }, onClick = {
+                    val profile = Profile(name = name.trim())
+                    lib.write { lib.select(create(profile)) }
+                    profilesOpen = false
+                    name = ""
+                }) { Text("Profil anlegen") }
+            }
+        }
+        ProgressBlock(play)
         Heading("Spielinformationen")
         if (spoilers) {
             Tile(View.Cheats.label, "Wirkung, Freischaltung und gemeldete Eingaben") { show(View.Cheats) }
+            val criteria = remember(index) { index.entries.filter { it.id.startsWith("atlas:completion:") } }
+            Meter("Dokumentierte Kriterien", criteria.count { completionDone(it, play, marks) }, criteria.size)
             Tile(View.Completion.label, "Kriterien laut Quelle und eigene Bestätigung") { show(View.Completion) }
         } else Caption("Cheats und 100-%-Kriterien sind bei aktivem Spoilerschutz verborgen.")
         Heading("Meine Sammlungen")
         if (!spoilers) Caption("Story-Favoriten sind bei aktivem Spoilerschutz verborgen.")
-        collections.forEach { (title, rows) ->
+        Categories(collections.map { (title, rows) ->
             val count = if (title.startsWith("Sammelfortschritt"))
                 "${rows.count { marks[it.id]?.found == true }}/${rows.size}" else rows.size.toString()
-            if (rows.isEmpty()) Caption("$title · 0")
-            else Tile(title, count) { selected = title }
-        }
-        Tile(View.Pins.label, "${pins.size} in diesem Profil") { show(View.Pins) }
+            CardLink(title.removePrefix("Besitz · "), count, collectionGroup(title)) { selectCollection(title) }
+        } + CardLink(View.Pins.label, pins.size.toString(), Group.Activity) { show(View.Pins) })
         Tile(View.History.label, "Verlauf dieses Profils") { show(View.History) }
-        BackupSection(lib)
-        Heading("Installierte Spieldaten")
-        DataVersion(lib)
-        DataUpdates(lib)
-        OutlinedButton(onClick = info) { Text("Quellen & Lizenzen") }
+        Tile("Einstellungen", "Karten, Sicherung, Updates & Quellen", Group.Service) { settings = true }
     }
 }
 

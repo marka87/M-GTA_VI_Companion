@@ -1,11 +1,13 @@
 # UI-Konzept
 
+Gestaltung gemäß [DESIGN.md](DESIGN.md).
+
 ## Navigation
 1. **Home:** globale Suche, eigene Position, aktuelle Mission, zuletzt angesehen, Schnellzugriff.
 2. **Karte:** Vollbild, manuelle Position per Long-Press, Marker/Kategorien, Filter, Detail-Bottom-Sheet und Zielmarkierung.
 3. **Entdecken:** Kategorien Fahrzeuge, Waffen, Garagen/Immobilien, Geld/Safes, Geheimnisse, Sammelobjekte, Geschäfte, Aktivitäten, Cheats; Such- und Sortieransichten.
 4. **Story:** Missionsliste, aktive Mission, Statuswechsel, gestaffelte Hinweise, Spoilerstufen.
-5. **Mein Spiel:** Favoriten, Besitz/Funde, Profile, Marker, Export/Import, Einstellungen.
+5. **Mein Spiel:** Favoriten, Besitz/Funde, Profile, Marker und Verlauf. Einstellungen bündeln Karten, Sicherung, Updates, Spoiler und Quellen.
 
 ## Kern-Workflows
 - `kostenlose Garage` suchen → Eigenschaften filtern → Detail öffnen → Auf Karte anzeigen; bei ungesicherten Bedingungen Warnung.

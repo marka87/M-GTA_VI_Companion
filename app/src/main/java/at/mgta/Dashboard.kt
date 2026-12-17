@@ -1,6 +1,7 @@
 package at.mgta
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,20 +34,21 @@ fun collectionCounts(index: DiscoverIndex, marks: Map<String, Mark>, spoilers: B
         "Immobilien im Besitz" to owned(Group.Estate).toString(),
         "Aktivitäten abgeschlossen" to marked.count { (e, m) -> m.completed && index.group(e) == Group.Activity }.toString(),
         "Favoriten" to marked.count { it.second.favorite }.toString()
-    ).filter { (_, v) -> v.substringBefore("/") != "0" }
+    )
 }
 
 @Composable
 fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, index: DiscoverIndex, marks: Map<String, Mark>,
          pins: List<Pin>, visits: List<Visit>, spoilers: Boolean, spoil: (Boolean) -> Unit, open: (Entry) -> Unit,
-         locate: (Entry) -> Unit, go: (Page) -> Unit, show: (View) -> Unit, editPin: (Pin) -> Unit) {
+         locate: (Entry) -> Unit, go: (Page) -> Unit, collection: (String) -> Unit, show: (View) -> Unit, editPin: (Pin) -> Unit) {
     val missions = play.missions
     val progress = play.progress
     val (side, main) = remember(missions) { missions.partition { it.optional() } }
     val active = activeMain(missions, progress)
     LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 12.dp)) {
         item(key = "head") {
-            Section("M / VI · OFFLINE") {
+            Sunset("Home")
+            Column {
                 var menu by remember { mutableStateOf(false) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(player.name, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -61,12 +63,12 @@ fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, ind
                 if (spoilers) active.firstOrNull()?.chapter?.let(index::entry)?.let {
                     Caption("Kapitel ${JSONObject(it.payload).getInt("number")} · ${it.title}")
                 }
-                Meter("Hauptmissionen", main.count { progress[it.id] == Status.Erledigt }, main.size)
-                Meter("Nebenmissionen", side.count { progress[it.id] == Status.Erledigt }, side.size, Tone.Neutral)
+                ProgressBlock(play)
             }
         }
         item(key = "mission") {
-            Section("Aktuelle Mission") {
+            Hero {
+                Heading("Aktuelle Mission")
                 when {
                     !spoilers -> {
                         Caption("Missionstitel sind durch den Spoilerschutz verborgen.")
@@ -93,30 +95,34 @@ fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, ind
         item(key = "near") {
             Section(View.Nearby.label) {
                 if (player.x == null) {
-                    Caption("Keine Position gesetzt. Die Position wird manuell auf der Karte gesetzt, ohne GPS.")
+                    Caption("Position manuell auf der Karte setzen.")
                     OutlinedButton(onClick = { go(Page.Map) }) { Text("Position setzen") }
                 } else {
                     val spots = rememberNearby(index, pins, player, marks, NearbyFilter())
                     if (spots == null) Caption("Wird berechnet …")
                     else {
-                        val sections = listOf(
-                            "Offene Sammelobjekte" to NearbyFilter(groups = setOf(Group.Collect), pins = false),
-                            "Fahrzeuge & Waffen" to NearbyFilter(groups = setOf(Group.Car, Group.Weapon), pins = false),
-                            "Safes & Aktivitäten" to NearbyFilter(groups = setOf(Group.Cash, Group.Activity), pins = false),
-                            "Favoriten" to NearbyFilter(favoritesOnly = true, pins = false))
-                        var shown = false
-                        for ((title, filter) in sections) {
-                            val list = spots.filter { s ->
-                                s.entry != null && s.group in filter.groups && (!filter.favoritesOnly || marks[s.id]?.favorite == true)
-                            }.take(3)
-                            if (list.isEmpty()) continue
-                            shown = true
-                            Text(title, fontWeight = FontWeight.SemiBold)
-                            list.forEach { SpotTile(it, marks, open, editPin) }
-                            TextButton(onClick = { lib.nearby = filter; show(View.Nearby) }) { Text("Alle anzeigen ›") }
+                        var category by remember { mutableStateOf<Group?>(null) }
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = gap) {
+                            FilterChip(category == null, { category = null }, { Text("Alle") })
+                            nearbyGroups.forEach { g ->
+                                FilterChip(category == g, { category = g }, { Text(g.label) }, leadingIcon = { Badge(g) })
+                            }
                         }
-                        if (!shown) Caption("Keine offenen Einträge in der Umgebung.")
-                        TextButton(onClick = { go(Page.Map) }) { Text("Position ändern · ${player.coordinates()}") }
+                        val list = spots.filter { category == null || it.group == category }.take(3)
+                        if (list.isEmpty()) Caption("Keine offenen Einträge.")
+                        list.forEach { spot ->
+                            Tile(spot.title, closeness(spot.distance).label + if (spot.pin != null) " · ◆ Eigener Marker"
+                                else " · " + spot.availability.mark, spot.group) {
+                                spot.entry?.let(open) ?: spot.pin?.let(editPin)
+                            }
+                        }
+                        Row {
+                            TextButton(onClick = {
+                                lib.nearby = category?.let { NearbyFilter(groups = setOf(it), pins = false) } ?: NearbyFilter()
+                                show(View.Nearby)
+                            }) { Text("Alle anzeigen ›") }
+                            TextButton(onClick = { go(Page.Map) }) { Text("Position ändern") }
+                        }
                     }
                 }
             }
@@ -124,16 +130,20 @@ fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, ind
         item(key = "collections") {
             Section("Meine Sammlungen") {
                 val counts = remember(index, marks, spoilers) { collectionCounts(index, marks, spoilers) }
-                if (counts.isEmpty()) Caption("Noch nichts als gefunden, besessen, abgeschlossen oder Favorit markiert.")
-                for ((label, value) in counts) Row {
-                    Text(label, Modifier.weight(1f))
-                    Text(value, color = accent)
-                }
-                if (pins.isNotEmpty()) Tile(View.Pins.label, "${pins.size} · davon ${pins.count { it.done }} erledigt") { show(View.Pins) }
-                else Caption("Eigene Marker: auf der Karte gedrückt halten.")
+                Categories(counts.filter { (label, value) -> !label.startsWith("Aktivitäten") || value != "0" }.map { (label, value) ->
+                    val group = collectionGroup(label)
+                    CardLink(label, value, group) {
+                        collection(when {
+                            label.endsWith("im Besitz") -> "Besitz · ${group.label}"
+                            label.startsWith("Sammelobjekte") -> "Sammelfortschritt · Fundorte"
+                            group == Group.Activity -> "Abgeschlossene Aktivitäten"
+                            else -> label
+                        })
+                    }
+                } + CardLink(View.Pins.label, pins.size.toString(), Group.Activity) { show(View.Pins) })
             }
         }
-        val recent = visits.mapNotNull { v -> index.entry(v.content) }.filter { spoilers || !it.hidden() }.take(4)
+        val recent = visits.mapNotNull { v -> index.entry(v.content) }.filter { spoilers || !it.hidden() }.take(3)
         if (recent.isNotEmpty()) item(key = "recent") {
             Section(View.History.label) {
                 recent.forEach { Tile(it.title, index.section(it), index.group(it)) { open(it) } }
@@ -143,8 +153,8 @@ fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, ind
         if (spoilers) item(key = "completion") {
             val rows = remember(index) { index.entries.filter { it.id.startsWith("atlas:completion:") } }
             Section("Abschlusskriterien") {
-                Tile(View.Completion.label, "${rows.count { completionDone(it, play, marks) }} von ${rows.size} Kriterien erfüllt · ohne Gesamtprozentwert",
-                    Group.Collect) { show(View.Completion) }
+                Meter(View.Completion.label, rows.count { completionDone(it, play, marks) }, rows.size)
+                TextButton(onClick = { show(View.Completion) }) { Text("Kriterien ansehen") }
             }
         }
     }

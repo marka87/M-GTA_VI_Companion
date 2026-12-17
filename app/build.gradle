@@ -32,8 +32,8 @@ android {
         applicationId 'at.mgta.companion'
         minSdk 26
         targetSdk 36
-        versionCode 7
-        versionName '0.6'
+        versionCode 8
+        versionName '0.7'
     }
     testOptions.unitTests.includeAndroidResources = true
     buildFeatures { compose true; buildConfig true }

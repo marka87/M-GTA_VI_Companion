@@ -13,15 +13,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-/** Semantic state colors: green done, orange active, neutral unknown, rose real restrictions. */
-enum class Tone(val color: Color) { Done(Color(0xFF4ADE80)), Active(accent), Neutral(muted), Warn(rose) }
+/** Semantic state colors: green done, coral active, neutral unknown, rose real restrictions. */
+enum class Tone(val color: Color) { Done(Group.Cash.tint), Active(accent), Neutral(muted), Warn(rose) }
 
 /** Grouped block with a heading and its content below; keeps headings and long texts apart. */
 @Composable
 fun Section(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().background(panel, RoundedCornerShape(16.dp)).padding(14.dp),
+    Column(modifier.fillMaxWidth().padding(vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = accent, fontWeight = FontWeight.Bold)
+        Heading(title)
         content()
     }
 }
@@ -58,7 +58,7 @@ fun Meter(label: String, done: Int, total: Int, tone: Tone = Tone.Active) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row {
             Text(label, Modifier.weight(1f))
-            Text("$done/$total", color = if (total in 1..done) Tone.Done.color else ink)
+            Text("$done/$total", style = MaterialTheme.typography.titleLarge, color = if (total in 1..done) Tone.Done.color else ink)
         }
         LinearProgressIndicator(progress = { if (total > 0) done.coerceAtMost(total).toFloat() / total else 0f },
             modifier = Modifier.fillMaxWidth(), color = if (total in 1..done) Tone.Done.color else tone.color)
