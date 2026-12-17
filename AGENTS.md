@@ -26,3 +26,9 @@ Lies vor Änderungen PROJECT.md, ROADMAP.md, STATUS.md und relevante docs/.
 8. Commit-ID, Branch, Testergebnisse und Push-Status in der Abschlussmeldung nennen.
 
 Kein Force-Push. Keine fremden oder ungesicherten lokalen Änderungen überschreiben. Bei Konflikten oder fehlgeschlagenem Push den tatsächlichen Zustand dokumentieren.
+
+## Verbindliche APK-Bereitstellung
+
+- Jede fertig gebaute App-Version zusätzlich als GitHub-Release-Asset zum Tag `v<versionName>` am zugehörigen Build-Commit bereitstellen. Testversionen und Release Candidates als Pre-Release kennzeichnen. Die Freigabe stabiler Versionen bleibt dem Nutzer vorbehalten.
+- Die geprüfte APK unverändert als `M-GTA-VI-Companion-<versionName>.apk` hochladen. Paket-ID, Version und bestehende Signatur gemäß `docs/SIGNING.md` prüfen. Keine APK ins Git-Repository aufnehmen und bestehende Tags oder Assets nicht überschreiben.
+- Den direkten Download ohne Anmeldung prüfen, SHA-256 mit dem lokalen Build vergleichen und den direkten APK-Link in der Abschlussmeldung ausgeben. Bei Fehlern den tatsächlichen Bereitstellungsstand melden.

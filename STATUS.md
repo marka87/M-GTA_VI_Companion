@@ -2,6 +2,8 @@
 
 **Phase 8 · 0.9.0 (10) · RC-Prüfstand mit Testsignatur**
 
+[APK direkt herunterladen](https://github.com/marka87/M-GTA_VI_Companion/releases/download/v0.9.0/M-GTA-VI-Companion-0.9.0.apk) · GitHub-Pre-Release `v0.9.0` auf `dae464b`. Anonymer Download und SHA-256 gegen die lokale APK geprüft.
+
 - Feature- und Design-Freeze. Kartenfilter, Anzeigenamen, Kapitelstatus und Community-Hinweise präzisiert. Adaptives Icon und Versionsangabe ergänzt.
 - Backup-Eingabe begrenzt, fehlerhafte optionale Felder und unbrauchbare Missionsreihenfolgen abgewiesen. LF-Normalisierung beim Build. Keine Datenmigration.
 - 46/46 Tests, Lint 0 Fehler und 2 Warnungen, APK gebaut und Zertifikat bestätigt. [Checkliste und Messwerte](docs/RELEASE_CHECKLIST.md).
