@@ -2,7 +2,7 @@
 
 Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.7.1 läuft lokal ab Android 8.0 und braucht kein Internet. Nur die Datenupdates nutzen es auf Knopfdruck. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
 
-[Designsystem](docs/DESIGN.md) · VersionCode 9. Vor einer Update-Installation das Zertifikat mit dem bisherigen Build vergleichen. Der lokale Build 0.7 hat eine abweichende Signatur gegenüber dem dokumentierten Testschlüssel.
+[Designsystem](docs/DESIGN.md) · VersionCode 9. Vor einer Update-Installation das Zertifikat mit dem bisherigen Build vergleichen. Das direkte Update von 0.7 auf 0.7.1 wurde auf dem Testgerät bestätigt.
 
 ## Debug-Build unter Windows
 

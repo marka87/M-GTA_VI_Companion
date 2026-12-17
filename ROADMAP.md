@@ -40,10 +40,10 @@ Status: Phase 7 einschließlich UI-Politur 0.7.1 im Code umgesetzt. Es gilt ein 
 - Offen: Herausgeber-Signatur der Pakete, Download eines neueren Pakets auf dem Gerät (erst mit Paket 2 möglich).
 
 ## Phase 7 — Vollständiges UX/UI-Redesign (0.7)
-- Sunset-Header, adaptive Kategorien, kompaktere Übersichten und getrennte Einstellungen umgesetzt. Gerätevergleich und Update mit dem dokumentierten Testschlüssel offen.
+- Sunset-Header, adaptive Kategorien, kompaktere Übersichten und getrennte Einstellungen umgesetzt. Visueller Gerätevergleich offen.
 
 ### 0.7.1 · UI-Politur
-Kompaktere Ansichten, gemeinsame Fortschrittsanzeige und gespeicherte Karteneinstellungen. Signierter Build und Geräteprüfung offen. Nächster Schritt ist die Qualitätssicherung in 0.9.
+Kompaktere Ansichten, gemeinsame Fortschrittsanzeige und gespeicherte Karteneinstellungen. Signierter Build und Update über 0.7 bestätigt. Visuelle Prüfung offen. Nächster Schritt ist die Qualitätssicherung in 0.9.
 
 ## Phase 8 — Qualitätssicherung und Release-Vorbereitung (0.9)
 - Abschließende Qualitätsprüfung, Performance, Geräteprüfung, Release-Signatur.

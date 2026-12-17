@@ -72,7 +72,7 @@ dependencies {
 }
 
 // Both build tools must use the documented certificate. Never fall back to ~/.android/debug.keystore.
-def expectedCertificate = '0785f95220af6e3f2f54636c57d9d142a44e33f19e0eb2fd94e1b61813f346d4'
+def expectedCertificate = '77168c282939d629f59b2d54a88ada0fac5f72d2a6df757f8b3dbd8f5ce6d896'
 def verifyKey = tasks.register('verifyUpdateKey') {
     doLast {
         def config = android.signingConfigs.findByName('stable')

@@ -4,8 +4,8 @@ Android installiert ein Update nur, wenn die neue APK mit demselben Schlüssel s
 
 ## Aktueller Testschlüssel
 
-- Zertifikat `CN=Android Debug, O=Android, C=US`, SHA-256 `0785f95220af6e3f2f54636c57d9d142a44e33f19e0eb2fd94e1b61813f346d4`.
-- Das ist der Debug-Schlüssel des Entwicklungsrechners, mit dem 0.4 auf dem Testgerät installiert wurde. Vorgesehener Speicherort außerhalb des Repositorys (`%USERPROFILE%\.mgta-signing\mgta-test.keystore`).
+- Verbindliches Testzertifikat seit dem bestätigten Update von 0.7 auf 0.7.1, SHA-256 `77168c282939d629f59b2d54a88ada0fac5f72d2a6df757f8b3dbd8f5ce6d896`.
+- Eine Kopie des vorhandenen Schlüssels liegt außerhalb des Projekts unter `%USERPROFILE%\.mgta-signing\mgta-test.keystore`.
 - Nur für Testversionen. Eine Release-Signatur mit eigenem Schlüssel folgt mit dem Release und braucht eine bewusste, dokumentierte Umstellung, weil installierte Testversionen danach nicht mehr aktualisiert werden können.
 
 ## Konfiguration für Codex und Claude Code
@@ -21,7 +21,7 @@ Android installiert ein Update nur, wenn die neue APK mit demselben Schlüssel s
 
 Seit 0.7.1 bricht `verifyUpdateKey` vor dem Packen der Debug-APK bei fehlender Konfiguration oder falschem Zertifikat ab. Kein automatischer Ersatzschlüssel. Vorab mit `.\gradlew.bat :app:verifyUpdateKey` prüfen. Umgebungsvariablen haben Vorrang. Tests und Lint laufen ohne Schlüssel.
 
-Die lokale APK 0.7 trägt SHA-256 `77168c282939d629f59b2d54a88ada0fac5f72d2a6df757f8b3dbd8f5ce6d896`. Das ist ein anderes Zertifikat. Vor dem Update die tatsächlich installierte APK prüfen. Bei Abweichung keine Installation oder Deinstallation vornehmen. Der dokumentierte Schlüssel allein ermöglicht kein Update einer mit diesem abweichenden Zertifikat signierten Installation.
+Der frühere Testschlüssel mit Fingerprint `0785f952…46d4` ist mit dieser Update-Linie inkompatibel. Vor der Installation auf anderen Geräten das Zertifikat vergleichen.
 
 Auf einem anderen Rechner den Keystore sicher kopieren (nicht über Git, E-Mail oder Cloud-Ordner ohne Verschlüsselung) und die vier Werte setzen. Keystore-Dateien (`*.jks`, `*.keystore`) und `local.properties` sind in `.gitignore` ausgeschlossen.
 
@@ -31,7 +31,7 @@ Auf einem anderen Rechner den Keystore sicher kopieren (nicht über Git, E-Mail 
 & "$env:ANDROID_HOME\build-tools\35.0.0\apksigner.bat" verify --print-certs app\build\outputs\apk\debug\app-debug.apk
 ```
 
-Erwartet: `Signer #1 certificate SHA-256 digest: 0785f952…46d4`. Bei abweichendem Wert die APK nicht installieren.
+Erwartet: `Signer #1 certificate SHA-256 digest: 77168c282939d629f59b2d54a88ada0fac5f72d2a6df757f8b3dbd8f5ce6d896`. Bei abweichendem Wert die APK nicht installieren.
 
 ## Wenn ein Update wegen der Signatur scheitert
 
