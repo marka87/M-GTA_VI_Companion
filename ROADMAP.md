@@ -1,11 +1,11 @@
 # Roadmap
 
-Status: Phase 2 umgesetzt mit neutralem Grid. Die Rechtefreigabe für eine Basiskarte bleibt offen.
+Status: Phase 3 implementiert, Prüfung der importierten Rasterkarten auf dem Gerät offen. Die Rechtefreigabe für eine Basiskarte bleibt offen.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.
 - Gesamte Faktenprojektion und Story-Index als lizenzierte Starterdaten abgelegt (siehe data/README.md).
-- Weiterhin offen: vollständiger GTA-Atlas-Import, Kartengrafik- und Assetrechte, Vollständigkeit sowie unabhängige In-Game-Prüfung.
+- Weiterhin offen: Kartengrafik- und Assetrechte, Vollständigkeit sowie unabhängige In-Game-Prüfung.
 - Gate: Phase 1 mit vorhandenen Fakten und neutralem Grid zulässig, keine Integration ungeklärter Assets.
 
 ## Phase 1 — Android-Grundgerüst (Codex Auftrag 1)
@@ -18,9 +18,10 @@ Status: Phase 2 umgesetzt mit neutralem Grid. Die Rechtefreigabe für eine Basis
 - Einklappbare Kapitel, getrennte Fortschrittsanzeigen, aktive Hauptmission und bestätigte manuelle Übernahme. Gemeinsames Designsystem, kompakte Listen und Quellenansicht.
 - Geräteprüfung für Version 0.2 und weitere Klärung der Grafikrechte offen.
 
-## Phase 3 — Universelles Entdecken
+## Phase 3 — Universelles Entdecken und Offline-Karten (0.3)
 - Suche, Kategorien, Detailansichten; Fahrzeuge, Waffen, Garagen/Immobilien und Fundorte.
-- Favoriten, gefunden/besessen, Kartenaktion.
+- Profilbezogene Sammlungen, bestätigte Sammelauswahl früherer Hauptmissionen und getrenntes Atlas-Paket.
+- Mehrfachfilter, gemeinsames Grid und Raster-Overlay, SAF-Import und Verwaltung lokaler PMTiles. Keine Verteilung der Kartenpakete.
 
 ## Phase 4 — Story und Hinweise
 - Voraussetzungsketten soweit belegt, progressive Hinweise und Spoilerschutz.

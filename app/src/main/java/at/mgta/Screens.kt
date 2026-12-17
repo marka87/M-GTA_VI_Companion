@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
+import androidx.activity.compose.BackHandler
 
 val gap = Arrangement.spacedBy(6.dp)
 
@@ -62,52 +63,11 @@ fun Home(player: Profile, missions: List<Entry>, progress: Map<String, Status>,
     }
 }
 
-fun filterEntries(rows: List<Entry>, query: String, category: String, spoilers: Boolean): List<Entry> {
-    val words = query.lowercase().trim().split(Regex("\\s+"))
-    return rows.filter { row ->
-        (spoilers || row.id.startsWith("open-map:")) &&
-            (category.isEmpty() || row.category == category) && words.all { it in row.search }
-    }
-}
-
 @Composable
 fun SpoilerSwitch(enabled: Boolean, change: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Story & Spoiler anzeigen", Modifier.weight(1f))
         Switch(checked = enabled, onCheckedChange = change)
-    }
-}
-
-@Composable
-fun Discovery(results: List<Entry>, query: String, edit: (String) -> Unit, groups: List<String>,
-              category: String, choose: (String) -> Unit, spoilers: Boolean, change: (Boolean) -> Unit,
-              open: (Entry) -> Unit) {
-    var menu by remember { mutableStateOf(false) }
-    OutlinedTextField(query, edit, Modifier.fillMaxWidth(), singleLine = true,
-        placeholder = { Text("Name, Typ oder Gebiet") }, shape = RoundedCornerShape(16.dp),
-        trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { edit("") }) { Text("Leeren") } })
-    SpoilerSwitch(spoilers, change)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) {
-            OutlinedButton(onClick = { menu = true }) { Text(category.ifEmpty { "Alle Kategorien" } + " ▾") }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                for (group in listOf("") + groups) {
-                    DropdownMenuItem(text = { Text(group.ifEmpty { "Alle Kategorien" }) }, onClick = {
-                        choose(group)
-                        menu = false
-                    })
-                }
-            }
-        }
-        Caption("${results.size} Treffer")
-    }
-    key(query, category, spoilers) {
-        LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 12.dp)) {
-            items(results, key = { it.id }) { row ->
-                val area = remember(row) { JSONObject(row.payload).value("area") }
-                Tile(row.title, listOfNotNull(row.category, area).joinToString(" · "), row.group()) { open(row) }
-            }
-        }
     }
 }
 
@@ -125,7 +85,9 @@ fun Source(source: JSONObject) {
 }
 
 @Composable
-fun Details(item: Entry, info: () -> Unit, status: Status, save: (Status) -> Unit, locate: () -> Unit) {
+fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile,
+            marks: Map<String, Mark>, update: (Mark) -> Unit, status: Status, save: (Status) -> Unit,
+            open: (Entry) -> Unit, locate: (Entry) -> Unit) {
     val data = remember(item) { JSONObject(item.payload) }
     var reveal by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), gap) {
@@ -139,7 +101,8 @@ fun Details(item: Entry, info: () -> Unit, status: Status, save: (Status) -> Uni
             Text(listOfNotNull(data.value("typeDe") ?: data.value("type"), data.value("area"),
                 data.value("region"), data.value("edition")).joinToString(" · "))
             Caption("X ${item.x}   Y ${item.y} · Verfügbarkeit unbekannt")
-            Button(onClick = locate) { Text("Auf Karte zeigen") }
+            item.distance(player)?.let { Caption("Relative Entfernung · %.2f".format(it)) }
+            Button(onClick = { locate(item) }) { Text("Auf Karte zeigen") }
             data.value("reportedPrice")?.let { Text("Gemeldeter Preis · $it") }
             data.value("reportedParkingSpots")?.let { Text("Gemeldete Stellplätze · $it") }
             data.optJSONArray("reportedSafeCodes")?.let { codes ->
@@ -149,6 +112,25 @@ fun Details(item: Entry, info: () -> Unit, status: Status, save: (Status) -> Uni
                 }
             }
             Caption("Quellenstatus · " + (data.value("sourceConfidence") ?: "unbekannt"))
+        }
+        if (item.atlas()) {
+            data.value("manufacturer")?.let { Text(it) }
+            data.value("type")?.let { Text(it) }
+            data.value("price")?.let { Text("Gemeldeter Preis · $it") }
+            data.value("reportedParkingSpots")?.let { Text("Gemeldete Stellplätze · $it") }
+            val hints = mapOf("acquisition" to "Erwerb", "requires" to "Voraussetzungen",
+                "location" to "Standort", "hint" to "Hinweis").filterKeys { data.value(it) != null }
+            if (hints.isNotEmpty()) {
+                OutlinedButton(onClick = { reveal = !reveal }) {
+                    Text(if (reveal) "Hinweise verbergen" else "Hinweise anzeigen · Spoiler")
+                }
+                if (reveal) hints.forEach { (key, title) -> Text("$title · ${data.value(key)}") }
+            }
+        }
+        if (item.category == "Kapitel") {
+            orderedMissions(index.entries).filter { it.chapter == item.id }.forEach { mission ->
+                Tile(mission.title, mission.group().label, mission.group()) { open(mission) }
+            }
         }
         if (item.chapter != null) {
             Heading("Missionsstatus")
@@ -165,13 +147,55 @@ fun Details(item: Entry, info: () -> Unit, status: Status, save: (Status) -> Uni
         if (item.category == "Cheats") Caption("Keine bestätigte Eingabe verfügbar.")
         data.value("needed")?.let { Text("Gemeldetes Ziel · $it " + data.optString("unit")) }
         data.value("groupDe")?.let { Text(it) }
+        val mark = marks[item.id] ?: Mark(player.id, item.id)
+        Column {
+            FilterChip(mark.favorite, { update(mark.copy(favorite = !mark.favorite)) },
+                { Text(if (mark.favorite) "★ Favorit entfernen" else "☆ Zu Favoriten") })
+            if (item.x != null || (item.atlas() && group == Group.Collect && !item.hidden()))
+                FilterChip(mark.found, { update(mark.copy(found = !mark.found)) },
+                    { Text(if (mark.found) "✓ Gefunden" else "Als gefunden markieren") })
+            if (group in ownable && (item.atlas() || index.models(item).isEmpty()))
+                FilterChip(mark.owned, { update(mark.copy(owned = !mark.owned)) },
+                    { Text(if (mark.owned) "✓ Im Besitz" else "Als besessen markieren") })
+            if (group == Group.Activity)
+                FilterChip(mark.completed, { update(mark.copy(completed = !mark.completed)) },
+                    { Text(if (mark.completed) "✓ Abgeschlossen" else "Als abgeschlossen markieren") })
+        }
+        for (model in index.models(item)) {
+            Tile(model.title, "Atlas · möglicher Treffer nach Name und Kategorie", group) { open(model) }
+        }
+        val places = index.places(item)
+        if (places.isNotEmpty()) {
+            Heading("Mögliche Fundorte · ${places.size}")
+            Caption("Namens- und Kategorietreffer aus Open GTA 6 Map. Unbestätigt, mögliche Abweichungen von Atlas.")
+            var near by rememberSaveable { mutableStateOf(true) }
+            if (player.x != null && places.size > 1)
+                FilterChip(near, { near = !near }, { Text("Nach Nähe") })
+            for (place in if (near) places.sortedBy { it.distance(player) } else places) {
+                ResultTile(place, player, marks[place.id], open)
+                TextButton(onClick = { locate(place) }) { Text("Auf Karte zeigen") }
+            }
+        }
         HorizontalDivider()
-        Caption(if (item.id.startsWith("open-map:")) "Open GTA 6 Map · CC BY 4.0" else "Shipmind Labs · MIT")
+        Caption(when {
+            item.atlas() -> "GTA Atlas · CC BY-SA 4.0"
+            item.id.startsWith("open-map:") -> "Open GTA 6 Map · CC BY 4.0"
+            else -> "Shipmind Labs · MIT"
+        })
         TextButton(onClick = info) { Text("Quellen & Lizenzen") }
     }
 }
 
 fun Entry.group(): Group = when {
+    atlas() -> when (id.substringAfter(":").substringBefore(":")) {
+        "vehicles" -> Group.Car
+        "weapons" -> Group.Weapon
+        "properties" -> Group.Estate
+        "missions" -> Group.Main
+        "cheats" -> Group.Secret
+        "completion", "collectibles" -> Group.Collect
+        else -> Group.Service
+    }
     optional() -> Group.Side
     chapter != null || category == "Kapitel" -> Group.Main
     category == "Spielziele" -> Group.Collect
@@ -185,10 +209,17 @@ fun Information(lib: Library, item: Entry?) {
         if (item != null) {
             val data = JSONObject(item.payload)
             val map = item.id.startsWith("open-map:")
-            Source(if (map) lib.starter.map else lib.starter.story)
+            if (item.atlas()) {
+                Heading("GTA Atlas · CC BY-SA 4.0")
+                Caption("https://atlasgta.com/data/")
+                data.value("confidence")?.let { Caption("Quellenstatus · $it") }
+                data.value("last_verified")?.let { Caption("Prüfdatum der Quelle · $it") }
+            } else Source(if (map) lib.starter.map else lib.starter.story)
             Caption(item.id)
             if (map) Caption("public/data/" + (data.value("sourceFile") ?: "categories.json"))
-            data.optJSONArray("sources")?.objects()?.forEach { Caption(it.getString("url")) }
+            data.optJSONArray("sources")?.let { sources ->
+                for (i in 0 until sources.length()) Caption(sources.optJSONObject(i)?.optString("url") ?: sources.getString(i))
+            }
             data.optJSONArray("sourceUrls")?.let { urls ->
                 for (i in 0 until urls.length()) Caption(urls.getString(i))
             }
@@ -197,14 +228,39 @@ fun Information(lib: Library, item: Entry?) {
             Source(lib.starter.story)
         }
         Caption("Faktenauszug mit deutschen Labels und extrahierten Zahlen. Story-Index mit stabilen IDs.")
-        Text(lib.licenses, style = MaterialTheme.typography.bodySmall)
+        lib.licenses.lines().chunked(40).map { it.joinToString("\n") }.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 }
 
 @Composable
-fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, info: () -> Unit) {
+fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, index: DiscoverIndex,
+                 marks: Map<String, Mark>, spoilers: Boolean, open: (Entry) -> Unit,
+                 manage: () -> Unit, info: () -> Unit) {
+    var selected by rememberSaveable(current.id) { mutableStateOf<String?>(null) }
+    val collections = remember(index, marks, spoilers) {
+        val marked = index.entries.filter { it.id in marks && (spoilers || !it.hidden()) }
+        val collectibles = index.entries.filter { it.x != null && index.group(it) == Group.Collect }
+        buildMap {
+            put("Favoriten", marked.filter { marks.getValue(it.id).favorite })
+            put("Gefunden", marked.filter { marks.getValue(it.id).found })
+            for (group in ownable) put("Besitz · ${group.label}",
+                marked.filter { marks.getValue(it.id).owned && index.group(it) == group })
+            put("Abgeschlossene Aktivitäten", marked.filter { marks.getValue(it.id).completed })
+            put("Sammelfortschritt · Fundorte", collectibles)
+        }
+    }
+    val list = collections[selected]
+    if (list != null) {
+        BackHandler { selected = null }
+        TextButton(onClick = { selected = null }) { Text("‹ $selected") }
+        LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
+            items(list, key = { it.id }) { row -> ResultTile(row, current, marks[row.id], open) }
+        }
+        return
+    }
     var name by rememberSaveable { mutableStateOf("") }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), gap) {
+        Tile("Kartenverwaltung", "Offline-Karten und Grid", click = manage)
         Heading("Lokale Profile")
         for (profile in profiles) {
             Tile(profile.name, if (profile == current) "Ausgewählt" else "Wechseln") { lib.select(profile.id) }
@@ -215,6 +271,14 @@ fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, info: 
             lib.write { lib.select(create(profile)) }
             name = ""
         }) { Text("Profil anlegen") }
+        Heading("Meine Sammlungen")
+        if (!spoilers) Caption("Story-Favoriten sind bei aktivem Spoilerschutz verborgen.")
+        collections.forEach { (title, rows) ->
+            val count = if (title.startsWith("Sammelfortschritt"))
+                "${rows.count { marks[it.id]?.found == true }}/${rows.size}" else rows.size.toString()
+            if (rows.isEmpty()) Caption("$title · 0")
+            else Tile(title, count) { selected = title }
+        }
         OutlinedButton(onClick = info) { Text("Quellen & Lizenzen") }
     }
 }

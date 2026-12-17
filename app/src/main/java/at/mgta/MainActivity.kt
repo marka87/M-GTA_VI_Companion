@@ -29,7 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 
 class Library(app: Application) : AndroidViewModel(app) {
     private val game = Room.databaseBuilder(app, GameDb::class.java, "game.db").build()
-    private val users = Room.databaseBuilder(app, UserDb::class.java, "users.db").build()
+    private val users = Room.databaseBuilder(app, UserDb::class.java, "users.db").addMigrations(USER_MIGRATION).build()
     val players = users.players()
     val profiles = players.profiles()
     private val settings = app.getSharedPreferences("local", 0)
@@ -39,7 +39,10 @@ class Library(app: Application) : AndroidViewModel(app) {
     var error by mutableStateOf<String?>(null)
     lateinit var starter: Starter
     lateinit var licenses: String
-    lateinit var groups: List<String>
+    lateinit var index: DiscoverIndex
+    val maps = MapPackages(app)
+    var lastSearch: Set<String>? = null
+    var locationFilter by mutableStateOf<Set<String>?>(null)
 
     fun select(id: Long) {
         selected = id
@@ -64,9 +67,10 @@ class Library(app: Application) : AndroidViewModel(app) {
                 entries = withContext(Dispatchers.IO) {
                     fun read(path: String) = app.assets.open(path).bufferedReader().use { it.readText() }
                     starter = Starter(::read)
-                    licenses = read("open-map/LICENSE.txt") + "\n" + read("story/LICENSE.txt")
+                    licenses = listOf("open-map/LICENSE.txt", "story/LICENSE.txt", "atlas/LICENSE.txt",
+                        "MapLibre-LICENSE.txt").joinToString("\n", transform = ::read)
                     game.load(starter).also { rows ->
-                        groups = rows.map { it.category }.distinct().sorted()
+                        index = DiscoverIndex(rows)
                     }
                 }
             } catch (e: Exception) {
@@ -114,26 +118,39 @@ fun CompanionApp(lib: Library) {
         remember { lib.players.progress(player.id).map { list -> list.associate { it.mission to it.status } } }
             .collectAsState(emptyMap())
     }
+    val marks by key(player.id) {
+        remember { lib.players.marks(player.id).map { list -> list.associateBy { it.content } } }
+            .collectAsState(emptyMap())
+    }
+    var management by rememberSaveable { mutableStateOf(false) }
+    var history by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var info by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableStateOf(Page.Home) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf("") }
     var spoilers by rememberSaveable { mutableStateOf(false) }
-    var mapGroup by rememberSaveable { mutableStateOf<Group?>(null) }
     var target by rememberSaveable { mutableStateOf<String?>(null) }
-    val filtered = remember(query, category, spoilers, rows) {
-        filterEntries(rows, query, category, spoilers)
-    }
+    var focusRequest by rememberSaveable { mutableIntStateOf(0) }
     fun navigate(next: Page) {
+        management = false
         info = false
+        history = emptyList()
         detail = null
         page = next
     }
     fun back() {
-        if (info) info = false else if (detail != null) detail = null else navigate(Page.Home)
+        when {
+            info -> info = false
+            management -> management = false
+            history.isNotEmpty() -> {
+                detail = history.last()
+                history = history.dropLast(1)
+            }
+            detail != null -> detail = null
+            else -> navigate(Page.Home)
+        }
     }
-    BackHandler(info || detail != null || page != Page.Home, onBack = ::back)
+    BackHandler(management || info || detail != null || page != Page.Home, onBack = ::back)
     val icons = listOf(Icons.Default.Home, Icons.Default.LocationOn, Icons.Default.Search,
         Icons.AutoMirrored.Filled.List, Icons.Default.Person)
     Scaffold(bottomBar = {
@@ -150,9 +167,9 @@ fun CompanionApp(lib: Library) {
             .padding(horizontal = if (fullMap) 0.dp else 14.dp).fillMaxSize()) {
             if (!fullMap) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (detail != null || info) TextButton(onClick = ::back) { Text("‹ Zurück") }
+                    if (management || detail != null || info) TextButton(onClick = ::back) { Text("‹ Zurück") }
                     Column(Modifier.weight(1f)) {
-                        Text(if (info) "Quellen" else if (detail != null) "Details" else page.label,
+                        Text(if (management) "Kartenverwaltung" else if (info) "Quellen" else if (detail != null) "Details" else page.label,
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("Community · unbestätigt", color = rose, style = MaterialTheme.typography.labelSmall)
                     }
@@ -160,7 +177,10 @@ fun CompanionApp(lib: Library) {
                 }
             }
             lib.error?.let { Text(it, color = rose) }
-            val open: (Entry) -> Unit = { detail = it.id }
+            val open: (Entry) -> Unit = { entry ->
+                detail?.let { history = history + it }
+                detail = entry.id
+            }
             val pages = rememberSaveableStateHolder()
             val item = detail?.let { id -> rows.find { it.id == id } }
             val missions = remember(rows) { orderedMissions(rows) }
@@ -168,37 +188,38 @@ fun CompanionApp(lib: Library) {
             fun activate(id: String, previous: Set<String>) {
                 lib.write { activate(player.id, main, id, previous) }
             }
-            if (info) Information(lib, item)
+            if (management) MapManagement(lib.maps)
+            else if (info) Information(lib, item)
             else if (item != null) {
                 key(item.id) {
-                    Details(item, { info = true }, progress[item.id] ?: Status.Offen, { status ->
+                    Details(item, { info = true }, lib.index, player, marks,
+                        { mark -> lib.write { save(mark) } }, progress[item.id] ?: Status.Offen, { status ->
                         if (status == Status.Aktiv && item.id in main) activate(item.id, emptySet())
                         else lib.write { save(Progress(player.id, item.id, status)) }
-                    }) {
-                        category = item.category
-                        query = ""
-                        mapGroup = null
-                        target = item.id
+                    }, open) { place ->
+                        target = place.id
+                        focusRequest++
                         navigate(Page.Map)
                     }
                 }
             } else pages.SaveableStateProvider(page.name) {
                 when (page) {
                     Page.Home -> Home(player, missions, progress, spoilers, open, ::navigate)
-                    Page.Map -> key(target) {
-                        GridMap(filtered, category, query, target, player, mapGroup, { group ->
-                            mapGroup = group
-                            category = ""
-                            query = ""
+                    Page.Map -> GridMap(rows, lib.locationFilter, target, focusRequest, player, marks, lib.maps,
+                        { target = null; lib.locationFilter = null }, { lib.write { move(it) } }, open, { info = true })
+                    Page.Search -> Discovery(lib.index, query, { query = it }, spoilers, { spoilers = it }, player,
+                        marks, open) { ids ->
+                        if (lib.lastSearch != ids) {
+                            lib.lastSearch = ids
+                            lib.locationFilter = ids
                             target = null
-                        }, { lib.write { move(it) } }, open, { info = true })
+                        }
                     }
-                    Page.Search -> Discovery(filtered, query, { query = it; mapGroup = null; target = null }, lib.groups,
-                        category, { category = it; mapGroup = null; target = null }, spoilers, { spoilers = it }, open)
                     Page.Story -> key(player.id) {
                         Story(rows, missions, progress, spoilers, { spoilers = it }, open, ::activate)
                     }
-                    Page.Player -> PlayerScreen(lib, profiles, player) { info = true }
+                    Page.Player -> PlayerScreen(lib, profiles, player, lib.index, marks, spoilers, open,
+                        { management = true }) { info = true }
                 }
             }
         }

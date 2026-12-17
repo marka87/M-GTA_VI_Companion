@@ -31,12 +31,12 @@ enum class Group(val label: String, val tint: Color, path: String) {
     Side("Nebenmission", Color(0xFFA78BFA), "M12 2L22 12L12 22L2 12Z M8 12H16 M12 8V16"),
     Car("Fahrzeuge", Color(0xFF60A5FA), "M3 17V11L6 5H18L21 11V17Z M3 11H21 M6 17V20 M18 17V20 M6 14H8 M16 14H18"),
     Weapon("Waffen", Color(0xFFEF6464), "M12 4A8 8 0 1 1 11.99 4 M12 1V8 M12 16V23 M1 12H8 M16 12H23"),
-    Estate("Garagen & Immobilien", Color(0xFFFB923C), "M3 21V9L12 3L21 9V21H3 M7 21V12H17V21 M7 16H17"),
+    Estate("Immobilien & Garagen", Color(0xFFFB923C), "M3 21V9L12 3L21 9V21H3 M7 21V12H17V21 M7 16H17"),
     Cash("Safes & Geld", Color(0xFF4ADE80), "M2 5H22V19H2Z M12 9A3 3 0 1 1 11.99 9 M5 12H6 M18 12H19"),
     Collect("Sammelobjekte", Color(0xFFF472B6), "M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z"),
     Secret("Geheimnisse", Color(0xFFC4B5FD), "M6 8A6 6 0 1 1 15 13L12 15V17 M12 20V22"),
     Activity("Aktivitäten", Color(0xFF2DD4BF), "M14 2L4 14H11L10 22L20 10H13Z"),
-    Service("Orte & Dienste", Color(0xFF94A3B8), "M2 9L5 3H19L22 9H2 M4 9V21H20V9 M9 21V14H15V21");
+    Service("Dienstleistungen", Color(0xFF94A3B8), "M2 9L5 3H19L22 9H2 M4 9V21H20V9 M9 21V14H15V21");
 
     val symbol by lazy { PathParser().parsePathString(path).toPath() }
 }

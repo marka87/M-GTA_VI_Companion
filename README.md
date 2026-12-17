@@ -1,6 +1,6 @@
 # M-GTA VI Companion
 
-Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.2 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.3 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
 
 ## Debug-Build unter Windows
 
@@ -14,9 +14,19 @@ Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für 
 
 ## Bedienung
 
-- Unter **Entdecken** nach Name, Typ oder Gebiet suchen und die Kategorie wählen. Die Karte übernimmt die Filter. **Gesamt** setzt sie zurück.
-- Die waagerechte Filterleiste gruppiert Fundorte. Zahlen zeigen Gruppen. Antippen öffnet die Liste, mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die Position. Koordinaten antippen zum Zentrieren, **Nähe** für die relative Sortierung.
-- **Story & Spoiler anzeigen** schaltet die Storydaten auch für die Suche frei. Für **Spielstand übernehmen** die aktuelle Hauptmission wählen, zutreffende Vorgänger markieren und bestätigen. Bisher aktive Hauptmissionen wechseln auf offen, wenn sie nicht zum Abschließen ausgewählt wurden. Jede Mission lässt sich einzeln korrigieren. Unter **Mein Spiel** sind Profile und Lizenzen verfügbar.
+- Unter **Entdecken** eine Kategorie und einen Typ wählen oder global suchen. Katalog und Fundorte sind getrennt. Treffer nach Name und je nach Daten nach Preis oder Nähe sortieren. Neue Suchfilter übernimmt die Karte. **Alle** zeigt die Gesamtübersicht.
+- Die waagerechte Filterleiste gruppiert Fundorte. Mehrere Kategorien sind kombinierbar. **Keine** leert die Auswahl, **Nur offene** verbirgt gefundene und abgeschlossene Orte. Gruppen antippen zum Vergrößern, Einzelmarker oder Gruppen am Zoomlimit für die Liste antippen. Mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die Position. Koordinaten antippen zum Zentrieren, **Nähe** für die relative Sortierung.
+- **Story & Spoiler anzeigen** schaltet die Storydaten auch für die Suche frei. Für **Spielstand übernehmen** die aktuelle Hauptmission wählen, frühere Hauptmissionen gesammelt oder einzeln auswählen, Ausnahmen abwählen und die Anzahl vor der Bestätigung prüfen. Bisher aktive Hauptmissionen wechseln auf offen, wenn sie nicht zum Abschließen ausgewählt wurden. Jede Mission lässt sich einzeln korrigieren. Unter **Mein Spiel** sind Profile und Lizenzen verfügbar.
+
+## Day und Night offline importieren
+
+1. Die APK als Update installieren. Die bisherige App für den Erhalt der Spielstände installiert lassen.
+2. Nutzungsrechte vorab klären. Der Import erteilt keine Erlaubnis für fremde Spielgrafiken. Technische Referenzen für eigene Downloads auf dem Smartphone sind [leonida-day.pmtiles](https://github.com/fbritoferreira/gta6/releases/download/tiles/leonida-day.pmtiles) und [leonida-night.pmtiles](https://github.com/fbritoferreira/gta6/releases/download/tiles/leonida-night.pmtiles). Genug freien Speicher für eine zusätzliche lokale Kopie vorsehen.
+3. **Mein Spiel → Kartenverwaltung → Kartenpaket importieren** öffnen. Über die Android-Dateiauswahl die lokale Day-Datei wählen und bis zur Bestätigung in der Ansicht bleiben. Bei Bedarf **Import abbrechen** wählen.
+4. Den Vorgang mit Night wiederholen. Der letzte erfolgreiche Import wird aktiv. Die installierten Kopien gelten für alle Profile. Über **Aktivieren** zwischen ihnen wechseln oder **Zum Koordinatengrid** wählen. Umbenennen und Löschen betreffen nur die interne Kopie.
+5. Unter **Karte** im Flugmodus beide Pakete, Marker und Zoom prüfen. Bei Darstellungsfehlern zum Grid wechseln. Unterstützt wird das [Leonida-Rasterformat](docs/DATA_SOURCES.md), keine beliebigen PMTiles.
+
+**Mein Spiel** enthält außerdem Favoriten, gefundene Orte, Besitz, Aktivitäten und Sammelfortschritt pro Profil. Die gemeldeten Fundorte der Katalogmodelle sind mögliche Treffer. Spielversion und tatsächliche Verfügbarkeit wurden nicht geprüft.
 
 ## Entwicklungsstand
 

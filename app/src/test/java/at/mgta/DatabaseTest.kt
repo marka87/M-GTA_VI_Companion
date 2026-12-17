@@ -27,11 +27,19 @@ class DatabaseTest {
             fun users() = Room.databaseBuilder(app, UserDb::class.java, "players-test").build()
             val game = Room.inMemoryDatabaseBuilder(app, GameDb::class.java).build()
             val rows = game.load(starter)
-            assertEquals(10502, rows.size)
+            assertEquals(11303, rows.size)
             val garage = rows.first { it.id == "open-map:garage-002" }
-            assertTrue(garage in filterEntries(rows, "GARAGE Mitchel", garage.category, false))
-            assertTrue(filterEntries(rows, "", "Missionen", false).isEmpty())
-            assertEquals(93, filterEntries(rows, "", "Missionen", true).size)
+            val index = DiscoverIndex(rows)
+            assertFalse(index.find("", false, null, null).any { it.chapter != null })
+            assertEquals(93, index.find("", true, null, null).count { it.chapter != null })
+            val cars = index.find("", false, Group.Car, null)
+            assertEquals(849, cars.count { it.x != null })
+            assertEquals(324, cars.count { it.atlas() })
+            val linked = cars.first { index.places(it).isNotEmpty() }
+            assertTrue(index.places(linked).all { linked in index.models(it) && it.x != null })
+            assertTrue(garage in index.find("garage MITCHEL", false, Group.Estate, index.subtype(garage)))
+            assertTrue(index.find("Prologue", false, null, null).none { it.chapter != null })
+            assertTrue(index.find("Prologue", true, null, null).any { it.chapter != null })
             val mission = rows.first { it.chapter != null }
             val profile = Profile(1, "Test", 4.0, 7.0)
             val db = users()
@@ -54,6 +62,34 @@ class DatabaseTest {
             assertEquals(profile, reopened.players().profiles().first().first())
             assertEquals(listOf(progress), reopened.players().progress(1).first())
             assertTrue(reopened.players().progress(2).first().isEmpty())
+            reopened.close()
+        }
+    }
+
+    @Test fun migrateProfilesAndSaveMarks() = runBlocking {
+        withContext(Dispatchers.IO) {
+            val app = RuntimeEnvironment.getApplication()
+            val name = "legacy-users"
+            app.openOrCreateDatabase(name, 0, null).use {
+                it.execSQL("CREATE TABLE Profile (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, x REAL, y REAL)")
+                it.execSQL("CREATE TABLE Progress (profile INTEGER NOT NULL, mission TEXT NOT NULL, status TEXT NOT NULL, PRIMARY KEY(profile, mission))")
+                it.execSQL("INSERT INTO Profile VALUES (1,'Test',4,7)")
+                it.execSQL("INSERT INTO Progress VALUES (1,'test','Aktiv')")
+                it.version = 1
+            }
+            fun open() = Room.databaseBuilder(app, UserDb::class.java, name).addMigrations(USER_MIGRATION).build()
+            val mark = Mark(1, "test", favorite = true, owned = true)
+            val db = open()
+            db.players().save(mark)
+            db.close()
+            val reopened = open()
+            val dao = reopened.players()
+            assertEquals(Profile(1, "Test", 4.0, 7.0), dao.profiles().first().single())
+            assertEquals(Progress(1, "test", Status.Aktiv), dao.progress(1).first().single())
+            assertEquals(mark, dao.marks(1).first().single())
+            assertTrue(dao.marks(2).first().isEmpty())
+            dao.save(mark.copy(owned = false))
+            assertEquals(mark.copy(owned = false), dao.marks(1).first().single())
             reopened.close()
         }
     }

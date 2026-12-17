@@ -34,7 +34,7 @@ fun summary(list: List<Entry>, progress: Map<String, Status>): String {
 fun Story(rows: List<Entry>, missions: List<Entry>, progress: Map<String, Status>,
           spoilers: Boolean, change: (Boolean) -> Unit, open: (Entry) -> Unit,
           transfer: (String, Set<String>) -> Unit) {
-    var wizard by remember { mutableStateOf(false) }
+    var wizard by rememberSaveable { mutableStateOf(false) }
     val main = remember(missions) { missions.filterNot { it.optional() } }
     val active = main.filter { progress[it.id] == Status.Aktiv }
     if (wizard && spoilers) {
@@ -67,17 +67,20 @@ fun Story(rows: List<Entry>, missions: List<Entry>, progress: Map<String, Status
                     expanded = if (shown) expanded - chapter.id else expanded + chapter.id
                 }
             }
-            if (shown) items(list, key = { it.id }) { m ->
-                val group = if (m.optional()) Group.Side else Group.Main
-                val status = progress[m.id] ?: Status.Offen
-                val mark = when (status) {
-                    Status.Aktiv -> "▶"
-                    Status.Erledigt -> "✓"
-                    Status.Offen -> "○"
-                    Status.Verfügbar -> "◇"
-                }
-                Box(Modifier.padding(start = 8.dp)) {
-                    Tile(m.title, "${group.label}  ·  $mark $status", group, status == Status.Aktiv) { open(m) }
+            if (shown) for ((optional, section) in list.groupBy { it.optional() }.toSortedMap()) {
+                item { Heading(if (optional) "Nebenmissionen" else "Hauptmissionen") }
+                items(section, key = { it.id }) { m ->
+                    val group = if (m.optional()) Group.Side else Group.Main
+                    val status = progress[m.id] ?: Status.Offen
+                    val mark = when (status) {
+                        Status.Aktiv -> "▶"
+                        Status.Erledigt -> "✓"
+                        Status.Offen -> "○"
+                        Status.Verfügbar -> "◇"
+                    }
+                    Box(Modifier.padding(start = 8.dp)) {
+                        Tile(m.title, "${group.label}  ·  $mark $status", group, status == Status.Aktiv) { open(m) }
+                    }
                 }
             }
         }
@@ -119,9 +122,13 @@ private fun Takeover(main: List<Entry>, progress: Map<String, Status>, cancel: (
                 Caption("Bereits erledigte Vorgänger und alle Nebenmissionen bleiben unverändert.")
             }
             if (earlier.isNotEmpty()) item {
-                TextButton(onClick = {
-                    selected = if (selected.size == earlier.size) emptyList() else earlier.map { it.id }
-                }) { Text(if (selected.size == earlier.size) "Auswahl leeren" else "Alle vorherigen auswählen") }
+                Column {
+                    TextButton(onClick = { selected = earlier.map { it.id } }) {
+                        Text("Alle vorherigen Hauptmissionen auswählen")
+                    }
+                    TextButton(onClick = { selected = emptyList() }) { Text("Auswahl aufheben") }
+                    Caption("${selected.size} von ${earlier.size} ausgewählt")
+                }
             }
             items(earlier, key = { it.id }) { m ->
                 val checked = m.id in selected

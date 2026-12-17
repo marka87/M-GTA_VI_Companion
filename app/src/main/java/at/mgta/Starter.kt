@@ -15,7 +15,8 @@ class Starter(private val read: (String) -> String) {
 
     val map = manifest("open-map", "open-map")
     val story = manifest("story", "shipmind")
-    val version = listOf(map, story).joinToString("/") { it.getString("upstreamCommit") }
+    val atlas = JSONObject(read("atlas/manifest.json"))
+    val version = listOf(map, story).joinToString("/") { it.getString("upstreamCommit") } + "/" + atlas.getString("sha256")
 
     private fun rows(path: String) = JSONArray(read(path)).objects()
 
@@ -83,6 +84,6 @@ class Starter(private val read: (String) -> String) {
         }
         extras("completion", "requirements", "Spielziele", "title")
         extras("cheats", "cheats", "Cheats", "name")
-        return entries
+        return entries + atlasEntries(atlas, read("atlas/catalog.json"), entries)
     }
 }

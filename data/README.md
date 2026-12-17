@@ -28,9 +28,22 @@ Attribution: Map data from Open GTA 6 Map (fbritoferreira and contributors), [CC
 
 Missionstitel und Reihenfolge stammen aus dem genannten Guide; keine bestätigten Abhängigkeiten oder Komplettlösungen. Kapitel-/Missionstitel können Spoiler sein. Manuelle Auswahl/Aktiv/Erledigt ermöglichen; keine automatischen Unlocks aus der Reihenfolge ableiten; Story und Online strikt trennen. Keine Cheat-Sequenz erfinden. Quellenlinks und MIT-Lizenzhinweis ([story/LICENSE.txt](story/LICENSE.txt)) bei Weitergabe erhalten.
 
-## 3. Nächste Datenquelle (noch nicht übernommen)
+## 3. GTA Atlas
 
-[providers.json](providers.json) verweist auf GTA Atlas (CC BY-SA 4.0) für vollständigeres Fahrzeug-/Waffen-/Immobilien- und Missionswissen. Der Manifest-Endpunkt und die ersten Datensätze wurden öffentlich eingesehen, aber nicht als vollständiger Datenimport validiert. Separates, lizenziertes Datenpaket statt Verschmelzen ohne Herkunft.
+[Manifest](atlas/manifest.json) und [Lizenz](atlas/LICENSE.txt) zur getrennten CC-BY-SA-4.0-Projektion. 801 eindeutige IDs nach dem Muster `atlas:<Dateistamm>:<slug>` (Cheats verwenden id). 324 Fahrzeuge, 198 Waffen, 19 Immobilien, 88 Missionen, 61 Cheats ohne Sequenzen, 39 Sammel-Einträge, 35 Ziele und 37 Innenräume. Atlas-Missionen bleiben ein eigener Suchindex ohne Einfluss auf Shipmind. Bei Cheats entsprechen confidence und last_verified den Feldern status und last_checked, Quellenlink aus unlock_source. Originalnamen bleiben erhalten.
+
+154 Katalogeinträge verweisen über 332 feste IDs auf mögliche Fundorte. [Zuordnungsliste](../tools/atlas-links.json) nach Abgleich identischer Originalnamen und passender Kategorie (vehicle, weapon, safehouse). Keine Aliasziele oder unscharfen Treffer, keine automatische Erweiterung bei Datenupdates. Preis und Stellplätze stimmen überein, soweit beidseitig angegeben. Keine Bestätigung von Verfügbarkeit oder Spawn.
+
+Reproduktion vom Projektstamm mit PowerShell und Python 3.13, ausschließlich zur manuellen Datenpflege. Bei abweichendem Hash aktualisierte Datei und Rechte separat prüfen. Das Skript überschreibt die Projektion nur nach erfolgreichem Prüfsummenvergleich.
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+$manifest = Get-Content -Raw data/atlas/manifest.json | ConvertFrom-Json
+foreach ($file in $manifest.files.PSObject.Properties) {
+    Invoke-WebRequest $file.Value.url -OutFile (Join-Path $dir ($file.Name + '.json'))
+}
+python tools/import_atlas.py $dir
+```
 
 ## 4. Importregeln / überprüfbare Tests
 

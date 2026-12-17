@@ -59,8 +59,26 @@ enum class Status { Offen, Verfügbar, Aktiv, Erledigt }
 @Entity(primaryKeys = ["profile", "mission"])
 data class Progress(val profile: Long, val mission: String, val status: Status)
 
+@Entity(primaryKeys = ["profile", "content"])
+data class Mark(val profile: Long, val content: String, val favorite: Boolean = false,
+                val found: Boolean = false, val owned: Boolean = false, val completed: Boolean = false)
+
+val USER_MIGRATION = object : androidx.room.migration.Migration(1, 2) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE Mark (
+            profile INTEGER NOT NULL, content TEXT NOT NULL, favorite INTEGER NOT NULL,
+            found INTEGER NOT NULL, owned INTEGER NOT NULL, completed INTEGER NOT NULL,
+            PRIMARY KEY(profile, content))""")
+    }
+}
+
 @Dao
 interface Players {
+    @Query("SELECT * FROM Mark WHERE profile = :id")
+    fun marks(id: Long): Flow<List<Mark>>
+
+    @Upsert suspend fun save(mark: Mark)
+
     @Query("SELECT * FROM Profile ORDER BY id")
     fun profiles(): Flow<List<Profile>>
 
@@ -87,7 +105,7 @@ interface Players {
     }
 }
 
-@Database(entities = [Profile::class, Progress::class], version = 1, exportSchema = false)
+@Database(entities = [Profile::class, Progress::class, Mark::class], version = 2, exportSchema = false)
 abstract class UserDb : RoomDatabase() {
     abstract fun players(): Players
 }

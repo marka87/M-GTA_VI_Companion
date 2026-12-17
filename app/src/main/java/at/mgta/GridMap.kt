@@ -56,15 +56,38 @@ fun overview(points: List<Entry>, size: IntSize, margin: Float): Camera {
         (scale / world.scale).coerceIn(1f, 32f), size)
 }
 
-class Cluster(val members: List<Entry>) {
-    val center = members.fold(Offset.Zero) { sum, row -> sum + row.point() } / members.size.toFloat()
+class Cluster(val members: List<Entry>, anchor: Offset? = null) {
+    fun tint(groups: Map<String, Group>): Color {
+        val group = groups.getValue(members.first().category)
+        return if (members.all { groups[it.category] == group }) group.tint else muted
+    }
+    val center = anchor ?: members.fold(Offset.Zero) { sum, row -> sum + row.point() } / members.size.toFloat()
     val count = members.size.toString()
 }
 
 class Clusters(points: List<Entry>, val step: Int) {
     private fun key(x: Int, y: Int) = x * 2048 + y
-    private val cells = points.groupBy { key(it.x!!.toInt() / step, it.y!!.toInt() / step) }
-        .mapValues { Cluster(it.value) }
+    private val cells: Map<Int, Cluster>
+
+    init {
+        // Merge close neighbours across cell edges, keeping the anchor inside its indexed cell.
+        val buckets = points.groupBy { key(it.x!!.toInt() / step, it.y!!.toInt() / step) }
+        val anchors = mutableMapOf<Int, Offset>()
+        val merged = mutableMapOf<Int, MutableList<Entry>>()
+        for ((id, rows) in buckets) {
+            val center = Cluster(rows).center
+            val x = id / 2048
+            val y = id % 2048
+            var owner = id
+            for (i in x-1..x+1) for (j in y-1..y+1) {
+                val neighbor = anchors[key(i,j)] ?: continue
+                if ((neighbor - center).getDistance() < step * .7f) owner = key(i,j)
+            }
+            if (owner == id) anchors[id] = center
+            merged.getOrPut(owner) { mutableListOf() }.addAll(rows)
+        }
+        cells = merged.mapValues { (id, rows) -> Cluster(rows, anchors.getValue(id)) }
+    }
 
     fun visible(camera: Camera, margin: Float, draw: (Cluster, Offset) -> Unit) {
         val start = camera.world(Offset(-margin, -margin))
@@ -82,15 +105,35 @@ fun nearest(points: List<Entry>, pos: Offset) = points.sortedBy { (it.point() - 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ColumnScope.GridMap(results: List<Entry>, category: String, query: String, target: String?, player: Profile,
-            filter: Group?, reset: (Group?) -> Unit, move: (Profile) -> Unit, open: (Entry) -> Unit, info: () -> Unit) {
+fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: String?, request: Int,
+            player: Profile, marks: Map<String, Mark>, maps: MapPackages, reset: () -> Unit,
+            move: (Profile) -> Unit, open: (Entry) -> Unit, info: () -> Unit) {
     val all = remember(results) { results.filter { it.x != null } }
     val groups = remember(all) { all.distinctBy { it.category }.associate { it.category to it.group() } }
-    val points = remember(all, filter) { all.filter { filter == null || groups[it.category] == filter } }
+    val available = Group.entries.drop(2)
+    var selected by rememberSaveable { mutableStateOf<List<Group>>(available) }
+    var hide by rememberSaveable { mutableStateOf(false) }
+    val points = remember(all, selected, hide, marks, search, target) {
+        all.filter { row ->
+            val mark = marks[row.id]
+            row.id == target || (if (search != null && target == null) row.id in search
+                else groups[row.category] in selected) && (!hide || mark?.found != true && mark?.completed != true)
+        }
+    }
     val focus = remember(points, target) { points.find { it.id == target } }
-    var x by rememberSaveable { mutableFloatStateOf(focus?.point()?.x ?: 512f) }
-    var y by rememberSaveable { mutableFloatStateOf(focus?.point()?.y ?: 512f) }
-    var zoom by rememberSaveable { mutableFloatStateOf(if (focus == null) 0f else 32f) }
+    var x by rememberSaveable { mutableFloatStateOf(512f) }
+    var y by rememberSaveable { mutableFloatStateOf(512f) }
+    var zoom by rememberSaveable { mutableFloatStateOf(0f) }
+    var applied by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(request) {
+        if (focus != null && applied != request) {
+            x = focus.point().x
+            y = focus.point().y
+            zoom = 32f
+            selected = arrayListOf(focus.group())
+            applied = request
+        }
+    }
     var hits by remember(points) { mutableStateOf<List<Entry>>(emptyList()) }
     var nearby by remember { mutableStateOf(false) }
     val position = if (player.x == null || player.y == null) null else Offset(player.x.toFloat(), player.y.toFloat())
@@ -103,35 +146,50 @@ fun ColumnScope.GridMap(results: List<Entry>, category: String, query: String, t
             isFakeBoldText = true
         }
     }
-    fun resetAll() {
-        reset(null)
-        x = 512f
-        y = 512f
-        zoom = 0f
-    }
+    val mapsContext = androidx.compose.ui.platform.LocalContext.current
+    val active = maps.active
+    val custom = search != null || target != null
     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
-        item { FilterChip(filter == null && category.isBlank() && query.isBlank(), ::resetAll, { Text("Gesamt") }) }
-        if (category.isNotBlank() || query.isNotBlank()) item {
-            FilterChip(true, ::resetAll, { Text(listOf(category, query).filter { it.isNotBlank() }.joinToString(" · ") + " ×") })
+        item { FilterChip(!custom && selected.size == available.size, {
+            reset()
+            selected = available
+            zoom = 0f
+        }, { Text("Alle") }) }
+        item { FilterChip(!custom && selected.isEmpty(), { reset(); selected = arrayListOf() }, { Text("Keine") }) }
+        if (custom) item {
+            FilterChip(true, { reset(); selected = available },
+                { Text(if (target != null) "Fokus ×" else "Suche ×") })
         }
-        items(Group.entries.drop(2)) { group ->
-            FilterChip(filter == group, {
-                reset(if (filter == group) null else group)
+        items(available) { group ->
+            FilterChip(!custom && group in selected, {
+                selected = when {
+                    custom -> arrayListOf(group)
+                    group in selected -> selected - group
+                    else -> selected + group
+                }
+                reset()
             }, { Text(group.label) }, leadingIcon = { Badge(group) })
         }
+        item { FilterChip(hide, { hide = !hide; if (target != null) reset() }, { Text("Nur offene") }) }
     }
     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clipToBounds().background(base)) {
         val size = IntSize(constraints.maxWidth, constraints.maxHeight)
         val fit = remember(points, size, density) { overview(points, size, 36 * density.density) }
         fun camera() = if (zoom == 0f) fit else Camera(Offset(x, y), zoom, size)
         val level by remember(size, density, fit) {
-            derivedStateOf { (log2(48 * density.density / camera().scale).roundToInt()).coerceIn(0, 9) }
+            derivedStateOf { (ceil(log2(47 * density.density / camera().scale)).toInt()).coerceIn(0, 9) }
         }
         val clustered = remember(points, focus) { if (focus == null) points else points - focus }
         val cells = remember(clustered, level) { Clusters(clustered, 1 shl level) }
         val latest by rememberUpdatedState(cells)
+        if (active != null) RasterBackground(active.file, camera()) {
+            if (maps.active == active) {
+                maps.select(null)
+                android.widget.Toast.makeText(mapsContext, "Kartenfehler · Grid aktiviert", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
         Canvas(Modifier.fillMaxSize()
-            .semantics { contentDescription = "Koordinatengrid · ${points.size} Orte. Halten für Position." }
+            .semantics { contentDescription = "${active?.name ?: "Koordinatengrid"} · ${points.size} Orte. Halten für Position." }
             .pointerInput(size, fit) {
                 detectTransformGestures { centroid, pan, scale, _ ->
                     val next = camera().transform(centroid, pan, scale)
@@ -139,7 +197,7 @@ fun ColumnScope.GridMap(results: List<Entry>, category: String, query: String, t
                     y = next.origin.y
                     zoom = next.zoom
                 }
-            }.pointerInput(size, player, focus, fit) {
+            }.pointerInput(size, player, focus, fit, points) {
                 detectTapGestures(onLongPress = { tap ->
                     val p = camera().world(tap)
                     if (p.x in 0f..1024f && p.y in 0f..1024f) move(player.copy(x = p.x.toDouble(), y = p.y.toDouble()))
@@ -154,31 +212,41 @@ fun ColumnScope.GridMap(results: List<Entry>, category: String, query: String, t
                             found = cell.members
                         }
                     }
+                    if (found.size > 1 && cam.zoom < 256f &&
+                        (focus == null || (cam.screen(focus.point()) - tap).getDistance() > 16.dp.toPx())) {
+                        val center = Cluster(found).center
+                        x = center.x
+                        y = center.y
+                        zoom = min(256f, cam.zoom * 4)
+                        return@detectTapGestures
+                    }
                     hits = if (focus != null && (cam.screen(focus.point()) - tap).getDistance() <= 16.dp.toPx())
                         listOf(focus) + found else found
                 })
             }) {
             val cam = camera()
-            val spacing = latest.step
-            val start = cam.screen(Offset.Zero)
-            val end = cam.screen(Offset(1024f, 1024f))
-            val bounds = cam.world(Offset.Zero)
-            val limit = cam.world(Offset(size.width.toFloat(), size.height.toFloat()))
-            fun ticks(a: Float, b: Float) = (max(0, a.toInt() / spacing) * spacing)..min(b.toInt(), 1024) step spacing
-            for (i in ticks(bounds.x, limit.x)) {
-                val px = start.x + i * cam.scale
-                drawLine(line, Offset(px, start.y), Offset(px, end.y))
-            }
-            for (i in ticks(bounds.y, limit.y)) {
-                val py = start.y + i * cam.scale
-                drawLine(line, Offset(start.x, py), Offset(end.x, py))
+            if (active == null) {
+                val spacing = latest.step
+                val start = cam.screen(Offset.Zero)
+                val end = cam.screen(Offset(1024f, 1024f))
+                val bounds = cam.world(Offset.Zero)
+                val limit = cam.world(Offset(size.width.toFloat(), size.height.toFloat()))
+                fun ticks(a: Float, b: Float) = (max(0, a.toInt() / spacing) * spacing)..min(b.toInt(), 1024) step spacing
+                for (i in ticks(bounds.x, limit.x)) {
+                    val px = start.x + i * cam.scale
+                    drawLine(line, Offset(px, start.y), Offset(px, end.y))
+                }
+                for (i in ticks(bounds.y, limit.y)) {
+                    val py = start.y + i * cam.scale
+                    drawLine(line, Offset(start.x, py), Offset(end.x, py))
+                }
             }
             val radius = 16.dp.toPx()
             latest.visible(cam, radius) { cell, at ->
                 val single = cell.members.singleOrNull()
                 drawCircle(panel, radius, at)
-                drawCircle(if (single == null) muted else groups.getValue(single.category).tint,
-                    radius, at, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                drawCircle(cell.tint(groups),
+                    radius, at, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
                 if (single != null) symbol(groups.getValue(single.category), at, 19.dp.toPx())
                 else drawContext.canvas.nativeCanvas.drawText(cell.count, at.x, at.y + paint.textSize * .36f, paint)
             }
@@ -223,7 +291,7 @@ fun ColumnScope.GridMap(results: List<Entry>, category: String, query: String, t
             nearby = false
         }
         ModalBottomSheet(onDismissRequest = ::dismiss, containerColor = panel) {
-            val list = remember(hits, position, nearby) {
+            val list = remember(hits, position, nearby, points) {
                 val selected = if (nearby) points else hits
                 if (position != null) nearest(selected, position) else selected
             }

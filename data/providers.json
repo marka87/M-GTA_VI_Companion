@@ -9,7 +9,7 @@
       "documentation": "https://github.com/fbritoferreira/gta6/blob/main/docs/mobile.md",
       "baseUrl": "https://gta6.fbritoferreira.com",
       "mapCandidate": {
-        "status": "reference_only_pending_asset_review",
+        "status": "user_import_only_no_redistribution",
         "versionManifest": "https://gta6.fbritoferreira.com/mobile/version.json",
         "nightStyle": "https://gta6.fbritoferreira.com/mobile/style-night.json",
         "dayStyle": "https://gta6.fbritoferreira.com/mobile/style-day.json",
@@ -24,7 +24,8 @@
     },
     {
       "id": "atlas",
-      "status": "selected_next_pending_full_import",
+      "status": "imported_factual_projection",
+      "localManifest": "atlas/manifest.json",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "documentation": "https://atlasgta.com/data/",
@@ -53,7 +54,7 @@
         {
           "type": "cheats",
           "url": "https://atlasgta.com/data/cheats.json",
-          "rowsKey": "rows"
+          "rowsKey": "cheats"
         },
         {
           "type": "collectibles",
@@ -73,7 +74,7 @@
       ],
       "authentication": "none documented",
       "attribution": "GTA Atlas (https://atlasgta.com), CC BY-SA 4.0; if using landmark coordinates/tiles also preserve gtadb.org CC BY 4.0 credit",
-      "notes": "Manifest and initial rows viewed, not full downloads. Preserve per-row sources, last_verified, confidence; data adaptations CC BY-SA 4.0, kept as separate package. Coordinates are often null; map links require checked matching."
+      "notes": "Eight full JSON files reviewed. No external coordinates or images used. Preserve per-row sources, last_verified, confidence; data adaptations CC BY-SA 4.0, kept as separate package. Coordinates are often null; map links require checked matching."
     },
     {
       "id": "databank",

@@ -9,10 +9,17 @@ class StarterTest {
 
     @Test fun bundledSnapshot() {
         val rows = Starter(::read).parse()
-        assertEquals(10504, rows.size)
+        assertEquals(11305, rows.size)
         assertEquals(rows.size, rows.distinctBy { it.id }.size)
         assertEquals(10322, rows.count { it.x != null && it.alias == null })
         assertEquals(93, rows.count { it.chapter != null })
+        val atlas = rows.filter { it.id.startsWith("atlas:") }
+        assertEquals(801, atlas.size)
+        assertEquals(88, atlas.count { it.category == "Atlas-Missionen" && it.chapter == null })
+        assertEquals(332, atlas.sumOf { org.json.JSONObject(it.payload).optJSONArray("locationIds")?.length() ?: 0 })
+        assertThrows(IllegalArgumentException::class.java) {
+            atlasEntries(Starter(::read).atlas, "[]", rows)
+        }
         assertEquals(17, rows.count { "reportedSafeCodes" in it.payload })
     }
 

@@ -1,4 +1,13 @@
-# Datenmodell (Entwurf, keine festgelegte Datenbankmigration)
+# Datenmodell
+
+## Implementiert in Version 0.3
+
+- `game.db` v1 enthält Entry und Snapshot. Zur Versionskennung beider Starter-Commits kommt der SHA-256 des Atlas-Katalogs. Ein geänderter Stand ersetzt nur den validierten Spieldatenbestand in einer Transaktion.
+- Atlas-Einträge haben eine eigene ID und keine eigenen Grid-Koordinaten. Das optionale Feld `locationIds` verweist auf kanonische Punkte. Der Suchindex erstellt die Gegenrichtung im Speicher. Die Verweise bezeichnen mögliche Treffer. Die 88 Atlas-Missionen haben keine Kapitelreferenz und ändern die 93 Shipmind-Missionen nicht.
+- `users.db` v2 behält Profile mit X/Y und Progress. Migration 1 → 2 ergänzt ausschließlich Mark mit zusammengesetztem Primärschlüssel (profile, content) und unabhängigen Flags favorite, found, owned und completed. Die IDs stammen aus den jeweiligen Datenpaketen. Kein Besitz wird aus einem Fund abgeleitet.
+- Geräteweite Kopien in `files/maps/<UUID>.pmtiles`, Namen und aktive Datei in SharedPreferences „maps“. Eine fehlende oder ungültige Auswahl ergibt das Grid. Die Kamera arbeitet stets in Grid-Einheiten.
+
+## Zielmodell für weitere Phasen
 
 ## GameData (aktualisierbar)
 - Source: id, url, licenseId, attribution, retrievedAt.
@@ -32,4 +41,4 @@
 - Feldnennung bedeutet nicht, dass die Quelle diesen Inhalt tatsächlich liefert.
 
 ## Konkretes Importformat
-Siehe [data/README.md](../data/README.md). Die Starterdaten sind ein reiner Positionskatalog plus Story-Index. `reportedSafeCodes`, `reportedPrice`, `reportedParkingSpots` und `sourceConfidence` speichern nur berichtete Quellwerte. `sameAs` stellt Aliasreferenz dar, nicht zweite Sammelaufgabe. Das Datenmodell sollte getrennte Items/Fundorte vorsehen, jedoch keine Modell-Zuordnung oder Missionsabhängigkeiten ohne Nachweis erzeugen. Unknown ist ein eigenständiger Zustand; availability und Preis bleiben nullable. Das native Kartenkoordinatensystem ist `open-map-1024`. Quellen aus GTA Atlas künftig mit eigener Provenienz und Lizenz ablegen.
+Siehe [data/README.md](../data/README.md). Die Starterdaten sind ein reiner Positionskatalog plus Story-Index. `reportedSafeCodes`, `reportedPrice`, `reportedParkingSpots` und `sourceConfidence` speichern nur berichtete Quellwerte. `sameAs` stellt Aliasreferenz dar, nicht zweite Sammelaufgabe. Das Datenmodell sollte getrennte Items/Fundorte vorsehen, jedoch keine Modell-Zuordnung oder Missionsabhängigkeiten ohne Nachweis erzeugen. Unknown ist ein eigenständiger Zustand; availability und Preis bleiben nullable. Das native Kartenkoordinatensystem ist `open-map-1024`. GTA Atlas besitzt ein eigenes Manifest und eine eigene Lizenz.

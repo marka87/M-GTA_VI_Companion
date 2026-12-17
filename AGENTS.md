@@ -13,3 +13,16 @@ Lies vor Änderungen PROJECT.md, ROADMAP.md, STATUS.md und relevante docs/.
 - Keine automatische Verbindung zur laufenden Konsole, kein GPS zur Bestimmung der In-Game-Position.
 
 - Lies data/README.md und die Datenmanifeste. Importiere die vorhandenen, quellengebundenen Starterdaten vor der Erstellung weiterer Demo-Inhalte. Keine automatisch freigegebenen externen Provider; Datenquellregeln einhalten. Fehlende Grafiken in Phase 1 durch neutrales Koordinatengrid ersetzen.
+
+## Verbindlicher Abschluss jedes Entwicklungsauftrags
+
+1. Relevante Tests und Build durchführen.
+2. Projektdokumentation aktualisieren.
+3. Git-Diff und Git-Status kontrollieren.
+4. Zugangsdaten, private Schlüssel, lokale Konfigurationen, fremde Kartenpakete und unnötige Build-Artefakte vom Commit ausschließen.
+5. Zusammengehörige Änderungen mit aussagekräftiger Nachricht committen.
+6. Commit zum vorgesehenen GitHub-Branch pushen.
+7. Push anhand des Remote-Commits überprüfen.
+8. Commit-ID, Branch, Testergebnisse und Push-Status in der Abschlussmeldung nennen.
+
+Kein Force-Push. Keine fremden oder ungesicherten lokalen Änderungen überschreiben. Bei Konflikten oder fehlgeschlagenem Push den tatsächlichen Zustand dokumentieren.

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "atlas",
+  "retrievedAt": "2026-12-17",
+  "licence": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "GTA Atlas (https://atlasgta.com), CC BY-SA 4.0",
+    "credit_required": [
+      "GTA Atlas (https://atlasgta.com), CC BY-SA 4.0",
+      "GTA VI Map Tiles (CC BY 4.0), map.gtadb.org",
+      "GTA VI Landmarks Data (CC BY 4.0), map.gtadb.org"
+    ],
+    "basemap": {
+      "name": "gtadb.org",
+      "url": "https://map.gtadb.org",
+      "licence": "CC BY 4.0"
+    }
+  },
+  "files": {
+    "cheats": {
+      "url": "https://atlasgta.com/data/cheats.json",
+      "rows_key": "cheats",
+      "rows": 61,
+      "sha256": "803d8a80c20caf114019a42fc00609f85101cd4a2e8418239c51a6abfc874d07"
+    },
+    "collectibles": {
+      "url": "https://atlasgta.com/data/collectibles.json",
+      "rows_key": "rows",
+      "rows": 39,
+      "sha256": "3c0099a4d72a3f0df985607bf8467e7ddb0ae718ad562be5ff2f3902fc2f3d99"
+    },
+    "completion": {
+      "url": "https://atlasgta.com/data/completion.json",
+      "rows_key": "rows",
+      "rows": 35,
+      "sha256": "00199526c8ad4fc025ed64cefc7500a213f80500d3482fdde6f9c3b27c8da316"
+    },
+    "interiors": {
+      "url": "https://atlasgta.com/data/interiors.json",
+      "rows_key": "rows",
+      "rows": 37,
+      "sha256": "fc9c28a6a4a984d05b01adbe0e96554fa5ba900b706bade62a5bc227e5505355"
+    },
+    "missions": {
+      "url": "https://atlasgta.com/data/missions.json",
+      "rows_key": "rows",
+      "rows": 88,
+      "sha256": "4208b292d08a9816ead72593912c22ffe102678c9b144d3f583654819ba13006"
+    },
+    "properties": {
+      "url": "https://atlasgta.com/data/properties.json",
+      "rows_key": "rows",
+      "rows": 19,
+      "sha256": "d4170bc3b6b026dad92e08b3355fd5979876f4a4ec92825a21cfd4bc56266b8f"
+    },
+    "vehicles": {
+      "url": "https://atlasgta.com/data/vehicles.json",
+      "rows_key": "rows",
+      "rows": 324,
+      "sha256": "68e753574337b48b7a42684946272c1bc805b4270fa123afd841a1d472f3dc2a"
+    },
+    "weapons": {
+      "url": "https://atlasgta.com/data/weapons.json",
+      "rows_key": "rows",
+      "rows": 198,
+      "sha256": "54154fafdd0acf63938591e4ce9a702c98690f91aab140a9da541ba4190525d6"
+    }
+  },
+  "sha256": "18843c584f03c58756dbbda0cf814b73598c4983826dc2999a667eeb1e8b8230"
+}

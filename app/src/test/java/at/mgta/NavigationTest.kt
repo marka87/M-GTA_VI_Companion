@@ -20,6 +20,35 @@ class NavigationTest {
         ui.waitUntil(20000) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Config(qualifiers = "w320dp-h568dp")
+    @Test fun compactScreenScrolls() {
+        awaitText("Alles durchsuchen")
+        ui.onNodeWithText("Alles durchsuchen").performScrollTo().performClick()
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Dienstleistungen"))
+        ui.onNodeWithText("Dienstleistungen").assertIsDisplayed().performClick()
+        ui.onNodeWithText("‹ Dienstleistungen").performScrollTo().performClick()
+        ui.onNodeWithText("Mein Spiel").performClick()
+        ui.onNodeWithText("Quellen & Lizenzen").performScrollTo().performClick()
+        ui.onNodeWithText("BSD 2-Clause License", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun linkedModelAndFavorites() {
+        awaitText("Alles durchsuchen")
+        ui.onNodeWithText("Alles durchsuchen").performClick()
+        ui.onNodeWithText("Fahrzeuge").performClick()
+        ui.onNodeWithText("Katalog · Boote").performClick()
+        ui.onNodeWithText("Airgator Airboat 09").performClick()
+        ui.onNodeWithText("☆ Zu Favoriten").performScrollTo().performClick()
+        awaitText("★ Favorit entfernen")
+        ui.onNodeWithText("Mögliche Fundorte", substring = true).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("‹ Zurück").performClick()
+        ui.onNodeWithText("‹ Katalog · Boote").assertExists()
+        ui.onNodeWithText("Mein Spiel").performClick()
+        ui.onNodeWithText("Favoriten").performScrollTo().performClick()
+        ui.onNodeWithText("Airgator Airboat 09").performClick()
+        ui.onNodeWithText("★ Favorit entfernen").assertExists()
+    }
+
     @Test fun exploreAndTrack() {
         awaitText("Alles durchsuchen")
         ui.onNodeWithText("Alles durchsuchen").performClick()
@@ -50,14 +79,17 @@ class NavigationTest {
         ui.onNode(isToggleable()).performClick()
         ui.onNodeWithText("Spielstand übernehmen").performClick()
         ui.onNodeWithText("Gear Up").performClick()
-        ui.onNodeWithText("Prologue").performClick()
+        ui.onNodeWithText("Alle vorherigen Hauptmissionen auswählen").performClick()
+        ui.onNodeWithText("Auswahl aufheben").performClick()
+        ui.onNodeWithText("0 von ", substring = true).assertExists()
         ui.onNodeWithText("‹ Andere Mission").performClick()
         ui.onNodeWithText("Abbrechen").performClick()
         ui.onNodeWithText("Gesamt  ·  Haupt 0/91   ·   Neben 0/2").assertExists()
         ui.onNodeWithText("Spielstand übernehmen").performClick()
         ui.onNodeWithText("Gear Up").performClick()
         ui.onNodeWithText("Prologue").performClick()
-        ui.onNodeWithText("Bestätigen · 1 abschließen").performScrollTo().performClick()
+        ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Bestätigen · 1 abschließen"))
+        ui.onNodeWithText("Bestätigen · 1 abschließen").performClick()
         awaitText("▶ Aktuelle Hauptmission")
         ui.onNodeWithText("Gesamt  ·  Haupt 1/91   ·   Neben 0/2").assertExists()
         ui.onNodeWithText("Prologue").performClick()
@@ -97,5 +129,14 @@ class NavigationTest {
         ui.onNodeWithText("Auf Karte zeigen").performClick()
         ui.onNodeWithText("Fahrzeuge").performClick()
         awaitText("849 Orte · unbestätigt")
+        ui.onNodeWithText("Waffen").performScrollTo().performClick()
+        awaitText("1211 Orte · unbestätigt")
+        ui.onNodeWithText("Mein Spiel").performClick()
+        ui.onNodeWithText("Kartenverwaltung").performClick()
+        ui.onNodeWithText("Kartenpaket importieren").assertExists()
+        ui.onNodeWithText("Karte").performClick()
+        awaitText("1211 Orte · unbestätigt")
+        ui.onNodeWithText("Keine").performScrollTo().performClick()
+        awaitText("0 Orte · unbestätigt")
     }
 }

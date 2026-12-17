@@ -1,6 +1,6 @@
 # M-GTA VI Companion — Projektdefinition
 
-Stand: 2026-12-17. Phase 2 mit Offline-Grid und manueller Spielstandübernahme. Aktueller Umfang siehe STATUS.md.
+Stand: 2026-12-17. Phase 3 mit Katalog, Sammlungen und lokalem Kartenimport. Aktueller Umfang siehe STATUS.md.
 
 ## Ziel
 Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter für GTA VI. Nutzer sollen Orte, Fahrzeuge, Waffen, Garagen, Immobilien, Safes, Geheimnisse, Sammelobjekte, Aktivitäten und Missionen finden und ihren persönlichen Fortschritt pflegen. Die Story ist ein Modul unter mehreren.
@@ -12,13 +12,13 @@ Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter 
 - Kategorien für Fahrzeuge, Garagen/Immobilien, Waffen, Safes, Geld, Geheimnisse, Sammelobjekte, Aktivitäten und Story — nur tatsächlich belegte Inhalte anzeigen.
 - Spielstandübernahme pro Profil anhand der Quellenreihenfolge. Nur ausdrücklich gewählte frühere Hauptmissionen nach Bestätigung abschließen. Höchstens eine neu aktivierte Hauptmission, Nebenmissionen separat behandeln.
 - Missionen manuell als offen/verfügbar/aktiv/erledigt führen; Hinweise in mehreren Spoilerstufen.
-- Gefunden/Besessen/Favorit und eigene Marker unabhängig vom Story-Fortschritt speichern.
+- Gefunden/Besessen/Favorit unabhängig vom Story-Fortschritt speichern.
 - Keine automatische Minimap-, Kamera- oder GPS-Erkennung der Spielfigur.
 - Spieldaten und Nutzerdaten strikt getrennt, kein erfundener Inhalt.
 
 ## Architektur
 - Kotlin, Jetpack Compose, Room/SQLite, lokaler Textfilter im Arbeitsspeicher. Volltextindex und WorkManager für spätere Datenupdates vorgesehen.
-- Kartenkomponente bevorzugt MapLibre Android; Alternativprüfung auf Grundlage zulässiger Map-Daten. Compose-Grid bis zur Rechtefreigabe, siehe docs/DATA_SOURCES.md.
+- MapLibre Native Android als optionaler Rasterhintergrund für private PMTiles-Importe. Compose steuert Kamera, Marker und Gesten auch im neutralen Grid. Keine gebündelten Kartengrafiken.
 - Gemeinsames Datenmodell, Importadapter je Quelle, Validierung, Provenienz und Konfidenz je Datensatz.
 - Offline-first: nutzbare Basisdaten bei Installation; Aktualisierung kontrolliert über Internet. Keine verpflichtenden Konten oder Server.
 - Persönliche Daten auf dem Gerät; JSON-Sicherung/Import geplant.
@@ -43,4 +43,4 @@ Fünf Hauptbereiche: Home, Karte, Entdecken, Story, Mein Spiel. Zentrale Suche, 
 7. Keine unüberprüften Spielinhalte werden als sicher ausgegeben.
 
 ## Offen
-Die Startdatensätze Open GTA 6 Map (Fakten, CC BY 4.0) und Shipmind Labs (MIT) sind vorhanden. Offen: Lizenz- und Bildrechte für Kartenassets, Offline-Größe, genaue Kartenbibliothek, Vollkatalog (GTA Atlas als Kandidat), Datenupdates, GTA-Online-Abdeckung, vollständige deutsche Hilfe und Missionsabhängigkeiten. Siehe docs/DATA_SOURCES.md.
+Die Startdatensätze Open GTA 6 Map (Fakten, CC BY 4.0), Shipmind Labs (MIT) und GTA Atlas (CC BY-SA 4.0) sind vorhanden. Offen: Lizenz- und Bildrechte für Kartenassets, Geräteabgleich der Fundorte, eigene Marker, Datenupdates, GTA-Online-Abdeckung, vollständige deutsche Hilfe und Missionsabhängigkeiten. Siehe docs/DATA_SOURCES.md.
