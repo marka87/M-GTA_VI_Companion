@@ -1,15 +1,16 @@
 # M-GTA VI Companion — Projektdefinition
 
-Stand: 2026-12-17. Phase 1 mit nativer Debug-APK. Aktueller Umfang siehe STATUS.md.
+Stand: 2026-12-17. Phase 2 mit Offline-Grid und manueller Spielstandübernahme. Aktueller Umfang siehe STATUS.md.
 
 ## Ziel
 Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter für GTA VI. Nutzer sollen Orte, Fahrzeuge, Waffen, Garagen, Immobilien, Safes, Geheimnisse, Sammelobjekte, Aktivitäten und Missionen finden und ihren persönlichen Fortschritt pflegen. Die Story ist ein Modul unter mehreren.
 
 ## Beschlossene Anforderungen
 - Android-APK, mobil bedienbar; kein Desktop-Client erforderlich.
-- Interaktive Karte mit manuell gesetzter Spielerposition und wählbaren Kartenmarkern.
+- Interaktive Karte mit manuell gesetzter Spielerposition und wählbaren Kartenmarkern. Zoomabhängige Cluster, Kategoriegruppen und relative Entfernungssortierung.
 - Globales Entdecken/Suchen über alle Kategorien; Standort- und Filteransichten.
 - Kategorien für Fahrzeuge, Garagen/Immobilien, Waffen, Safes, Geld, Geheimnisse, Sammelobjekte, Aktivitäten und Story — nur tatsächlich belegte Inhalte anzeigen.
+- Spielstandübernahme pro Profil anhand der Quellenreihenfolge. Nur ausdrücklich gewählte frühere Hauptmissionen nach Bestätigung abschließen. Höchstens eine neu aktivierte Hauptmission, Nebenmissionen separat behandeln.
 - Missionen manuell als offen/verfügbar/aktiv/erledigt führen; Hinweise in mehreren Spoilerstufen.
 - Gefunden/Besessen/Favorit und eigene Marker unabhängig vom Story-Fortschritt speichern.
 - Keine automatische Minimap-, Kamera- oder GPS-Erkennung der Spielfigur.
@@ -17,14 +18,14 @@ Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter 
 
 ## Architektur
 - Kotlin, Jetpack Compose, Room/SQLite, lokaler Textfilter im Arbeitsspeicher. Volltextindex und WorkManager für spätere Datenupdates vorgesehen.
-- Kartenkomponente bevorzugt MapLibre Android; Alternativprüfung auf Grundlage zulässiger Map-Daten. Bis zur Prüfung der Basiskarte neutrales Koordinatengrid als Entwicklungsansicht.
+- Kartenkomponente bevorzugt MapLibre Android; Alternativprüfung auf Grundlage zulässiger Map-Daten. Compose-Grid bis zur Rechtefreigabe, siehe docs/DATA_SOURCES.md.
 - Gemeinsames Datenmodell, Importadapter je Quelle, Validierung, Provenienz und Konfidenz je Datensatz.
 - Offline-first: nutzbare Basisdaten bei Installation; Aktualisierung kontrolliert über Internet. Keine verpflichtenden Konten oder Server.
 - Persönliche Daten auf dem Gerät; JSON-Sicherung/Import geplant.
 - Story-Modus zunächst priorisiert; Online-Daten separat modellieren, Unterstützung nicht zugesagt.
 
 ## UI-Konzept
-Fünf Hauptbereiche: Home, Karte, Entdecken, Story, Mein Spiel. Zentrale Suche, Kategorien, kontextbezogene Detailseiten, Marker- und Favoritenaktionen; dunkles, eigenständiges Design ohne kopierte Rockstar-Markenassets.
+Fünf Hauptbereiche: Home, Karte, Entdecken, Story, Mein Spiel. Zentrale Suche, Kategorien, kontextbezogene Detailseiten, Marker- und Favoritenaktionen; zentrale Farbpalette und Kategoriezeichen in Design.kt, Fortschritt mit eigenen Symbolen ohne kopierte Rockstar-Markenassets.
 
 ## Technische Grundprinzipien
 - Externe Quellen nicht zur Laufzeit als unveränderliche Wahrheit voraussetzen.

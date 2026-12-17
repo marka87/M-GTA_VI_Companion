@@ -73,6 +73,18 @@ interface Players {
     fun progress(id: Long): Flow<List<Progress>>
 
     @Upsert suspend fun save(progress: Progress)
+
+    @Query("UPDATE Progress SET status='Offen' WHERE profile=:profile AND mission IN (:main) AND status='Aktiv'")
+    suspend fun deactivate(profile: Long, main: List<String>)
+
+    @Transaction
+    suspend fun activate(profile: Long, main: List<String>, current: String, completed: Set<String>) {
+        val index = main.indexOf(current)
+        require(index >= 0 && main.take(index).containsAll(completed))
+        deactivate(profile, main)
+        completed.forEach { save(Progress(profile, it, Status.Erledigt)) }
+        save(Progress(profile, current, Status.Aktiv))
+    }
 }
 
 @Database(entities = [Profile::class, Progress::class], version = 1, exportSchema = false)

@@ -82,14 +82,6 @@ class Library(app: Application) : AndroidViewModel(app) {
     }
 }
 
-val mint = Color(0xFF66F2CD)
-val coral = Color(0xFFFFAC87)
-val muted = Color(0xFFA9B8C9)
-val panel = Color(0xFF192534)
-private val appColors = darkColorScheme(primary = mint, secondary = coral,
-    background = Color(0xFF0B111B), surface = panel, secondaryContainer = Color(0xFF154943),
-    onSecondaryContainer = mint, onPrimary = Color(0xFF052C24))
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,7 +106,7 @@ fun CompanionApp(lib: Library) {
     val rows = lib.entries
     if (rows == null || player == null) {
         Box(Modifier.safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
-            Text(lib.error ?: "Offline-Daten werden geladen …", color = mint)
+            Text(lib.error ?: "Offline-Daten werden geladen …", color = accent)
         }
         return
     }
@@ -122,26 +114,30 @@ fun CompanionApp(lib: Library) {
         remember { lib.players.progress(player.id).map { list -> list.associate { it.mission to it.status } } }
             .collectAsState(emptyMap())
     }
+    var info by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableStateOf(Page.Home) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
     var spoilers by rememberSaveable { mutableStateOf(false) }
+    var mapGroup by rememberSaveable { mutableStateOf<Group?>(null) }
     var target by rememberSaveable { mutableStateOf<String?>(null) }
     val filtered = remember(query, category, spoilers, rows) {
         filterEntries(rows, query, category, spoilers)
     }
     fun navigate(next: Page) {
+        info = false
         detail = null
         page = next
     }
-    BackHandler(detail != null || page != Page.Home) {
-        if (detail != null) detail = null else navigate(Page.Home)
+    fun back() {
+        if (info) info = false else if (detail != null) detail = null else navigate(Page.Home)
     }
+    BackHandler(info || detail != null || page != Page.Home, onBack = ::back)
     val icons = listOf(Icons.Default.Home, Icons.Default.LocationOn, Icons.Default.Search,
         Icons.AutoMirrored.Filled.List, Icons.Default.Person)
     Scaffold(bottomBar = {
-        NavigationBar(containerColor = Color(0xFF101A27)) {
+        NavigationBar(containerColor = panel) {
             Page.entries.forEachIndexed { index, item ->
                 NavigationBarItem(selected = page == item, onClick = { navigate(item) },
                     icon = { Icon(icons[index], null) },
@@ -149,27 +145,39 @@ fun CompanionApp(lib: Library) {
             }
         }
     }) { padding ->
-        Column(Modifier.padding(padding).padding(horizontal = 16.dp).fillMaxSize()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (detail != null) TextButton(onClick = { detail = null }) { Text("‹ Zurück") }
-                Text(if (detail != null) "Details" else page.label, Modifier.weight(1f),
-                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                IconButton(onClick = { navigate(Page.Search) }) { Icon(Icons.Default.Search, "Suche", tint = mint) }
+        val fullMap = page == Page.Map && detail == null && !info
+        Column(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()
+            .padding(horizontal = if (fullMap) 0.dp else 14.dp).fillMaxSize()) {
+            if (!fullMap) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (detail != null || info) TextButton(onClick = ::back) { Text("‹ Zurück") }
+                    Column(Modifier.weight(1f)) {
+                        Text(if (info) "Quellen" else if (detail != null) "Details" else page.label,
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Community · unbestätigt", color = rose, style = MaterialTheme.typography.labelSmall)
+                    }
+                    IconButton(onClick = { navigate(Page.Search) }) { Icon(Icons.Default.Search, "Suche", tint = accent) }
+                }
             }
-            Text("Community-Daten · unbestätigt", color = coral, style = MaterialTheme.typography.labelMedium)
-            Spacer(Modifier.height(10.dp))
-            lib.error?.let { Text(it, color = coral) }
+            lib.error?.let { Text(it, color = rose) }
             val open: (Entry) -> Unit = { detail = it.id }
             val pages = rememberSaveableStateHolder()
             val item = detail?.let { id -> rows.find { it.id == id } }
-            val missions = remember(rows) { rows.filter { it.chapter != null } }
-            if (item != null) {
+            val missions = remember(rows) { orderedMissions(rows) }
+            val main = remember(missions) { missions.filterNot { it.optional() }.map { it.id } }
+            fun activate(id: String, previous: Set<String>) {
+                lib.write { activate(player.id, main, id, previous) }
+            }
+            if (info) Information(lib, item)
+            else if (item != null) {
                 key(item.id) {
-                    Details(item, lib, progress[item.id] ?: Status.Offen, { status ->
-                        lib.write { save(Progress(player.id, item.id, status)) }
+                    Details(item, { info = true }, progress[item.id] ?: Status.Offen, { status ->
+                        if (status == Status.Aktiv && item.id in main) activate(item.id, emptySet())
+                        else lib.write { save(Progress(player.id, item.id, status)) }
                     }) {
                         category = item.category
                         query = ""
+                        mapGroup = null
                         target = item.id
                         navigate(Page.Map)
                     }
@@ -178,16 +186,19 @@ fun CompanionApp(lib: Library) {
                 when (page) {
                     Page.Home -> Home(player, missions, progress, spoilers, open, ::navigate)
                     Page.Map -> key(target) {
-                        GridMap(filtered, category, query, target, player, {
+                        GridMap(filtered, category, query, target, player, mapGroup, { group ->
+                            mapGroup = group
                             category = ""
                             query = ""
                             target = null
-                        }, { lib.write { move(it) } }, open)
+                        }, { lib.write { move(it) } }, open, { info = true })
                     }
-                    Page.Search -> Discovery(filtered, query, { query = it }, lib.groups,
-                        category, { category = it }, spoilers, { spoilers = it }, open)
-                    Page.Story -> Story(rows, missions, progress, spoilers, { spoilers = it }, open)
-                    Page.Player -> PlayerScreen(lib, profiles, player)
+                    Page.Search -> Discovery(filtered, query, { query = it; mapGroup = null; target = null }, lib.groups,
+                        category, { category = it; mapGroup = null; target = null }, spoilers, { spoilers = it }, open)
+                    Page.Story -> key(player.id) {
+                        Story(rows, missions, progress, spoilers, { spoilers = it }, open, ::activate)
+                    }
+                    Page.Player -> PlayerScreen(lib, profiles, player) { info = true }
                 }
             }
         }

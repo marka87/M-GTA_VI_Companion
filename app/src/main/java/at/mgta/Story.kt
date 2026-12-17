@@ -1,0 +1,142 @@
+package at.mgta
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import org.json.JSONObject
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.selection.toggleable
+
+fun Entry.optional() = chapter != null && JSONObject(payload).getBoolean("optional")
+
+fun orderedMissions(rows: List<Entry>): List<Entry> {
+    val chapters = rows.filter { it.category == "Kapitel" }
+        .associate { it.id to JSONObject(it.payload).getInt("number") }
+    return rows.filter { it.chapter != null }
+        .sortedWith(compareBy({ chapters.getValue(it.chapter!!) }, { JSONObject(it.payload).getInt("order") }))
+}
+
+fun summary(list: List<Entry>, progress: Map<String, Status>): String {
+    val (side, main) = list.partition { it.optional() }
+    fun count(rows: List<Entry>) = "${rows.count { progress[it.id] == Status.Erledigt }}/${rows.size}"
+    return "Haupt ${count(main)}   ·   Neben ${count(side)}"
+}
+
+@Composable
+fun Story(rows: List<Entry>, missions: List<Entry>, progress: Map<String, Status>,
+          spoilers: Boolean, change: (Boolean) -> Unit, open: (Entry) -> Unit,
+          transfer: (String, Set<String>) -> Unit) {
+    var wizard by remember { mutableStateOf(false) }
+    val main = remember(missions) { missions.filterNot { it.optional() } }
+    val active = main.filter { progress[it.id] == Status.Aktiv }
+    if (wizard && spoilers) {
+        Takeover(main, progress, { wizard = false }) { current, previous ->
+            transfer(current, previous)
+            wizard = false
+        }
+        return
+    }
+    val chapters = remember(rows) { rows.filter { it.category == "Kapitel" } }
+    var expanded by rememberSaveable {
+        mutableStateOf(listOfNotNull(chapters.firstOrNull()?.id, active.firstOrNull()?.chapter))
+    }
+    LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
+        item { SpoilerSwitch(spoilers, change) }
+        item { Text("Gesamt  ·  " + summary(missions, progress), fontWeight = FontWeight.Bold) }
+        if (!spoilers) {
+            item { Caption("Für Missionstitel und Spielstandübernahme die Story freigeben.") }
+            return@LazyColumn
+        }
+        items(active, key = { "active-" + it.id }) { m -> Tile(m.title, "▶ Aktuelle Hauptmission", Group.Main, true) { open(m) } }
+        item {
+            Button(onClick = { wizard = true }) { Text("Spielstand übernehmen") }
+        }
+        chapters.forEachIndexed { index, chapter ->
+            val list = missions.filter { it.chapter == chapter.id }
+            val shown = chapter.id in expanded
+            item(key = chapter.id) {
+                Tile("${if (shown) "−" else "+"}  ${index + 1} · ${chapter.title}", summary(list, progress)) {
+                    expanded = if (shown) expanded - chapter.id else expanded + chapter.id
+                }
+            }
+            if (shown) items(list, key = { it.id }) { m ->
+                val group = if (m.optional()) Group.Side else Group.Main
+                val status = progress[m.id] ?: Status.Offen
+                val mark = when (status) {
+                    Status.Aktiv -> "▶"
+                    Status.Erledigt -> "✓"
+                    Status.Offen -> "○"
+                    Status.Verfügbar -> "◇"
+                }
+                Box(Modifier.padding(start = 8.dp)) {
+                    Tile(m.title, "${group.label}  ·  $mark $status", group, status == Status.Aktiv) { open(m) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Takeover(main: List<Entry>, progress: Map<String, Status>, cancel: () -> Unit,
+                     confirm: (String, Set<String>) -> Unit) {
+    var current by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val target = main.find { it.id == current }
+    fun back() {
+        if (target == null) cancel() else current = null
+    }
+    BackHandler { back() }
+    TextButton(onClick = ::back) { Text(if (target == null) "Abbrechen" else "‹ Andere Mission") }
+    if (target == null) {
+        Text("Aktuelle Hauptmission wählen", fontWeight = FontWeight.Bold)
+        LazyColumn(verticalArrangement = gap) {
+            itemsIndexed(main, key = { _, m -> m.id }) { index, m ->
+                Tile(m.title, "${index + 1} · ${progress[m.id] ?: Status.Offen}", Group.Main) {
+                    selected = emptyList()
+                    current = m.id
+                }
+            }
+        }
+        return
+    }
+    val earlier = main.takeWhile { it != target }.filter { progress[it.id] != Status.Erledigt }
+    key(target.id) {
+        LazyColumn(verticalArrangement = gap) {
+            item {
+                Heading("Neu aktiv · ${target.title}")
+                Caption("Bisher ${progress[target.id] ?: Status.Offen}. Die Quellenreihenfolge belegt keine Voraussetzungen. Nur markierte Hauptmissionen werden erledigt. Unklare Zweige auslassen.")
+                for (m in main.filter { it != target && progress[it.id] == Status.Aktiv }) {
+                    Text("${m.title} → " + if (m.id in selected) "Erledigt" else "Offen", color = rose)
+                }
+                Caption("Bereits erledigte Vorgänger und alle Nebenmissionen bleiben unverändert.")
+            }
+            if (earlier.isNotEmpty()) item {
+                TextButton(onClick = {
+                    selected = if (selected.size == earlier.size) emptyList() else earlier.map { it.id }
+                }) { Text(if (selected.size == earlier.size) "Auswahl leeren" else "Alle vorherigen auswählen") }
+            }
+            items(earlier, key = { it.id }) { m ->
+                val checked = m.id in selected
+                Row(Modifier.fillMaxWidth().toggleable(checked) {
+                    selected = if (it) selected + m.id else selected - m.id
+                }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked, null)
+                    Text(m.title, Modifier.padding(start = 10.dp))
+                }
+            }
+            item {
+                Button(onClick = { confirm(target.id, selected.toSet()) }) {
+                    Text("Bestätigen · ${selected.size} abschließen")
+                }
+            }
+        }
+    }
+}

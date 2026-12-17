@@ -1,21 +1,20 @@
 # Projektstatus · 17.12.2026
 
-**Phase 1 umgesetzt.** Installierbare Debug-APK 0.1 ab Android 8 (API 26), Ziel-API 36. Build und Bedienung siehe [README.md](README.md). Lokales Artefakt unter `app/build/outputs/apk/debug/app-debug.apk`, nicht versioniert.
+**Phase 2 umgesetzt mit neutralem Grid.** Debug-APK 0.2 (versionCode 2) ab Android 8, Ziel-API 36. Lokales Artefakt `app/build/outputs/apk/debug/app-debug.apk`. Build und Bedienung siehe [README.md](README.md).
 
-## Umsetzung
-- Kotlin, Compose Material 3, fünf Hauptbereiche und dunkles Design. Keine Anmeldung, Internet- oder Standortberechtigung.
-- Ein Android-Modul mit getrennten Dateien für Import, Room, App-Zustand, Ansichten und Grid. Spielkatalog in game.db, Profile, Positionen und Missionsstatus in users.db. Aktive Profil-ID in lokalen Einstellungen.
-- Starterpakete aus [data/](data/README.md) mit Lizenzen und Quellen. Validierung vor transaktionalem Austausch bei geänderten Upstream-Commits. Suche über den lokalen Katalog im Speicher.
-- 55 Kategorien, 10.324 eindeutige Punkt-IDs, davon zwei Aliase. 10.322 wählbare Marker. Detailansicht mit Quellenstatus und Kartenaktion, Codes erst nach Klick. Keine Modellzuordnung aus Fundorten.
-- 5 Kapitel, 91 Hauptmissionen und 2 optionale Einträge, 23 Spielziele, 4 Cheat-Namen ohne Eingaben. Storydaten nach Freigabe sichtbar. Status pro Profil manuell wählbar.
+## Stand
+- Nutzer bestätigt Smartphone-Start der Version 0.1. Paket-ID und lokales Signaturzertifikat für 0.2 unverändert. Als Update installieren, keine Deinstallation. Room-Schemata von game.db und users.db bleiben auf Version 1, keine Migration nötig.
+- 10.322 wählbare Fundorte aus 10.324 Einträgen mit zwei Aliasen. Compose-Grid mit automatischem Ausschnitt, Zoom, Verschieben, Clustern pro Zoomstufe, Gruppenfiltern, Markerlisten im Bottom Sheet und relativer Sortierung. Position durch langes Drücken setzen oder verschieben. Keine GPS- oder Internetberechtigung.
+- Fünf Kapitel, 91 Hauptmissionen und zwei optionale Einträge. Separate Zähler, einklappbare Kapitel, Spoilerfreigabe. Übernahme nach Kapitelnummer und Quellreihenfolge mit leerer Vorauswahl. Nur gewählte frühere Hauptmissionen werden nach Bestätigung erledigt. Andere aktive Hauptmissionen im Profil werden offen. Die gewählte Mission wird aktiv. Nebenmissionen bleiben unverändert. Alle Zustände sind korrigierbar.
+- Zentrale Palette und eigene Kategoriezeichen in Design.kt. Status zusätzlich per Text, Rahmen und Symbolen. Kompakte Listen, separate Quellenansicht, fünf Hauptbereiche und bisherige Home-Struktur erhalten.
 
-## Verifikation
-- JDK 21, Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21, Room 2.8.4. Clean-Build sowie `testDebugUnitTest assembleDebug lintDebug --offline` mit lokalem Cache erfolgreich.
-- 5 Tests bestanden. Snapshot und fehlerhafte Eingaben, App-Start, Room-Rollback, Reimport und Profiltrennung, Compose-Ablauf mit Suche, Detail, Karte, Position setzen/löschen und Missionsabschluss unter Robolectric API 35.
-- Lint meldet 0 Fehler und 13 Warnungen (12 Versionshinweise und ein Hinweis auf ältere Backup-Regeln trotz deaktiviertem Backup). Gradle meldet veraltete Funktionen für Gradle 9.
-- APK-Signatur v2 mit apksigner bestätigt. Paket und Start-Activity mit aapt geprüft. Alle 23 Asset-Dateien stimmen per SHA-256 mit den Originaldateien überein.
+## Prüfung
+- JDK 21, Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21, Room 2.8.4. `gradlew.bat --offline testDebugUnitTest assembleDebug lintDebug` mit lokalem Cache erfolgreich. 9 Tests bestanden, Lint ohne Fehler mit 12 Versionshinweisen. Gradle meldet veraltete Funktionen für Gradle 9.
+- JVM und Robolectric API 35 prüfen Import, Datenbankneustart, Rollback, Profiltrennung, Übernahme mit Auslassung, Abbruch, Bestätigung und Korrektur, unveränderte Nebenmissionen, Spoilerschutz, Marker-Detail, Filterwechsel und Position. Gerendertes Grid mit fokussiertem Immobilienmarker geprüft.
+- Alle 10.322 Positionen im Startausschnitt und im Hin- und Rückweg zwischen Grid und Bildschirm geprüft. Im lokalen JVM-Test bei 1080 × 1920 und 16-fachem Zoom brauchten 1.000 Sichtbereichsabfragen im vorbereiteten Index rund 9,3 ms insgesamt. Einzelmessung ohne Aufbauzeit, Zeichnen und Geräteleistung.
+- APK-Signatur v2, Paket und Start-Activity geprüft. Alle 23 Asset-Dateien stimmen per SHA-256 mit den Originaldateien überein.
 
-## Grenzen und nächster Schritt
-- Kein angeschlossenes Gerät und kein lokaler Emulator. Installation, Bedienung, Performance des dichten Grids und Kaltstart auf echter Hardware bleiben zu testen.
-- Community-Daten sind nicht unabhängig im Spiel geprüft. Keine echten Kartenbilder, automatischen Freischaltungen, gestaffelten Hinweise, externen Updates oder weiteren Provider. Quellenprüfung siehe [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
-- Zuerst APK auf einem Smartphone im Flugmodus prüfen, einschließlich Profilwechsel und Neustart. Für Phase 2 Kartenrechte und Offline-Größe vor jeder Asset-Integration klären.
+## Offen
+- Die [Kartenquellenprüfung](docs/DATA_SOURCES.md) belegt keine ausreichenden Rechte für die nachgezeichneten Geometrien. Keine PMTiles oder fremden Spielgrafiken integriert. Community-Daten bleiben unbestätigt.
+- Kein Gerät über ADB verbunden. Update über 0.1, Kaltstart im Flugmodus, Profilwechsel, Gesten, hohe Schriftvergrößerung und Bildrate auf dem Smartphone prüfen.
+- Unabhängig lizenzierte Basiskarte oder Freigabe klären. Dashboard-Umbau, erweiterte Kataloge und Missionshilfen bleiben spätere Schritte.

@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Phase 1 umfasst laut Auftrag auch erste Grid-, Such-, Detail- und Missionsfunktionen aus den Phasen 2–4. Die weiterführenden Aufgaben bleiben offen.
+Status: Phase 2 umgesetzt mit neutralem Grid. Die Rechtefreigabe für eine Basiskarte bleibt offen.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.
@@ -13,16 +13,17 @@ Status: Phase 1 umfasst laut Auftrag auch erste Grid-, Such-, Detail- und Missio
 - Room-Schema und interne Repositories; Starterdaten aus data/ importieren (Community-Daten, nicht unabhängig im Spiel geprüft). Kleine synthetische Testfixtures nur für Tests.
 - Erste installierbare Debug-APK.
 
-## Phase 2 — Karte und Datenimport
-- Kartenansicht, Marker, manuelle Position, Importvalidierung und Quellenattribution. Basiskarte/Offline-Paket erst nach Assetprüfung; zuvor neutrales Koordinatengrid.
-- Persistenz und gefilterte Darstellung.
+## Phase 2 — Karte, Spielstandübernahme und Design
+- Offline-Grid mit Clustern, Gruppenfiltern, Marker-Details und Sortierung nach relativer Entfernung. Prüfung der PMTiles dokumentiert, Basiskarte zurückgestellt.
+- Einklappbare Kapitel, getrennte Fortschrittsanzeigen, aktive Hauptmission und bestätigte manuelle Übernahme. Gemeinsames Designsystem, kompakte Listen und Quellenansicht.
+- Geräteprüfung für Version 0.2 und weitere Klärung der Grafikrechte offen.
 
 ## Phase 3 — Universelles Entdecken
 - Suche, Kategorien, Detailansichten; Fahrzeuge, Waffen, Garagen/Immobilien und Fundorte.
 - Favoriten, gefunden/besessen, Kartenaktion.
 
 ## Phase 4 — Story und Hinweise
-- Missionsstatus, Voraussetzungsketten soweit belegt, aktueller Auftrag, progressive Hinweise und Spoilerschutz.
+- Voraussetzungsketten soweit belegt, progressive Hinweise und Spoilerschutz.
 
 ## Phase 5 — Smart Nearby und Qualität
 - Entfernungsranking und verfügbare Inhalte unter explizit dokumentierten Bedingungen.

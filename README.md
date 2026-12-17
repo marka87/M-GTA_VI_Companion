@@ -1,6 +1,6 @@
 # M-GTA VI Companion
 
-Unabhängiger Android-Spielbegleiter für GTA VI (APK). Phase 1 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.2 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
 
 ## Debug-Build unter Windows
 
@@ -15,8 +15,8 @@ Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für 
 ## Bedienung
 
 - Unter **Entdecken** nach Name, Typ oder Gebiet suchen und die Kategorie wählen. Die Karte übernimmt die Filter. **Gesamt** setzt sie zurück.
-- Marker antippen und einen Treffer auswählen. Mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die eigene Position.
-- **Story & Spoiler anzeigen** schaltet die Storydaten auch für die Suche frei. Mission öffnen und Status wählen. Unter **Mein Spiel** sind Profile und Lizenzen verfügbar.
+- Die waagerechte Filterleiste gruppiert Fundorte. Zahlen zeigen Gruppen. Antippen öffnet die Liste, mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die Position. Koordinaten antippen zum Zentrieren, **Nähe** für die relative Sortierung.
+- **Story & Spoiler anzeigen** schaltet die Storydaten auch für die Suche frei. Für **Spielstand übernehmen** die aktuelle Hauptmission wählen, zutreffende Vorgänger markieren und bestätigen. Bisher aktive Hauptmissionen wechseln auf offen, wenn sie nicht zum Abschließen ausgewählt wurden. Jede Mission lässt sich einzeln korrigieren. Unter **Mein Spiel** sind Profile und Lizenzen verfügbar.
 
 ## Entwicklungsstand
 
