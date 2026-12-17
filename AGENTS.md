@@ -11,3 +11,5 @@ Lies vor Änderungen PROJECT.md, ROADMAP.md, STATUS.md und relevante docs/.
 - Nutzerdaten und aktualisierbare Spieldaten separat halten; stabile IDs und Provenienz.
 - Nach jeder Phase Tests/Build dokumentieren und STATUS.md, bei notwendigen Planänderungen auch PROJECT.md/ROADMAP.md aktualisieren.
 - Keine automatische Verbindung zur laufenden Konsole, kein GPS zur Bestimmung der In-Game-Position.
+
+- Lies data/README.md und die Datenmanifeste. Importiere die vorhandenen, quellengebundenen Starterdaten vor der Erstellung weiterer Demo-Inhalte. Keine automatisch freigegebenen externen Provider; Datenquellregeln einhalten. Fehlende Grafiken in Phase 1 durch neutrales Koordinatengrid ersetzen.

@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "open-map",
+  "source": "Open GTA 6 Map (fbritoferreira and contributors)",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "upstreamRepo": "https://github.com/fbritoferreira/gta6",
+  "upstreamCommit": "0f16daf685b1d44721646d3d6f722050aad71c61",
+  "sourceDirectory": "https://github.com/fbritoferreira/gta6/tree/0f16daf685b1d44721646d3d6f722050aad71c61/public/data",
+  "sourceFiles": [
+    {
+      "path": "public/data/locations.json",
+      "blobSha": "95cd64d75264ec6493c1d4fb8e94d1f6f6f96f19"
+    },
+    {
+      "path": "public/data/places.json",
+      "blobSha": "50d860fd80b6513ab1b1f4adde3c212006f969d0"
+    },
+    {
+      "path": "public/data/categories.json",
+      "blobSha": "2a730e180a3b03df55fe9d93246df37d2c417552"
+    },
+    {
+      "path": "public/data/l10n-de.json",
+      "blobSha": "22a15c917cb53a02b4e229a42ffa36ae693b9ae1"
+    }
+  ],
+  "retrievedDate": "2026-12-17",
+  "coordinateSystem": {
+    "id": "open-map-1024",
+    "xIncreasing": "east",
+    "yIncreasing": "south",
+    "min": 0,
+    "max": 1024,
+    "gameX": "32*x - 16384",
+    "gameY": "16384 - 32*y",
+    "distance": "relative; do not label as game metres without validation"
+  },
+  "total": 10324,
+  "countsByKind": {
+    "shop": 677,
+    "safehouse": 31,
+    "food": 501,
+    "building": 551,
+    "gang": 44,
+    "transport": 628,
+    "leisure": 68,
+    "civic": 138,
+    "bank": 22,
+    "store": 87,
+    "fence": 41,
+    "card": 598,
+    "package": 344,
+    "event": 1028,
+    "payday": 7,
+    "smash": 35,
+    "race": 56,
+    "arcade": 51,
+    "vehicle": 849,
+    "weapon": 362,
+    "stunt": 130,
+    "easteregg": 278,
+    "bottle": 6,
+    "clothing": 87,
+    "safe": 334,
+    "meteorite": 327,
+    "treasure": 60,
+    "basejump": 64,
+    "hoop": 100,
+    "bookswap": 8,
+    "drone": 42,
+    "fishing": 39,
+    "knife": 40,
+    "magazine": 189,
+    "mural": 5,
+    "playlist": 7,
+    "range": 15,
+    "towatm": 121,
+    "bridge": 202,
+    "waink": 127,
+    "flamingo": 125,
+    "hunting": 87,
+    "other": 65,
+    "loot": 982,
+    "meditation": 11,
+    "streetart": 112,
+    "watch": 43,
+    "scoop": 385,
+    "underwater": 33,
+    "kittylab": 20,
+    "doubloon": 80,
+    "hotel": 30,
+    "nature": 52
+  },
+  "sourceConfidenceCounts": {
+    "community": 4103,
+    "unknown": 6214,
+    "press": 1,
+    "unverified": 6
+  },
+  "factCounts": {
+    "safeCodes": 17,
+    "prices": 8,
+    "parking": 13
+  },
+  "explicitGarages": 21,
+  "files": [
+    {
+      "path": "data/open-map/points-01.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-02.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-03.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-04.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-05.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-06.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-07.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-08.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-09.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-10.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-11.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-12.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-13.json",
+      "count": 750
+    },
+    {
+      "path": "data/open-map/points-14.json",
+      "count": 574
+    }
+  ],
+  "categoriesFile": "data/open-map/categories.json",
+  "changes": "Selected factual names, coordinates, type and region; attached German labels from upstream, stable IDs, source confidence, explicit labelled numeric safe codes/prices/parking only. Omitted screenshots, real-world cross-references, descriptions, game artwork and map geometry. Not independently verified in game. Missing values are unknown; no guaranteed availability."
+}

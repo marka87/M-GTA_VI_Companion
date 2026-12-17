@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "shipmind",
+  "source": "Shipmind Labs (gta6-companion)",
+  "upstreamRepo": "https://github.com/shipmindlabs/gta6-companion",
+  "upstreamCommit": "6afa7a5e170a1653dcbc903c08a297aded28292b",
+  "upstreamDirectory": "https://github.com/shipmindlabs/gta6-companion/tree/6afa7a5e170a1653dcbc903c08a297aded28292b/data",
+  "license": "MIT",
+  "retrievedDate": "2026-12-17",
+  "chapters": 5,
+  "mandatoryMissions": 91,
+  "optionalMissions": 2,
+  "requirements": 23,
+  "cheats": 4,
+  "changes": "Combined chapter mission files, namespaced mission IDs, otherwise preserved source metadata. Mission order is a reported list order, not a prerequisite graph. No complete guide, mission start coordinates or verified unlock logic. Cheat inputs absent/unverified."
+}

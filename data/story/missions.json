@@ -1,0 +1,1306 @@
+[
+  {
+    "id": "shipmind:ch1-prologue",
+    "sourceId": "ch1-prologue",
+    "chapterId": "ch1",
+    "order": 1,
+    "title": "Prologue",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-gone-fishing",
+    "sourceId": "ch1-gone-fishing",
+    "chapterId": "ch1",
+    "order": 2,
+    "title": "Gone Fishing",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-gear-up",
+    "sourceId": "ch1-gear-up",
+    "chapterId": "ch1",
+    "order": 3,
+    "title": "Gear Up",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-just-a-scratch",
+    "sourceId": "ch1-just-a-scratch",
+    "chapterId": "ch1",
+    "order": 4,
+    "title": "Just a Scratch",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-lab-fees",
+    "sourceId": "ch1-lab-fees",
+    "chapterId": "ch1",
+    "order": 5,
+    "title": "Lab Fees",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-unwanted-attention",
+    "sourceId": "ch1-unwanted-attention",
+    "chapterId": "ch1",
+    "order": 6,
+    "title": "Unwanted Attention",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-pipework",
+    "sourceId": "ch1-pipework",
+    "chapterId": "ch1",
+    "order": 7,
+    "title": "Pipework",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-hey-arnold",
+    "sourceId": "ch1-hey-arnold",
+    "chapterId": "ch1",
+    "order": 8,
+    "title": "Hey Arnold!",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-island-dreams",
+    "sourceId": "ch1-island-dreams",
+    "chapterId": "ch1",
+    "order": 9,
+    "title": "Island Dreams",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-feng-shui",
+    "sourceId": "ch1-feng-shui",
+    "chapterId": "ch1",
+    "order": 10,
+    "title": "Feng Shui",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-coming-home",
+    "sourceId": "ch1-coming-home",
+    "chapterId": "ch1",
+    "order": 11,
+    "title": "Coming Home",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-buck-me",
+    "sourceId": "ch1-buck-me",
+    "chapterId": "ch1",
+    "order": 12,
+    "title": "Buck Me",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-clean-up-after-donnie",
+    "sourceId": "ch1-clean-up-after-donnie",
+    "chapterId": "ch1",
+    "order": 13,
+    "title": "Clean Up After Donnie",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-down-to-earth",
+    "sourceId": "ch1-down-to-earth",
+    "chapterId": "ch1",
+    "order": 14,
+    "title": "Down to Earth",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-clear-skies",
+    "sourceId": "ch1-clear-skies",
+    "chapterId": "ch1",
+    "order": 15,
+    "title": "Clear Skies",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-day-release",
+    "sourceId": "ch1-day-release",
+    "chapterId": "ch1",
+    "order": 16,
+    "title": "Day Release",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-swamped",
+    "sourceId": "ch1-swamped",
+    "chapterId": "ch1",
+    "order": 17,
+    "title": "Swamped",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-don-gone",
+    "sourceId": "ch1-don-gone",
+    "chapterId": "ch1",
+    "order": 18,
+    "title": "Don Gone",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-recalibration",
+    "sourceId": "ch1-recalibration",
+    "chapterId": "ch1",
+    "order": 19,
+    "title": "Recalibration",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-tourist-trap",
+    "sourceId": "ch1-tourist-trap",
+    "chapterId": "ch1",
+    "order": 20,
+    "title": "Tourist Trap",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-home-sweet-home",
+    "sourceId": "ch1-home-sweet-home",
+    "chapterId": "ch1",
+    "order": 21,
+    "title": "Home Sweet Home",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch1-discharge-time",
+    "sourceId": "ch1-discharge-time",
+    "chapterId": "ch1",
+    "order": 22,
+    "title": "Discharge Time",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-whats-in-the-bag",
+    "sourceId": "ch2-whats-in-the-bag",
+    "chapterId": "ch2",
+    "order": 1,
+    "title": "What's in the Bag?",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-ambulance-chaser",
+    "sourceId": "ch2-ambulance-chaser",
+    "chapterId": "ch2",
+    "order": 2,
+    "title": "Ambulance Chaser",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-just-moved-in",
+    "sourceId": "ch2-just-moved-in",
+    "chapterId": "ch2",
+    "order": 3,
+    "title": "Just Moved In",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-girls-trip",
+    "sourceId": "ch2-girls-trip",
+    "chapterId": "ch2",
+    "order": 4,
+    "title": "Girls' Trip",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-moses",
+    "sourceId": "ch2-moses",
+    "chapterId": "ch2",
+    "order": 5,
+    "title": "Moses",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-daily-driver",
+    "sourceId": "ch2-daily-driver",
+    "chapterId": "ch2",
+    "order": 6,
+    "title": "Daily Driver",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-slam-dunk",
+    "sourceId": "ch2-slam-dunk",
+    "chapterId": "ch2",
+    "order": 7,
+    "title": "Slam Dunk",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-breakfast-run",
+    "sourceId": "ch2-breakfast-run",
+    "chapterId": "ch2",
+    "order": 8,
+    "title": "Breakfast Run",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-coffee-break",
+    "sourceId": "ch2-coffee-break",
+    "chapterId": "ch2",
+    "order": 9,
+    "title": "Coffee Break",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-afternoon-delight",
+    "sourceId": "ch2-afternoon-delight",
+    "chapterId": "ch2",
+    "order": 10,
+    "title": "Afternoon Delight",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-checking-out",
+    "sourceId": "ch2-checking-out",
+    "chapterId": "ch2",
+    "order": 11,
+    "title": "Checking Out",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-welcome-to-vice-city",
+    "sourceId": "ch3-welcome-to-vice-city",
+    "chapterId": "ch3",
+    "order": 1,
+    "title": "Welcome to Vice City",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-dealers-choice",
+    "sourceId": "ch3-dealers-choice",
+    "chapterId": "ch3",
+    "order": 2,
+    "title": "Dealer's Choice",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-meet-the-heders",
+    "sourceId": "ch3-meet-the-heders",
+    "chapterId": "ch3",
+    "order": 3,
+    "title": "Meet the Heders",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-dubious-provenance",
+    "sourceId": "ch3-dubious-provenance",
+    "chapterId": "ch3",
+    "order": 4,
+    "title": "Dubious Provenance",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-mami-knows-best",
+    "sourceId": "ch3-mami-knows-best",
+    "chapterId": "ch3",
+    "order": 5,
+    "title": "Mami Knows Best",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-south-leonida-real-estate",
+    "sourceId": "ch3-south-leonida-real-estate",
+    "chapterId": "ch3",
+    "order": 6,
+    "title": "South Leonida Real Estate",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-tyrone",
+    "sourceId": "ch3-tyrone",
+    "chapterId": "ch3",
+    "order": 7,
+    "title": "Tyrone",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-here-kitty-kitty",
+    "sourceId": "ch3-here-kitty-kitty",
+    "chapterId": "ch3",
+    "order": 8,
+    "title": "Here, Kitty Kitty",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-car-service",
+    "sourceId": "ch3-car-service",
+    "chapterId": "ch3",
+    "order": 9,
+    "title": "Car Service",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-top-billing",
+    "sourceId": "ch3-top-billing",
+    "chapterId": "ch3",
+    "order": 10,
+    "title": "Top Billing",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-boobie-time",
+    "sourceId": "ch3-boobie-time",
+    "chapterId": "ch3",
+    "order": 11,
+    "title": "Boobie Time",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-first-impressions",
+    "sourceId": "ch3-first-impressions",
+    "chapterId": "ch3",
+    "order": 12,
+    "title": "First Impressions",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-caught-slipping",
+    "sourceId": "ch3-caught-slipping",
+    "chapterId": "ch3",
+    "order": 13,
+    "title": "Caught Slipping",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-crosstown-traffic",
+    "sourceId": "ch3-crosstown-traffic",
+    "chapterId": "ch3",
+    "order": 14,
+    "title": "Crosstown Traffic",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-credit-check",
+    "sourceId": "ch3-credit-check",
+    "chapterId": "ch3",
+    "order": 15,
+    "title": "Credit Check",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-steal-the-zorrusso-for-randy",
+    "sourceId": "ch3-steal-the-zorrusso-for-randy",
+    "chapterId": "ch3",
+    "order": 16,
+    "title": "Steal the Zorrusso for Randy",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-sinfrontera-national-bank",
+    "sourceId": "ch3-sinfrontera-national-bank",
+    "chapterId": "ch3",
+    "order": 17,
+    "title": "Sinfrontera National Bank",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-security-expert",
+    "sourceId": "ch3-security-expert",
+    "chapterId": "ch3",
+    "order": 18,
+    "title": "Security Expert",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-ride-or-die",
+    "sourceId": "ch3-ride-or-die",
+    "chapterId": "ch3",
+    "order": 19,
+    "title": "Ride or Die",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-company-property",
+    "sourceId": "ch3-company-property",
+    "chapterId": "ch3",
+    "order": 20,
+    "title": "Company Property",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-the-missing-link",
+    "sourceId": "ch3-the-missing-link",
+    "chapterId": "ch3",
+    "order": 21,
+    "title": "The Missing Link",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-safe-word",
+    "sourceId": "ch3-safe-word",
+    "chapterId": "ch3",
+    "order": 22,
+    "title": "Safe Word",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-cooties",
+    "sourceId": "ch3-cooties",
+    "chapterId": "ch3",
+    "order": 23,
+    "title": "Cooties",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-bricked-up",
+    "sourceId": "ch3-bricked-up",
+    "chapterId": "ch3",
+    "order": 24,
+    "title": "Bricked Up",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-hidden-charges",
+    "sourceId": "ch3-hidden-charges",
+    "chapterId": "ch3",
+    "order": 25,
+    "title": "Hidden Charges",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch3-the-cartel-heist",
+    "sourceId": "ch3-the-cartel-heist",
+    "chapterId": "ch3",
+    "order": 26,
+    "title": "The Cartel Heist",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-ocean-beach",
+    "sourceId": "ch4-ocean-beach",
+    "chapterId": "ch4",
+    "order": 1,
+    "title": "Ocean Beach",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-another-life",
+    "sourceId": "ch4-another-life",
+    "chapterId": "ch4",
+    "order": 2,
+    "title": "Another Life",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-company-cars",
+    "sourceId": "ch4-company-cars",
+    "chapterId": "ch4",
+    "order": 3,
+    "title": "Company Cars",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-lawyer-up",
+    "sourceId": "ch4-lawyer-up",
+    "chapterId": "ch4",
+    "order": 4,
+    "title": "Lawyer Up",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-party-hard",
+    "sourceId": "ch4-party-hard",
+    "chapterId": "ch4",
+    "order": 5,
+    "title": "Party Hard",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-heavy-lifting",
+    "sourceId": "ch4-heavy-lifting",
+    "chapterId": "ch4",
+    "order": 6,
+    "title": "Heavy Lifting",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-photo-shoot",
+    "sourceId": "ch4-photo-shoot",
+    "chapterId": "ch4",
+    "order": 7,
+    "title": "Photo/Shoot",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-making-gainz",
+    "sourceId": "ch4-making-gainz",
+    "chapterId": "ch4",
+    "order": 8,
+    "title": "Making Gainz",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-watch-it",
+    "sourceId": "ch4-watch-it",
+    "chapterId": "ch4",
+    "order": 9,
+    "title": "Watch It",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-cash-injections",
+    "sourceId": "ch4-cash-injections",
+    "chapterId": "ch4",
+    "order": 10,
+    "title": "Cash Injections",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-amateur-hour",
+    "sourceId": "ch4-amateur-hour",
+    "chapterId": "ch4",
+    "order": 11,
+    "title": "Amateur Hour",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-dirty-work",
+    "sourceId": "ch4-dirty-work",
+    "chapterId": "ch4",
+    "order": 12,
+    "title": "Dirty Work",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-too-much-baggage",
+    "sourceId": "ch4-too-much-baggage",
+    "chapterId": "ch4",
+    "order": 13,
+    "title": "Too Much Baggage",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-adventures-in-babysitting",
+    "sourceId": "ch4-adventures-in-babysitting",
+    "chapterId": "ch4",
+    "order": 14,
+    "title": "Adventures in Babysitting",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-fresh-evidence",
+    "sourceId": "ch4-fresh-evidence",
+    "chapterId": "ch4",
+    "order": 15,
+    "title": "Fresh Evidence",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-power-play",
+    "sourceId": "ch4-power-play",
+    "chapterId": "ch4",
+    "order": 16,
+    "title": "Power Play",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-childs-play",
+    "sourceId": "ch4-childs-play",
+    "chapterId": "ch4",
+    "order": 17,
+    "title": "Child's Play",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-headliners",
+    "sourceId": "ch4-headliners",
+    "chapterId": "ch4",
+    "order": 18,
+    "title": "Headliners",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-close-surveillance",
+    "sourceId": "ch4-close-surveillance",
+    "chapterId": "ch4",
+    "order": 19,
+    "title": "Close Surveillance",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-delivery-method",
+    "sourceId": "ch4-delivery-method",
+    "chapterId": "ch4",
+    "order": 20,
+    "title": "Delivery Method",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-team-building",
+    "sourceId": "ch4-team-building",
+    "chapterId": "ch4",
+    "order": 21,
+    "title": "Team Building",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-fully-catered",
+    "sourceId": "ch4-fully-catered",
+    "chapterId": "ch4",
+    "order": 22,
+    "title": "Fully Catered",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-vcia-takedown",
+    "sourceId": "ch4-vcia-takedown",
+    "chapterId": "ch4",
+    "order": 23,
+    "title": "VCIA Takedown",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-sunset",
+    "sourceId": "ch4-sunset",
+    "chapterId": "ch4",
+    "order": 24,
+    "title": "Sunset",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch4-starting-from-zero",
+    "sourceId": "ch4-starting-from-zero",
+    "chapterId": "ch4",
+    "order": 25,
+    "title": "Starting From Zero",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch5-bird-in-the-hand",
+    "sourceId": "ch5-bird-in-the-hand",
+    "chapterId": "ch5",
+    "order": 1,
+    "title": "Bird in the Hand",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch5-taking-liberties",
+    "sourceId": "ch5-taking-liberties",
+    "chapterId": "ch5",
+    "order": 2,
+    "title": "Taking Liberties",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch5-vc-baby",
+    "sourceId": "ch5-vc-baby",
+    "chapterId": "ch5",
+    "order": 3,
+    "title": "VC Baby",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch5-doggie-bag",
+    "sourceId": "ch5-doggie-bag",
+    "chapterId": "ch5",
+    "order": 4,
+    "title": "Doggie Bag",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch5-operation-savage-glory",
+    "sourceId": "ch5-operation-savage-glory",
+    "chapterId": "ch5",
+    "order": 5,
+    "title": "Operation Savage Glory",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch5-protective-custody",
+    "sourceId": "ch5-protective-custody",
+    "chapterId": "ch5",
+    "order": 6,
+    "title": "Protective Custody",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch5-the-end-of-the-road",
+    "sourceId": "ch5-the-end-of-the-road",
+    "chapterId": "ch5",
+    "order": 7,
+    "title": "The End of the Road",
+    "optional": false,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "shipmind:ch2-thrillbillies",
+    "sourceId": "ch2-thrillbillies",
+    "chapterId": "ch2",
+    "order": 12,
+    "title": "Thrillbillies",
+    "optional": true,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ],
+    "note": "Optional job from Billy's questline, available around Chapter 2. Some guides count it as a story mission, which is why totals of 93 missions appear."
+  },
+  {
+    "id": "shipmind:ch2-twist-wrist-smash-grab",
+    "sourceId": "ch2-twist-wrist-smash-grab",
+    "chapterId": "ch2",
+    "order": 13,
+    "title": "Twist Wrist, Smash, Grab",
+    "optional": true,
+    "sources": [
+      {
+        "url": "https://www.g2a.com/news/gta-6-news/gta-6-mission-and-chapter-list/",
+        "checkedOn": "2026-11-22"
+      }
+    ],
+    "note": "Optional job from Billy's questline, available around Chapter 2. Some guides count it as a story mission, which is why totals of 93 missions appear."
+  }
+]

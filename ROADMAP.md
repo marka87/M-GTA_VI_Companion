@@ -1,20 +1,20 @@
 # Roadmap
 
-Status: Plan, noch keine Software implementiert.
+Status: Starterdaten vorhanden; noch keine Software implementiert.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.
-- Legal nutzbare Basiskarte und Beispieldaten auswählen.
-- Ein paar echte Beispiel-Datensätze pro Kategorie prüfen und Datenmodell gegen sie testen.
-- Gate: Keine Implementation mit ungeklärten Drittanbieterrechten.
+- Gesamte Faktenprojektion und Story-Index als lizenzierte Starterdaten abgelegt (siehe data/README.md).
+- Weiterhin offen: vollständiger GTA-Atlas-Import, Kartengrafik- und Assetrechte, Vollständigkeit sowie unabhängige In-Game-Prüfung.
+- Gate: Phase 1 mit vorhandenen Fakten und neutralem Grid zulässig, keine Integration ungeklärter Assets.
 
 ## Phase 1 — Android-Grundgerüst (Codex Auftrag 1)
 - Kotlin/Compose-Projekt, Navigation, Theme, Tests/Build-Konfiguration, persistente Benutzerprofile.
-- Room-Schema und interne Repositories mit kleinen eindeutig als Demo gekennzeichneten Testdaten.
+- Room-Schema und interne Repositories; Starterdaten aus data/ importieren (Community-Daten, nicht unabhängig im Spiel geprüft). Kleine synthetische Testfixtures nur für Tests.
 - Erste installierbare Debug-APK.
 
 ## Phase 2 — Karte und Datenimport
-- Kartenansicht, Offline-Basiskarte, Marker, manuelle Position, Importvalidierung und Quellenattribution.
+- Kartenansicht, Marker, manuelle Position, Importvalidierung und Quellenattribution. Basiskarte/Offline-Paket erst nach Assetprüfung; zuvor neutrales Koordinatengrid.
 - Persistenz und gefilterte Darstellung.
 
 ## Phase 3 — Universelles Entdecken

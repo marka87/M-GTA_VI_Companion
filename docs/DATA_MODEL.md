@@ -22,7 +22,7 @@
 - Settings: profileId, spoilerMode, language, categoryFilters.
 
 ## Wichtige Regeln
-- Alle IDs stabil, externe IDs mit Namensraum (provider:type:id).
+- Alle IDs stabil, externe IDs mit Namensraum; übernommene Starter-IDs open-map:<sourceId> bzw. shipmind:<sourceId> unverändert halten.
 - Nicht jedes Fahrzeug hat genau einen Ort: ItemLocation ist n:m.
 - Unbekannt nicht mit false, kostenlos oder verfügbar gleichsetzen.
 - Kein Kauf-/Besitzstatus aus Fundort allein ableiten.
@@ -30,3 +30,6 @@
 - Distanzberechnung nur für Koordinaten im gleichen bekannten Referenzsystem.
 - Import in Staging validieren, atomar freigeben; Nutzerdaten unverändert lassen.
 - Feldnennung bedeutet nicht, dass die Quelle diesen Inhalt tatsächlich liefert.
+
+## Konkretes Importformat
+Siehe [data/README.md](../data/README.md). Die Starterdaten sind ein reiner Positionskatalog plus Story-Index. `reportedSafeCodes`, `reportedPrice`, `reportedParkingSpots` und `sourceConfidence` speichern nur berichtete Quellwerte. `sameAs` stellt Aliasreferenz dar, nicht zweite Sammelaufgabe. Das Datenmodell sollte getrennte Items/Fundorte vorsehen, jedoch keine Modell-Zuordnung oder Missionsabhängigkeiten ohne Nachweis erzeugen. Unknown ist ein eigenständiger Zustand; availability und Preis bleiben nullable. Das native Kartenkoordinatensystem ist `open-map-1024`. Quellen aus GTA Atlas künftig mit eigener Provenienz und Lizenz ablegen.

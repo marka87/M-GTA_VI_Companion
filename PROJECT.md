@@ -1,6 +1,6 @@
 # M-GTA VI Companion — Projektdefinition
 
-Stand: 2026-12-17. Phase: Planung, keine Android-Implementierung.
+Stand: 2026-12-17. Phase: Starterdaten vorhanden, keine Android-Implementierung.
 
 ## Ziel
 Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter für GTA VI. Nutzer sollen Orte, Fahrzeuge, Waffen, Garagen, Immobilien, Safes, Geheimnisse, Sammelobjekte, Aktivitäten und Missionen finden und ihren persönlichen Fortschritt pflegen. Die Story ist ein Modul unter mehreren.
@@ -17,7 +17,7 @@ Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter 
 
 ## Geplante Architektur (noch zu bestätigen)
 - Kotlin, Jetpack Compose, Room/SQLite, lokale Volltextsuche, WorkManager für Datenupdates.
-- Kartenkomponente bevorzugt MapLibre Android; Alternativprüfung auf Grundlage zulässiger Map-Daten. Keine Kartenbibliothek festlegen, bevor Lizenz und Offline-Test geklärt sind.
+- Kartenkomponente bevorzugt MapLibre Android; Alternativprüfung auf Grundlage zulässiger Map-Daten. Bis zur Prüfung der Basiskarte neutrales Koordinatengrid als Entwicklungsansicht.
 - Gemeinsames Datenmodell, Importadapter je Quelle, Validierung, Provenienz und Konfidenz je Datensatz.
 - Offline-first: nutzbare Basisdaten bei Installation; Aktualisierung kontrolliert über Internet. Keine verpflichtenden Konten oder Server.
 - Persönliche Daten auf dem Gerät; JSON-Sicherung/Import geplant.
@@ -42,4 +42,4 @@ Fünf Hauptbereiche: Home, Karte, Entdecken, Story, Mein Spiel. Zentrale Suche, 
 7. Keine unüberprüften Spielinhalte werden als sicher ausgegeben.
 
 ## Offen
-Lizenz- und Bildrechte, konkreter Basisdatensatz, Offline-Größe, genaue Kartenbibliothek, Datenupdates, GTA-Online-Abdeckung, deutsche Übersetzungen sowie vollständige Missionsabhängigkeiten. Siehe docs/DATA_SOURCES.md.
+Die Startdatensätze Open GTA 6 Map (Fakten, CC BY 4.0) und Shipmind Labs (MIT) sind vorhanden. Offen: Lizenz- und Bildrechte für Kartenassets, Offline-Größe, genaue Kartenbibliothek, Vollkatalog (GTA Atlas als Kandidat), Datenupdates, GTA-Online-Abdeckung, vollständige deutsche Hilfe und Missionsabhängigkeiten. Siehe docs/DATA_SOURCES.md.

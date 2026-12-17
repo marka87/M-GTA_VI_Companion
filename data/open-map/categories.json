@@ -1,0 +1,497 @@
+[
+  {
+    "id": "flamingo",
+    "name": "Cocaine flamingos",
+    "nameDe": "Kokain-Flamingos",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 125
+  },
+  {
+    "id": "card",
+    "name": "Collectible cards",
+    "nameDe": "Sammelkarten",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 598
+  },
+  {
+    "id": "scoop",
+    "name": "SCOOP containers",
+    "nameDe": "SCOOP-Behälter",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 385
+  },
+  {
+    "id": "waink",
+    "name": "WAiNK scans",
+    "nameDe": "WAiNK-Scans",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 127
+  },
+  {
+    "id": "magazine",
+    "name": "Magazines, books and comics",
+    "nameDe": "Zeitschriften, Bücher und Comics",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 189
+  },
+  {
+    "id": "meditation",
+    "name": "Meditation spots",
+    "nameDe": "Meditationsplätze",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 11
+  },
+  {
+    "id": "underwater",
+    "name": "Underwater discoveries",
+    "nameDe": "Unterwasserfunde",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 33
+  },
+  {
+    "id": "kenton",
+    "name": "Kenton sets",
+    "nameDe": "Kenton-Sets",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 0
+  },
+  {
+    "id": "playlist",
+    "name": "Unique playlists",
+    "nameDe": "Einzigartige Playlists",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 7
+  },
+  {
+    "id": "hoop",
+    "name": "Basketball hoops",
+    "nameDe": "Basketballkörbe",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 100
+  },
+  {
+    "id": "bret",
+    "name": "Bret's target decks",
+    "nameDe": "Brets Zieldecks",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 0
+  },
+  {
+    "id": "stunt",
+    "name": "Stunts and stunt jumps",
+    "nameDe": "Stunts und Stuntsprünge",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 130
+  },
+  {
+    "id": "race",
+    "name": "Races",
+    "nameDe": "Rennen",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 56
+  },
+  {
+    "id": "drone",
+    "name": "Drone time trials",
+    "nameDe": "Drohnen-Zeitfahren",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 42
+  },
+  {
+    "id": "range",
+    "name": "Shooting ranges",
+    "nameDe": "Schießstände",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 15
+  },
+  {
+    "id": "arcade",
+    "name": "Video games, pool and mini golf",
+    "nameDe": "Videospiele, Billard und Minigolf",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 51
+  },
+  {
+    "id": "gang",
+    "name": "Gang operations",
+    "nameDe": "Gangaktionen",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 44
+  },
+  {
+    "id": "bank",
+    "name": "Banks and vaults",
+    "nameDe": "Banken und Tresorräume",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 22
+  },
+  {
+    "id": "smash",
+    "name": "Smash 'n' Grabs",
+    "nameDe": "Smash 'n' Grabs",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 35
+  },
+  {
+    "id": "store",
+    "name": "Stores to stick up",
+    "nameDe": "Läden zum Überfallen",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 87
+  },
+  {
+    "id": "fence",
+    "name": "Fences and Pay n Spray",
+    "nameDe": "Hehler und Pay n Spray",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 41
+  },
+  {
+    "id": "kittylab",
+    "name": "Kitty Litter labs",
+    "nameDe": "Kitty-Litter-Labore",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 20
+  },
+  {
+    "id": "loot",
+    "name": "Yellow loot boxes",
+    "nameDe": "Gelbe Beutekisten",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 982
+  },
+  {
+    "id": "doubloon",
+    "name": "Doubloons",
+    "nameDe": "Dublonen",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 80
+  },
+  {
+    "id": "watch",
+    "name": "Luxury watches",
+    "nameDe": "Luxusuhren",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 43
+  },
+  {
+    "id": "clothing",
+    "name": "Clothing pickups",
+    "nameDe": "Kleidungsstücke zum Einsammeln",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 87
+  },
+  {
+    "id": "easteregg",
+    "name": "Secrets and easter eggs",
+    "nameDe": "Geheimnisse und Easter Eggs",
+    "group": "Other",
+    "groupDe": "Sonstiges",
+    "pinnable": true,
+    "count": 278
+  },
+  {
+    "id": "other",
+    "name": "Other",
+    "nameDe": "Sonstiges",
+    "group": "Other",
+    "groupDe": "Sonstiges",
+    "pinnable": true,
+    "count": 65
+  },
+  {
+    "id": "package",
+    "name": "Hidden packages",
+    "nameDe": "Versteckte Pakete",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 344
+  },
+  {
+    "id": "meteorite",
+    "name": "Meteorites",
+    "nameDe": "Meteoriten",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 327
+  },
+  {
+    "id": "treasure",
+    "name": "Treasures",
+    "nameDe": "Schätze",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 60
+  },
+  {
+    "id": "bottle",
+    "name": "Messages in a bottle",
+    "nameDe": "Flaschenpost",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 6
+  },
+  {
+    "id": "bookswap",
+    "name": "Book swaps",
+    "nameDe": "Büchertausch",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 8
+  },
+  {
+    "id": "mural",
+    "name": "1010 murals",
+    "nameDe": "1010-Wandgemälde",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 5
+  },
+  {
+    "id": "streetart",
+    "name": "Ahol Street Art",
+    "nameDe": "Ahol-Street-Art",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 112
+  },
+  {
+    "id": "vehicle",
+    "name": "Standout vehicles",
+    "nameDe": "Besondere Fahrzeuge",
+    "group": "Collectibles",
+    "groupDe": "Sammelobjekte",
+    "pinnable": true,
+    "count": 849
+  },
+  {
+    "id": "bridge",
+    "name": "Under the bridge",
+    "nameDe": "Unter der Brücke",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 202
+  },
+  {
+    "id": "knife",
+    "name": "Knife flights",
+    "nameDe": "Messerflüge",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 40
+  },
+  {
+    "id": "basejump",
+    "name": "BASE jumps and parachuting",
+    "nameDe": "BASE-Jumps und Fallschirmspringen",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 64
+  },
+  {
+    "id": "fishing",
+    "name": "Fishing spots",
+    "nameDe": "Angelplätze",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 39
+  },
+  {
+    "id": "hunting",
+    "name": "Hunting",
+    "nameDe": "Jagd",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 87
+  },
+  {
+    "id": "event",
+    "name": "Random events",
+    "nameDe": "Zufallsereignisse",
+    "group": "Activities",
+    "groupDe": "Aktivitäten",
+    "pinnable": true,
+    "count": 1028
+  },
+  {
+    "id": "safe",
+    "name": "Safes",
+    "nameDe": "Tresore",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 334
+  },
+  {
+    "id": "towatm",
+    "name": "Towable ATMs",
+    "nameDe": "Abschleppbare Geldautomaten",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 121
+  },
+  {
+    "id": "payday",
+    "name": "Payday loans",
+    "nameDe": "Kurzzeitkredite",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 7
+  },
+  {
+    "id": "weapon",
+    "name": "Weapon pickups",
+    "nameDe": "Waffenfunde",
+    "group": "Crime",
+    "groupDe": "Kriminalität",
+    "pinnable": true,
+    "count": 362
+  },
+  {
+    "id": "safehouse",
+    "name": "Safehouses",
+    "nameDe": "Verstecke",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 31
+  },
+  {
+    "id": "shop",
+    "name": "Shops and services",
+    "nameDe": "Läden und Dienstleistungen",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 677
+  },
+  {
+    "id": "food",
+    "name": "Food, bars and clubs",
+    "nameDe": "Essen, Bars und Clubs",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 501
+  },
+  {
+    "id": "hotel",
+    "name": "Hotels",
+    "nameDe": "Hotels",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 30
+  },
+  {
+    "id": "transport",
+    "name": "Transport",
+    "nameDe": "Verkehr",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 628
+  },
+  {
+    "id": "civic",
+    "name": "Police, hospitals and government",
+    "nameDe": "Polizei, Krankenhäuser und Behörden",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 138
+  },
+  {
+    "id": "leisure",
+    "name": "Leisure and sport",
+    "nameDe": "Freizeit und Sport",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 68
+  },
+  {
+    "id": "nature",
+    "name": "Natural features",
+    "nameDe": "Naturmerkmale",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 52
+  },
+  {
+    "id": "building",
+    "name": "Buildings and landmarks",
+    "nameDe": "Gebäude und Sehenswürdigkeiten",
+    "group": "Places",
+    "groupDe": "Orte",
+    "pinnable": false,
+    "count": 551
+  }
+]

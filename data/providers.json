@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "policy": "No automatic download of unapproved packages. Never include API keys in APK or Git. All providers separate; preserve per-record source links and confidence.",
+  "providers": [
+    {
+      "id": "open-map",
+      "status": "imported_factual_projection",
+      "manifest": "open-map/manifest.json",
+      "documentation": "https://github.com/fbritoferreira/gta6/blob/main/docs/mobile.md",
+      "baseUrl": "https://gta6.fbritoferreira.com",
+      "mapCandidate": {
+        "status": "reference_only_pending_asset_review",
+        "versionManifest": "https://gta6.fbritoferreira.com/mobile/version.json",
+        "nightStyle": "https://gta6.fbritoferreira.com/mobile/style-night.json",
+        "dayStyle": "https://gta6.fbritoferreira.com/mobile/style-day.json",
+        "nightPackage": "https://github.com/fbritoferreira/gta6/releases/download/tiles/leonida-night.pmtiles",
+        "dayPackage": "https://github.com/fbritoferreira/gta6/releases/download/tiles/leonida-day.pmtiles"
+      }
+    },
+    {
+      "id": "shipmind",
+      "status": "imported_mission_index",
+      "manifest": "story/manifest.json"
+    },
+    {
+      "id": "atlas",
+      "status": "selected_next_pending_full_import",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "documentation": "https://atlasgta.com/data/",
+      "manifest": "https://atlasgta.com/data/index.json",
+      "dataFiles": [
+        {
+          "type": "vehicles",
+          "url": "https://atlasgta.com/data/vehicles.json",
+          "rowsKey": "rows"
+        },
+        {
+          "type": "weapons",
+          "url": "https://atlasgta.com/data/weapons.json",
+          "rowsKey": "rows"
+        },
+        {
+          "type": "properties",
+          "url": "https://atlasgta.com/data/properties.json",
+          "rowsKey": "rows"
+        },
+        {
+          "type": "missions",
+          "url": "https://atlasgta.com/data/missions.json",
+          "rowsKey": "rows"
+        },
+        {
+          "type": "cheats",
+          "url": "https://atlasgta.com/data/cheats.json",
+          "rowsKey": "rows"
+        },
+        {
+          "type": "collectibles",
+          "url": "https://atlasgta.com/data/collectibles.json",
+          "rowsKey": "rows"
+        },
+        {
+          "type": "completion",
+          "url": "https://atlasgta.com/data/completion.json",
+          "rowsKey": "rows"
+        },
+        {
+          "type": "interiors",
+          "url": "https://atlasgta.com/data/interiors.json",
+          "rowsKey": "rows"
+        }
+      ],
+      "authentication": "none documented",
+      "attribution": "GTA Atlas (https://atlasgta.com), CC BY-SA 4.0; if using landmark coordinates/tiles also preserve gtadb.org CC BY 4.0 credit",
+      "notes": "Manifest and initial rows viewed, not full downloads. Preserve per-row sources, last_verified, confidence; data adaptations CC BY-SA 4.0, kept as separate package. Coordinates are often null; map links require checked matching."
+    },
+    {
+      "id": "databank",
+      "status": "secondary_reference",
+      "license": "CC BY-SA 4.0, underlying notices",
+      "documentation": "https://gta6databank.com/developers",
+      "baseUrl": "https://gta6databank.com/api/v1",
+      "notes": "Source links and notices required. Completion overlaps Shipmind; avoid duplicate."
+    },
+    {
+      "id": "vice-city",
+      "status": "not_selected_for_v1",
+      "documentation": "https://vice-city.app/developers",
+      "terms": "https://vice-city.app/developers#terms",
+      "baseUrl": "https://vice-city.app/api/v1",
+      "notes": "Free key noncommercial and attribution; developer full access paid. No unmodified raw export republication; no key committed."
+    },
+    {
+      "id": "gtatown",
+      "status": "not_selected_for_repo_snapshot",
+      "documentation": "https://gtatown.com/creators/data",
+      "notes": "No-key JSON, app use with attribution; raw dataset re-hosting prohibited."
+    }
+  ]
+}
