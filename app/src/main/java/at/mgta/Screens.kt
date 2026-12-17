@@ -373,6 +373,7 @@ fun PlayerScreen(lib: Library, profiles: List<Profile>, current: Profile, index:
         BackupSection(lib)
         Heading("Installierte Spieldaten")
         DataVersion(lib)
+        DataUpdates(lib)
         OutlinedButton(onClick = info) { Text("Quellen & Lizenzen") }
     }
 }

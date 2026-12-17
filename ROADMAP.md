@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Phase 5 implementiert (0.5), als Update auf dem Gerät installiert, Sichtprüfung offen. Phase 3 auf dem Gerät visuell geprüft. Exakter Fundortabgleich, vollständige Offline-Prüfung und die Rechtefreigabe für eine Basiskarte bleiben offen.
+Status: Phase 6 implementiert (0.6): Datenupdates, Rollback und Veröffentlichungswerkzeuge. Danach gilt ein **Feature Freeze**: keine großen funktionalen Erweiterungen ohne ausdrücklichen Auftrag. Offen bleiben die Sichtprüfung auf dem Gerät, der exakte Fundortabgleich und die Rechtefreigabe für eine Basiskarte.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.
@@ -34,7 +34,17 @@ Status: Phase 5 implementiert (0.5), als Update auf dem Gerät installiert, Sich
 - JSON-Sicherung, fester Testschlüssel, sichtbare Datenversion.
 - Offen: Sichtprüfung der Oberfläche auf dem Gerät.
 
-## Phase 6 — Datenupdates, Abschluss-QA und Release
-- Kontrollierte Online-Datenupdates, Release-Signatur, abschließende Qualitätsprüfung.
+## Phase 6 — Datenupdates und funktionale Stabilität (0.6)
+- Versionierte Datenpakete mit Manifest und SHA-256, veröffentlicht als statische Dateien in diesem Repository. Prüfung, Vorschau, Download und lokaler Import nur auf Knopfdruck, transaktionale Installation, Rollback, feste Startregeln gegenüber APK-Daten.
+- Reproduzierbare Werkzeuge: Quellenprüfung, Übersetzungsabgleich mit veralteten Einträgen, Paketbau mit Änderungszahlen.
+- Offen: Herausgeber-Signatur der Pakete, Download eines neueren Pakets auf dem Gerät (erst mit Paket 2 möglich).
+
+## Phase 7 — Vollständiges UX/UI-Redesign (0.7)
+- Informationshierarchie, Farbgebung, visuelle Trennung, Informationsdichte. Wird separat geplant und ausdrücklich beauftragt.
+
+## Phase 8 — Qualitätssicherung und Release-Vorbereitung (0.9)
+- Abschließende Qualitätsprüfung, Performance, Geräteprüfung, Release-Signatur.
+
+## Version 1.0 — Stabile Release-Version
 
 Jede Phase mit Tests und STATUS.md-Update abschließen. Umfang nur nach verfügbaren verifizierten Daten freischalten.

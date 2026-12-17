@@ -5,6 +5,10 @@ Translations are written by hand (see docs/DATA_SOURCES.md); this tool never cal
 
   python tools/translations.py                 check coverage, write manifest
   python tools/translations.py --missing FILE  also write untranslated source texts to FILE
+  python tools/translations.py --prune         remove stale translations (source text gone or changed)
+
+After a source update: new or changed source texts show up as missing (translate them by hand),
+translations whose source text no longer exists are reported as stale and kept until --prune.
 """
 import glob, hashlib, json, os, re, sys
 
@@ -81,9 +85,16 @@ def main(argv):
         done = sum(1 for t in found if translate(t, strings, patterns) is not None)
         coverage.append({"prefix": rule["prefix"], "field": rule["field"], "texts": len(found), "translated": done})
     stale = sorted(set(strings) - set(sources))
-    assert not stale, "Übersetzungen ohne Quelltext: %r" % stale[:5]
     unused = [p["source"] for p in patterns if not any(re.fullmatch(p["source"], t) for t in sources)]
-    assert not unused, "Muster ohne Quelltext: %r" % unused
+    if stale and "--prune" in argv:
+        data["strings"] = {k: v for k, v in strings.items() if k not in stale}
+        with open(os.path.join(ROOT, "translations", "de.json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print("%d veraltete Übersetzungen entfernt" % len(stale))
+        stale = []
+    for t in stale + unused:
+        print("veraltet (kein Quelltext mehr):", t[:80])
     missing = sorted(t for t in sources if translate(t, strings, patterns) is None)
     manifest = {
         "schemaVersion": 1,
@@ -91,6 +102,7 @@ def main(argv):
         "sha256": sha256("translations/de.json"),
         "texts": len(sources),
         "translated": len(sources) - len(missing),
+        "stale": len(stale) + len(unused),
         "coverage": coverage,
     }
     with open(os.path.join(ROOT, "translations", "manifest.json"), "w", encoding="utf-8", newline="\n") as f:

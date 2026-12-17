@@ -1,0 +1,95 @@
+{
+  "format": "mgta-gamedata",
+  "schemaVersion": 1,
+  "dataSchema": 1,
+  "packVersion": 1,
+  "released": "2026-12-17",
+  "minAppVersion": 7,
+  "sources": [
+    {
+      "id": "open-map",
+      "name": "Open GTA 6 Map (fbritoferreira and contributors)",
+      "revision": "0f16daf685b1d44721646d3d6f722050aad71c61",
+      "retrieved": "2026-12-17",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/fbritoferreira/gta6"
+    },
+    {
+      "id": "shipmind",
+      "name": "Shipmind Labs (gta6-companion)",
+      "revision": "6afa7a5e170a1653dcbc903c08a297aded28292b",
+      "retrieved": "2026-12-17",
+      "license": "MIT",
+      "url": "https://github.com/shipmindlabs/gta6-companion"
+    },
+    {
+      "id": "atlas",
+      "name": "GTA Atlas",
+      "revision": "d196fbe73f0600bef42fb2b83d66b92511b59f0278454a8ca055abe6b9da9676",
+      "retrieved": "2026-12-17",
+      "license": "CC BY-SA 4.0",
+      "url": "https://atlasgta.com"
+    },
+    {
+      "id": "databank",
+      "name": "GTA 6 Databank",
+      "revision": "7dbf439225c3cba03ba5641cf0bdd089eab0693be77422c18674a483f9f81078",
+      "retrieved": "2026-12-17",
+      "license": "CC BY-SA 4.0",
+      "url": "https://gta6databank.com/api/v1"
+    },
+    {
+      "id": "translations",
+      "name": "Deutsche Übersetzungen (Projekt)",
+      "revision": "45d27f50b3a8c56e46acc0e3b7f56aca5ad512ff93874e3115785fce106f3676",
+      "license": "CC BY-SA 4.0",
+      "url": "data/translations"
+    }
+  ],
+  "translations": {
+    "language": "de",
+    "texts": 441,
+    "translated": 441,
+    "stale": 0
+  },
+  "changes": [
+    "Erste Veröffentlichung des vorhandenen Datenbestands."
+  ],
+  "counts": {},
+  "files": {
+    "atlas/LICENSE.txt": "73bf6a4fa3b232d94321ff167a1698892d14944cbc144493212f268f069084e8",
+    "atlas/catalog.json": "d196fbe73f0600bef42fb2b83d66b92511b59f0278454a8ca055abe6b9da9676",
+    "atlas/manifest.json": "7fce8db0929a788bd3190ba6b141c8b40c41c80bf9fdac840b121bcdf6db9e44",
+    "databank/LICENSE.txt": "aaaebea1cd00b575f98007b77e1b11f19f80e59784b154a0fa7f44c410145491",
+    "databank/manifest.json": "48af88d4b5d565fa72283904fd1fc53b5f4dca9824a00eab2dac93e772b0f959",
+    "databank/missions.json": "7dbf439225c3cba03ba5641cf0bdd089eab0693be77422c18674a483f9f81078",
+    "guide/notes.json": "563e4a42c1c36486d177183ca3d107e85a7d1567458d49af16634491b6bbecf8",
+    "open-map/LICENSE.txt": "f259cfe08815613d1e430ca1528b3c0ca31f260dd3f8c9573e1f9071e9b52216",
+    "open-map/categories.json": "249a583507bee2b1f7b3605b96d1593e8e5141de7fca68cfdaef5b2411be2dc8",
+    "open-map/manifest.json": "3ea19de10a3e477ed4e99aaa2cb5152d6f1623ef13a28b1b58b84f51494c0e37",
+    "open-map/points-01.json": "419256812d0eba174573f47012d4fc9a93c1a92b373d9d28cc950c602adb4c2f",
+    "open-map/points-02.json": "d8b14a30501ed962979fbfca31946de349a745c9b05860bf3d668f633bb76095",
+    "open-map/points-03.json": "85fec51740808a6eda396fb03c3abe40a6704bf9a14b3b940bde88f75c4bc0ce",
+    "open-map/points-04.json": "52162cb4f8deec8dc9c1c3935c79281d4696e223e454967efd4789d2f21ce99d",
+    "open-map/points-05.json": "e5cf15cb8521ce2b774e6ac5212f2e9393ab1baadc2af77064444c9e4da9230f",
+    "open-map/points-06.json": "49504adf0821eaa267ae39d9260ea7c91021da85bf9f3142ff3221752d7262bc",
+    "open-map/points-07.json": "8c7216eb7e83a3add89650c2f1cce3ca75ebc205e421a13802f338955730d8c3",
+    "open-map/points-08.json": "3fb4890f70fb06aff8c38b2c6f462dbff0d965b509b9c85b2fccd7008e4d30e3",
+    "open-map/points-09.json": "8308fa6751feaaceb2e0400abeae886c6dd24bff904e04913cd08aee760bcbe0",
+    "open-map/points-10.json": "806d27d64383d0619c616451d6c9f13856f531971f9f21bcc59e89a00c988b49",
+    "open-map/points-11.json": "a096901e280d44b50a0fb130bfa47ac8dd340d1e5304cfd46bf7bf5733e19c8b",
+    "open-map/points-12.json": "9c17f40e6dadc409e6819aabdb6159c3b2533bc2cdf5d2b89a194c2fa37029c6",
+    "open-map/points-13.json": "685c98141cd60bf60b1f641e30f34a3ef87536dd8ad4a89fe25b87538b71e820",
+    "open-map/points-14.json": "e97ce0f2347a89dfaf11eb26c4532f1aa4b241523be06a0f0a0989d8f6645ca1",
+    "story/LICENSE.txt": "180437aef584afff0344c8b953786ae5b25372d8333207c1551dd52ea1ed88ae",
+    "story/chapters.json": "1003f5cb3359e7f4e0f99a5867e586fc59ee9521969ba9911f34c61b09a84001",
+    "story/cheats.json": "437572aca210a1302cbdb188cc5478822d7adb8943c2a1cb820551cb6dd86fa6",
+    "story/completion.json": "c0695771b9f785cd7e494117ccb640d67ff4e30a91e58512d1fe0e367d31ad8f",
+    "story/manifest.json": "c402975a9411bc968d8529256960e2d6c1843483f380d3ba79efd5d8e9e556b3",
+    "story/mission-map.json": "6862c524bc0880aba49c8489b84b60871d7b8c7a86b62c5845beb605f2fee985",
+    "story/missions.json": "6ca8b0dc0db6f5ed7daf2b9c27a4d8535d61bf0692879e5bcedfd5ffe1ff6304",
+    "translations/LICENSE.txt": "1b410adb383e79501c1ce2b0823339e7da717c639feabde2dd1e9c69ffbad6a7",
+    "translations/de.json": "45d27f50b3a8c56e46acc0e3b7f56aca5ad512ff93874e3115785fce106f3676",
+    "translations/manifest.json": "352c4afdc9e6134c62d0df51b6ce150c5d7f6b034d83ae19d5e7fa7dc355b5b4"
+  }
+}

@@ -32,11 +32,11 @@ android {
         applicationId 'at.mgta.companion'
         minSdk 26
         targetSdk 36
-        versionCode 6
-        versionName '0.5'
+        versionCode 7
+        versionName '0.6'
     }
     testOptions.unitTests.includeAndroidResources = true
-    buildFeatures { compose true }
+    buildFeatures { compose true; buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -45,13 +45,10 @@ android {
 }
 
 def starter = tasks.register('copyStarter', Sync) {
-    from('../data') {
-        include 'atlas/*.json', 'atlas/LICENSE.txt', 'open-map/points-*.json', 'open-map/categories.json',
-                'story/chapters.json', 'story/missions.json', 'story/completion.json', 'story/cheats.json',
-                'open-map/manifest.json', 'story/manifest.json', 'open-map/LICENSE.txt', 'story/LICENSE.txt',
-                'story/mission-map.json', 'databank/*.json', 'databank/LICENSE.txt', 'guide/notes.json',
-                'translations/de.json', 'translations/manifest.json', 'translations/LICENSE.txt'
-    }
+    // data/pack.json (tools/build_pack.py) lists exactly the files the importer reads.
+    def pack = new groovy.json.JsonSlurper().parse(file('../data/pack.json'))
+    from('../data') { include(pack.files.keySet() + ['pack.json']) }
+    inputs.file('../data/pack.json')
     into layout.buildDirectory.dir('starter')
 }
 preBuild.dependsOn starter

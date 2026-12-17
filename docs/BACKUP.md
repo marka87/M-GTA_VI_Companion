@@ -26,3 +26,7 @@ Spieldaten (`game.db`) und Kartenpakete bleiben unberührt.
 1. APK installieren und einmal starten.
 2. **Mein Spiel → Sicherung → Wiederherstellen** und die exportierte Datei wählen.
 3. Kartenpakete unter **Mein Spiel → Kartenverwaltung** erneut importieren. Bis dahin zeigt die Karte das Koordinatengrid.
+
+## Nach Datenupdates (0.6)
+
+Die Sicherung enthält nur Nutzerdaten und die Kennung des Spieldatenstands (`gameData`). Ein Datenupdate, ein Rollback oder **Mitgelieferte Daten verwenden** ändert `users.db` nicht. Eine Sicherung aus einem anderen Datenstand lässt sich wiederherstellen. IDs, die der installierte Stand nicht kennt, werden unverändert übernommen und gezählt. Wählt man beim Wiederherstellen ein ZIP-Datenpaket, lehnt die App es mit einem Hinweis ab. Umgekehrt weist der Datenpaket-Import JSON-Sicherungen zurück.

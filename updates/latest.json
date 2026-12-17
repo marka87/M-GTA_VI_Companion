@@ -1,0 +1,62 @@
+{
+  "format": "mgta-gamedata-index",
+  "schemaVersion": 1,
+  "dataSchema": 1,
+  "packVersion": 1,
+  "released": "2026-12-17",
+  "minAppVersion": 7,
+  "sources": [
+    {
+      "id": "open-map",
+      "name": "Open GTA 6 Map (fbritoferreira and contributors)",
+      "revision": "0f16daf685b1d44721646d3d6f722050aad71c61",
+      "retrieved": "2026-12-17",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/fbritoferreira/gta6"
+    },
+    {
+      "id": "shipmind",
+      "name": "Shipmind Labs (gta6-companion)",
+      "revision": "6afa7a5e170a1653dcbc903c08a297aded28292b",
+      "retrieved": "2026-12-17",
+      "license": "MIT",
+      "url": "https://github.com/shipmindlabs/gta6-companion"
+    },
+    {
+      "id": "atlas",
+      "name": "GTA Atlas",
+      "revision": "d196fbe73f0600bef42fb2b83d66b92511b59f0278454a8ca055abe6b9da9676",
+      "retrieved": "2026-12-17",
+      "license": "CC BY-SA 4.0",
+      "url": "https://atlasgta.com"
+    },
+    {
+      "id": "databank",
+      "name": "GTA 6 Databank",
+      "revision": "7dbf439225c3cba03ba5641cf0bdd089eab0693be77422c18674a483f9f81078",
+      "retrieved": "2026-12-17",
+      "license": "CC BY-SA 4.0",
+      "url": "https://gta6databank.com/api/v1"
+    },
+    {
+      "id": "translations",
+      "name": "Deutsche Übersetzungen (Projekt)",
+      "revision": "45d27f50b3a8c56e46acc0e3b7f56aca5ad512ff93874e3115785fce106f3676",
+      "license": "CC BY-SA 4.0",
+      "url": "data/translations"
+    }
+  ],
+  "translations": {
+    "language": "de",
+    "texts": 441,
+    "translated": 441,
+    "stale": 0
+  },
+  "changes": [
+    "Erste Veröffentlichung des vorhandenen Datenbestands."
+  ],
+  "counts": {},
+  "size": 461879,
+  "sha256": "ef3f6ec695b7175872623f92f684418254106c9f98a850573fdc032183782e40",
+  "url": "packs/gamedata-1.zip"
+}

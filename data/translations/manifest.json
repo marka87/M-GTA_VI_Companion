@@ -4,6 +4,7 @@
   "sha256": "45d27f50b3a8c56e46acc0e3b7f56aca5ad512ff93874e3115785fce106f3676",
   "texts": 441,
   "translated": 441,
+  "stale": 0,
   "coverage": [
     {
       "prefix": "atlas:cheats:",

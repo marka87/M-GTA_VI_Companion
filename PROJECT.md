@@ -1,6 +1,6 @@
 # M-GTA VI Companion — Projektdefinition
 
-Stand: 2026-12-17. Phase 5 mit Dashboard, Smart Nearby, eigenen Markern, Verlauf, deutschen Spielinformationen und JSON-Sicherung. Aktueller Umfang siehe STATUS.md.
+Stand: 2026-12-17. Phase 6 (0.6) mit Datenupdates und funktionaler Stabilität abgeschlossen; danach Feature Freeze. Aktueller Umfang siehe STATUS.md.
 
 ## Ziel
 Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter für GTA VI. Nutzer sollen Orte, Fahrzeuge, Waffen, Garagen, Immobilien, Safes, Geheimnisse, Sammelobjekte, Aktivitäten und Missionen finden und ihren persönlichen Fortschritt pflegen. Die Story ist ein Modul unter mehreren.
@@ -18,10 +18,10 @@ Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter 
 - Spieldaten und Nutzerdaten strikt getrennt, kein erfundener Inhalt.
 
 ## Architektur
-- Kotlin, Jetpack Compose, Room/SQLite, lokaler Textfilter im Arbeitsspeicher. Volltextindex und WorkManager für spätere Datenupdates vorgesehen.
+- Kotlin, Jetpack Compose, Room/SQLite, lokaler Textfilter im Arbeitsspeicher. Kein WorkManager: Datenupdates laufen nur auf Knopfdruck.
 - MapLibre Native Android als optionaler Rasterhintergrund für private PMTiles-Importe. Compose steuert Kamera, Marker und Gesten auch im neutralen Grid. Keine gebündelten Kartengrafiken.
 - Gemeinsames Datenmodell, Importadapter je Quelle, Validierung, Provenienz und Konfidenz je Datensatz.
-- Offline-first: nutzbare Basisdaten bei Installation; Aktualisierung kontrolliert über Internet. Keine verpflichtenden Konten oder Server.
+- Offline-first: nutzbare Basisdaten bei Installation. Datenupdates als versionierte, geprüfte Pakete aus diesem Repository (statische HTTPS-Dateien), auf Knopfdruck oder per lokalem Import, mit Vorschau und Rollback (docs/DATA_UPDATES.md). Keine Konten, kein eigener Server, keine Community-API zur Laufzeit.
 - Persönliche Daten auf dem Gerät; JSON-Sicherung und transaktionale Wiederherstellung (docs/BACKUP.md). Test-APKs mit festem Schlüssel (docs/SIGNING.md).
 - Deutsche Texte als getrennte Übersetzungsdatei zu den Originalen, beim Import angewendet, keine Übersetzung zur Laufzeit.
 - Story-Modus zunächst priorisiert; Online-Daten separat modellieren, Unterstützung nicht zugesagt.
@@ -45,4 +45,4 @@ Fünf Hauptbereiche: Home, Karte, Entdecken, Story, Mein Spiel. Zentrale Suche, 
 7. Keine unüberprüften Spielinhalte werden als sicher ausgegeben.
 
 ## Offen
-Die Startdatensätze Open GTA 6 Map (Fakten, CC BY 4.0), Shipmind Labs (MIT), GTA Atlas (CC BY-SA 4.0) und GTA 6 Databank (Missionsfakten, CC BY-SA 4.0) sind vorhanden. Offen: Lizenz- und Bildrechte für Kartenassets, Geräteabgleich der Fundorte, Online-Datenupdates, Release-Signatur, GTA-Online-Abdeckung, Missionsabhängigkeiten ab Kapitel 2, deutsche Missionsbeschreibungen und vollständige Lösungswege. Siehe docs/DATA_SOURCES.md.
+Die Startdatensätze Open GTA 6 Map (Fakten, CC BY 4.0), Shipmind Labs (MIT), GTA Atlas (CC BY-SA 4.0) und GTA 6 Databank (Missionsfakten, CC BY-SA 4.0) sind vorhanden. Offen: Lizenz- und Bildrechte für Kartenassets, Geräteabgleich der Fundorte, Herausgeber-Signatur der Datenpakete, Release-Signatur, GTA-Online-Abdeckung, Missionsabhängigkeiten ab Kapitel 2, deutsche Missionsbeschreibungen und vollständige Lösungswege. Siehe docs/DATA_SOURCES.md.

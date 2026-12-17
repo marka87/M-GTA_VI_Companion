@@ -40,6 +40,12 @@ class NavigationTest {
         ui.onNodeWithText("Dienstleistungen").assertIsDisplayed().performClick()
         ui.onNodeWithText("‹ Dienstleistungen").performScrollTo().performClick()
         ui.onNodeWithText("Mein Spiel").performClick()
+        // Data updates: installed version shown, nothing contacted until the user taps a button.
+        ui.onNodeWithText("Paket 1 ·", substring = true).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Mitgeliefert", substring = true).assertExists()
+        ui.onNodeWithText("noch nie").assertExists()
+        ui.onNodeWithText("Nach Updates suchen").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Lokal importieren").assertExists()
         ui.onNodeWithText("Quellen & Lizenzen").performScrollTo().performClick()
         ui.onNodeWithText("BSD 2-Clause License", substring = true).performScrollTo().assertIsDisplayed()
     }

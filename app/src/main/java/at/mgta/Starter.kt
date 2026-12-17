@@ -26,10 +26,10 @@ class Starter(private val read: (String) -> String) {
         require(getInt("schemaVersion") == 1 && getString("sha256") == sha256(german)) { "Übersetzungen passen nicht zum Manifest" }
     }
     val translations = Translations(JSONObject(german).apply { require(getInt("schemaVersion") == 1 && getString("language") == "de") })
-    /** Installed game data: changes whenever a source package, the mission map or the translations change. */
+    /** Installed game data: changes whenever any file of the pack changes (pack.json lists all file checksums). */
     val version = listOf(map, story).joinToString("/") { it.getString("upstreamCommit") } + "/" +
         listOf(atlas.getString("sha256"), databank.getString("sha256"), sha256(missionMap),
-            translationManifest.getString("sha256")).joinToString("/")
+            translationManifest.getString("sha256"), sha256(read("pack.json")).take(16)).joinToString("/")
 
     private fun rows(path: String) = JSONArray(read(path)).objects()
 

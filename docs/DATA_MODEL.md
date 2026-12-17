@@ -53,8 +53,12 @@
 - Kein Kauf-/Besitzstatus aus Fundort allein ableiten.
 - Ein Missionsnetz kann verzweigen; keine künstlich lineare Chapter-Sperre.
 - Distanzberechnung nur für Koordinaten im gleichen bekannten Referenzsystem.
-- Import in Staging validieren, atomar freigeben; Nutzerdaten unverändert lassen.
+- Import in Staging validieren, atomar freigeben; Nutzerdaten unverändert lassen. Ab 0.6 für Datenpakete umgesetzt: `files/gamedata/staging` → `packs/<name>`, `state.json` atomar ersetzen (docs/DATA_UPDATES.md).
 - Feldnennung bedeutet nicht, dass die Quelle diesen Inhalt tatsächlich liefert.
 
 ## Konkretes Importformat
 Siehe [data/README.md](../data/README.md). Die Starterdaten sind ein reiner Positionskatalog plus Story-Index. `reportedSafeCodes`, `reportedPrice`, `reportedParkingSpots` und `sourceConfidence` speichern nur berichtete Quellwerte. `sameAs` stellt Aliasreferenz dar, nicht zweite Sammelaufgabe. Das Datenmodell sollte getrennte Items/Fundorte vorsehen, jedoch keine Modell-Zuordnung oder Missionsabhängigkeiten ohne Nachweis erzeugen. Unknown ist ein eigenständiger Zustand; availability und Preis bleiben nullable. Das native Kartenkoordinatensystem ist `open-map-1024`. GTA Atlas besitzt ein eigenes Manifest und eine eigene Lizenz.
+
+## Datenpakete (0.6)
+
+Spieldaten sind ein versioniertes Paket: `data/pack.json` (packVersion, dataSchema, minAppVersion, Quellen mit Revision und Lizenz, Übersetzungsstand, Änderungen, SHA-256 jeder Datei) und die gelisteten Dateien. Mitgeliefert in der APK, heruntergeladen und lokal importiert gilt dieselbe Struktur mit demselben Importer (`Starter`). `game.db` speichert als Datenversion die Quellrevisionen plus die Prüfsumme von `pack.json`. Jede Dateiänderung löst so genau einen Neuimport aus. `users.db` bleibt Version 3 und wird von Datenupdates nie geändert. Format, Prüfungen und Startregeln stehen in [DATA_UPDATES.md](DATA_UPDATES.md).

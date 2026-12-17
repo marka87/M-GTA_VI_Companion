@@ -23,6 +23,7 @@ import androidx.activity.viewModels
 import androidx.core.content.edit
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.room.Room
+import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import androidx.compose.material.icons.automirrored.filled.List
@@ -64,24 +65,65 @@ class Library(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun asset(path: String) = getApplication<Application>().assets.open(path).bufferedReader().use { it.readText() }
+    lateinit var packs: PackStore
+    /** Game data in use: the bundled pack or an installed one (see PackStore for the rules). */
+    var pack by mutableStateOf(PackInfo.parse(asset("pack.json"), "mgta-gamedata"))
+        private set
+    var packOrigin by mutableStateOf("Mitgeliefert")
+        private set
+    /** Set when an installed pack could not be loaded and the bundled data is used instead. */
+    var dataNote by mutableStateOf<String?>(null)
+        private set
+    val updates = Updates(this, app)
+
+    private fun open(read: (String) -> String): List<Entry> {
+        val next = Starter(read)
+        val rows = game.load(next)
+        starter = next
+        licenses = (LICENSE_FILES.map(read) + asset("MapLibre-LICENSE.txt")).joinToString("\n")
+        return rows
+    }
+
+    /** Loads the selected game data into game.db; never touches users.db. Falls back to the bundled data. */
+    suspend fun reload() = withContext(Dispatchers.IO) {
+        val chosen = packs.selected()
+        var note: String? = null
+        val installed = chosen?.let { p ->
+            try {
+                open { File(p.dir, it).readText() }
+            } catch (e: Exception) {
+                note = "Installiertes Datenpaket ${p.info.version} konnte nicht geladen werden. Die mitgelieferten Daten werden verwendet."
+                null
+            }
+        }
+        val rows = installed ?: open(::asset)
+        val known = rows.mapTo(HashSet()) { it.id }
+        val mine = players.dump()
+        val nextIndex = DiscoverIndex(rows)
+        withContext(Dispatchers.Main) {
+            pack = if (installed != null) chosen.info else packs.bundled
+            packOrigin = if (installed != null) chosen.origin else "Mitgeliefert"
+            dataNote = note
+            index = nextIndex
+            // Kept, never deleted: ids may return in a later data version or come from a newer backup.
+            orphans = (mine.progress.map { it.mission } + mine.marks.map { it.content } + mine.visits.map { it.content })
+                .count { it !in known }
+            lastSearch = null
+            locationFilter = null
+            entries = rows
+        }
+    }
+
     init {
         viewModelScope.launch {
             try {
                 if (players.allProfiles().isEmpty()) players.create(Profile(1, "Spielstand 1"))
-                entries = withContext(Dispatchers.IO) {
-                    fun read(path: String) = app.assets.open(path).bufferedReader().use { it.readText() }
-                    starter = Starter(::read)
-                    licenses = listOf("open-map/LICENSE.txt", "story/LICENSE.txt", "databank/LICENSE.txt",
-                        "atlas/LICENSE.txt", "translations/LICENSE.txt", "MapLibre-LICENSE.txt").joinToString("\n", transform = ::read)
-                    game.load(starter).also { rows ->
-                        index = DiscoverIndex(rows)
-                        val known = rows.mapTo(HashSet()) { it.id }
-                        val mine = players.dump()
-                        // Kept, never deleted: ids may return in a later data version or come from a newer backup.
-                        orphans = (mine.progress.map { it.mission } + mine.marks.map { it.content } + mine.visits.map { it.content })
-                            .count { it !in known }
-                    }
+                withContext(Dispatchers.IO) {
+                    packs = PackStore(File(app.filesDir, "gamedata"), pack, BuildConfig.VERSION_CODE.toLong())
+                    packs.cleanup()
                 }
+                reload()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 error = "Start fehlgeschlagen · ${e.message}"
@@ -234,7 +276,8 @@ fun CompanionApp(lib: Library) {
                 navigate(Page.Map)
             }
             val pages = rememberSaveableStateHolder()
-            val item = detail?.let { id -> rows.find { it.id == id } }
+            val byId = remember(rows) { rows.associateBy { it.id } }
+            val item = detail?.let { byId[it] }
             val missions = remember(rows) { orderedMissions(rows) }
             val primary = remember(missions) { missions.filterNot { it.optional() } }
             val main = remember(primary) { primary.map { it.id } }

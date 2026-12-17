@@ -48,7 +48,7 @@ Der Anbieter erlaubt Bearbeitung und Weitergabe unter [CC BY-SA 4.0](https://cre
 
 Die App übernimmt ausschließlich manuell gewählte Dateien. Der [Upstream-Generator](https://github.com/fbritoferreira/gta6/blob/main/scripts/build-pmtiles.ts) liefert das unterstützte Format mit PMTiles v3, geordneten WebP-Daten, gzip-komprimierten Verzeichnissen und Metadaten vom Typ baselayer. Vor Freigabe der Kopie werden Speicherplatz, Header, Abschnitte, Verzeichnisse und WebP-Container geprüft. Die Prüfung umfasst keine vollständige Bilddekodierung und keinen Nachweis von Herkunft oder Rechten. Andere Formate und künftige Änderungen können abgelehnt werden.
 
-Der Rasterstil referenziert nur die interne Datei über `pmtiles://file://`. Die Kamera verwendet die inverse Web-Mercator-Projektion und Zoom `log2(Grid-Pixelskala × 8192 / (512 × pixelRatio))`. Das SDK liest den Netzwerkstatus. Die APK enthält keine Internet-, Standort- oder allgemeine Speicherberechtigung. Der BSD-Lizenztext liegt in den App-Assets.
+Der Rasterstil referenziert nur die interne Datei über `pmtiles://file://`. Die Kamera verwendet die inverse Web-Mercator-Projektion und Zoom `log2(Grid-Pixelskala × 8192 / (512 × pixelRatio))`. Das SDK liest den Netzwerkstatus. Ab 0.6 hat die APK die Internetberechtigung nur für manuell ausgelöste Datenupdates (HTTPS, nur raw.githubusercontent.com), aber keine Standort- oder allgemeine Speicherberechtigung. Der BSD-Lizenztext liegt in den App-Assets.
 
 ## Alternativen / nicht für v1 ausgewählt
 
@@ -58,4 +58,10 @@ Der Rasterstil referenziert nur die interne Datei über `pmtiles://file://`. Die
 
 ## Qualitätsanforderungen
 
-Quellen und Datensatz-IDs erhalten; Confidence nicht hochstufen. Datensätze aus unterschiedlichem Koordinatensystem nur nach bestätigter Transformation zusammenführen; fehlende Werte bleiben unbekannt. Keine Version, Sprache, Varianten-, Preis-, Code- oder Verfügbarkeitsangabe erfinden. Lizenz-/Attributionsregeln auch bei APK-Verteilung beachten. Source manifest prüfen, optional Dateiprüfsummen für Updates ergänzen.
+Quellen und Datensatz-IDs erhalten; Confidence nicht hochstufen. Datensätze aus unterschiedlichem Koordinatensystem nur nach bestätigter Transformation zusammenführen; fehlende Werte bleiben unbekannt. Keine Version, Sprache, Varianten-, Preis-, Code- oder Verfügbarkeitsangabe erfinden. Lizenz-/Attributionsregeln auch bei APK-Verteilung beachten. Source manifest prüfen; Dateiprüfsummen je Datenpaket stehen in `data/pack.json`.
+
+## Quellenprüfung und Veröffentlichung (0.6)
+
+`python -I tools/check_sources.py` vergleicht die erfassten Revisionen mit dem öffentlichen Stand: Git-HEAD von Open GTA 6 Map und Shipmind, SHA-256 der acht Atlas-Dateien, Missionsliste der Databank. Ergebnis am 17.12.2026: alle Quellen unverändert (Open Map `0f16daf`, Shipmind `6afa7a5`, Atlas 8/8 Dateien gleich, Databank 59 Missionen ohne neue oder entfernte). Der Datenbestand bleibt deshalb unverändert. Missionsabhängigkeiten ab Kapitel 2, Belohnungen, Freischaltungen, Missionsorte, Safe-Codes und Cheat-Eingaben sind gegenüber 0.5 nicht erweitert, weil keine neuen belegten Angaben vorliegen.
+
+Veröffentlicht werden die Daten als Paket in diesem öffentlichen Repository (`updates/`), unter denselben Lizenzen wie in `data/`. Jedes Paket enthält die fünf Lizenzdateien, und `latest.json` nennt Quelle, Revision und Lizenz. Fremddaten ohne Weitergabeerlaubnis (Vice City API, GTA Town, Kartengrafik) bleiben ausgeschlossen.

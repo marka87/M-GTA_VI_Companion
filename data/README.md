@@ -69,11 +69,11 @@ Bei geänderter Prüfsumme bricht das Skript ab. Änderungen dann prüfen, Manif
 
 ## 6. Deutsche Übersetzungen
 
-[translations/de.json](translations/de.json) enthält Regeln (Quelle, Feld, Modus), exakte Übersetzungen und wenige Muster mit Platzhaltern (`{1}`) für gleich aufgebaute Sätze. `python -I tools/translations.py` liest alle Quelltexte, prüft, dass jeder übersetzt ist und keine Übersetzung veraltet ist, und schreibt [translations/manifest.json](translations/manifest.json) mit Prüfsumme und Abdeckung. Die App lehnt eine Übersetzungsdatei mit abweichender Prüfsumme ab. Fehlende Texte listet `python -I tools/translations.py --missing fehlend.json`.
+[translations/de.json](translations/de.json) enthält Regeln (Quelle, Feld, Modus), exakte Übersetzungen und wenige Muster mit Platzhaltern (`{1}`) für gleich aufgebaute Sätze. `python -I tools/translations.py` liest alle Quelltexte, meldet fehlende Übersetzungen (neue oder geänderte Quelltexte) und veraltete (Quelltext entfallen, `--prune` entfernt sie) und schreibt [translations/manifest.json](translations/manifest.json) mit Prüfsumme und Abdeckung. Die App lehnt eine Übersetzungsdatei mit abweichender Prüfsumme ab. Fehlende Texte listet `python -I tools/translations.py --missing fehlend.json`.
 
 ## 7. Datenupdates
 
-Jedes Paket hat ein Manifest mit Schemaversion, Dateiliste und SHA-256. Die App baut daraus ihre Datenversion. Ändert sie sich, werden alle Pakete validiert und `game.db` in einer Transaktion ersetzt. Nutzerdaten bleiben unverändert, auch Einträge zu entfallenen IDs. Neue Pakete werden nur mit der APK ausgeliefert.
+Jedes Quellpaket hat ein Manifest mit Schemaversion, Dateiliste und SHA-256. [pack.json](pack.json) fasst alle Dateien zu einem versionierten Datenpaket zusammen (`python -I tools/build_pack.py`). Daraus entstehen `updates/packs/gamedata-<v>.zip` und `updates/latest.json` für Online-Updates und lokalen Import. Die App prüft jedes Paket vollständig in einem Prüfordner und installiert erst nach Bestätigung. Dann ersetzt sie `game.db` in einer Transaktion und behält die vorherige Version für ein Rollback. Nutzerdaten bleiben unverändert, auch Einträge zu entfallenen IDs. Ablauf und Regeln: [docs/DATA_UPDATES.md](../docs/DATA_UPDATES.md).
 
 ## 8. Importregeln / überprüfbare Tests
 

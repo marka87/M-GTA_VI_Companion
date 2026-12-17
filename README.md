@@ -1,6 +1,6 @@
 # M-GTA VI Companion
 
-Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.5 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.6 läuft lokal ab Android 8.0 und braucht kein Internet. Nur die Datenupdates nutzen es auf Knopfdruck. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
 
 ## Debug-Build unter Windows
 
@@ -15,7 +15,7 @@ Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für 
 ## Bedienung
 
 - **Home** zeigt Profil, Story-Fortschritt, aktuelle Mission, Inhalte in der Nähe, Sammlungen und zuletzt Angesehenes. **Alle anzeigen** öffnet Smart Nearby mit Kategorien, Favoriten, eigenen Markern und relativem Abstand. Die Position wird nur manuell auf der Karte gesetzt.
-- Auf der **Karte** gedrückt halten: **Spielerposition setzen** oder **Eigenen Marker erstellen**. Marker antippen zum Bearbeiten, Verschieben oder Löschen. Unter **Mein Spiel** liegen Marker, Verlauf, Cheats, 100 %, die **Sicherung** ([docs/BACKUP.md](docs/BACKUP.md)) und die installierte Datenversion.
+- Auf der **Karte** gedrückt halten: **Spielerposition setzen** oder **Eigenen Marker erstellen**. Marker antippen zum Bearbeiten, Verschieben oder Löschen. Unter **Mein Spiel** liegen Marker, Verlauf, Cheats, 100 %, die **Sicherung** ([docs/BACKUP.md](docs/BACKUP.md)) und die installierte Datenversion mit **Datenupdates**: **Nach Updates suchen**, **Update herunterladen**, Vorschau, **Installieren**, **Lokal importieren** (ZIP-Datenpaket), **Vorherige Version wiederherstellen** und **Mitgelieferte Daten verwenden** ([docs/DATA_UPDATES.md](docs/DATA_UPDATES.md)).
 
 - Unter **Entdecken** eine Kategorie und einen Typ wählen oder global suchen. Katalog und Fundorte sind getrennt. Treffer nach Name und je nach Daten nach Preis oder Nähe sortieren. Neue Suchfilter übernimmt die Karte. In den Details öffnet **Daten & Quellen anzeigen** die Grid-Koordinaten und Quellenangaben.
 - **Gesamtansicht** passt den Ausschnitt an die gefilterten Fundorte an. Unter **Filter** zeigt **Alle** sämtliche Kategorien. Mehrere Kategorien sind kombinierbar. **Keine** leert die Auswahl, **Nur offene** verbirgt gefundene und abgeschlossene Orte. Gruppen antippen zum Vergrößern, Einzelmarker oder Gruppen am Zoomlimit für die Liste antippen. Mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die Position. Koordinaten antippen zum Zentrieren, **Nähe** für die relative Sortierung.
@@ -38,6 +38,6 @@ Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für 
 
 ## Starterdaten
 
-[data/README.md](data/README.md) beschreibt die importierbaren, quellengebundenen Datensätze. [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) dokumentiert Lizenzen, ausgewählte Provider und offene Prüfungen.
+[data/README.md](data/README.md) beschreibt die importierbaren, quellengebundenen Datensätze. Neue Datenpakete entstehen mit `python -I tools/build_pack.py`, siehe [docs/DATA_UPDATES.md](docs/DATA_UPDATES.md). [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) dokumentiert Lizenzen, ausgewählte Provider und offene Prüfungen.
 
 Kein offizielles Rockstar-Produkt. Marken und Spielmaterial gehören ihren Rechteinhabern. Es werden keine Original-Spielgrafiken, Screenshots oder Spielarchive mitgeliefert.

@@ -1,0 +1,4 @@
+# Data files are hashed byte for byte (pack.json, translations manifest): keep LF everywhere.
+data/** text eol=lf
+updates/*.json text eol=lf
+updates/packs/*.zip binary

@@ -59,6 +59,7 @@ fun exportBackup(data: UserData, selected: Long, app: String, gameData: String, 
 /** Checks everything up front; any problem rejects the whole file. */
 fun parseBackup(text: String): Backup {
     fun check(ok: Boolean, message: String) { if (!ok) throw IllegalArgumentException(message) }
+    check(!text.startsWith("PK"), "Das ist ein Spieldatenpaket (ZIP), keine Sicherung. Datenpakete unter „Datenupdates → Lokal importieren“ einspielen.")
     val root = try { JSONObject(text) } catch (_: Exception) { throw IllegalArgumentException("Keine gültige JSON-Datei.") }
     check(root.optString("format") == BACKUP_FORMAT, "Keine Sicherung dieser App.")
     val version = root.optInt("formatVersion", 0)
