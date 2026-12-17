@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -112,8 +115,8 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
     val all = remember(results) { results.filter { it.x != null } }
     val groups = remember(all) { all.distinctBy { it.category }.associate { it.category to it.group() } }
     val available = Group.entries.drop(2)
-    var selected by rememberSaveable { mutableStateOf<List<Group>>(available) }
-    var hide by rememberSaveable { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(maps.view.groups) }
+    var hide by remember { mutableStateOf(maps.view.hide) }
     var query by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(request) { if (target != null) query = "" }
     val points = remember(all, selected, hide, marks, search, target, query) {
@@ -124,21 +127,20 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
         }
     }
     val focus = remember(points, target) { points.find { it.id == target } }
-    var showPins by rememberSaveable { mutableStateOf(true) }
+    var showPins by remember { mutableStateOf(maps.view.pins) }
     val focusPin = remember(pins, target) { pins.find { "pin:${it.id}" == target } }
     var editing by remember { mutableStateOf<Pin?>(null) }
     var moving by remember { mutableStateOf<Pin?>(null) }
     var pressed by remember { mutableStateOf<Offset?>(null) }
-    var x by rememberSaveable { mutableFloatStateOf(512f) }
-    var y by rememberSaveable { mutableFloatStateOf(512f) }
-    var zoom by rememberSaveable { mutableFloatStateOf(0f) }
+    var x by remember { mutableFloatStateOf(maps.view.x) }
+    var y by remember { mutableFloatStateOf(maps.view.y) }
+    var zoom by remember { mutableFloatStateOf(maps.view.zoom) }
     var applied by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(request) {
         if (focus != null && applied != request) {
             x = focus.point().x
             y = focus.point().y
             zoom = 32f
-            selected = arrayListOf(focus.group())
             applied = request
         }
         if (focusPin != null && applied != request) {
@@ -165,6 +167,16 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
     val active = maps.active
     val custom = search != null || target != null
     var filters by rememberSaveable { mutableStateOf(false) }
+    // A detail focus or a search is temporary and must not overwrite the normal map.
+    DisposableEffect(custom) {
+        onDispose { if (!custom) maps.saveView(MapViewPrefs(selected, hide, showPins, x, y, zoom)) }
+    }
+    LaunchedEffect(custom, selected, hide, showPins, x, y, zoom) {
+        if (!custom) {
+            kotlinx.coroutines.delay(250)
+            maps.saveView(MapViewPrefs(selected, hide, showPins, x, y, zoom))
+        }
+    }
     fun choose(next: List<Group>) {
         selected = next
         reset()
@@ -172,11 +184,22 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
     var searching by rememberSaveable { mutableStateOf(false) }
     if (searching) OutlinedTextField(query, { query = it; if (custom) reset() }, Modifier.fillMaxWidth(),
         singleLine = true, placeholder = { Text("Fundort suchen") })
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
-        TextButton(onClick = { searching = !searching; query = "" }) { Text(if (searching) "Schließen" else "Suche") }
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        IconButton(onClick = { searching = !searching; query = "" }) {
+            Icon(if (searching) Icons.Default.Close else Icons.Default.Search, if (searching) "Schließen" else "Suche")
+        }
         var layers by remember { mutableStateOf(false) }
         Box {
-            TextButton(onClick = { layers = true }) { Text(active?.name ?: "Grid") }
+            TextButton(onClick = { layers = true }) {
+                Icon(Icons.AutoMirrored.Filled.List, "Kartenebene")
+                Text(when (active?.name?.lowercase()) {
+                    null -> "Grid"
+                    "leonida-day" -> "Tag"
+                    "leonida-night" -> "Nacht"
+                    else -> "Karte wählen"
+                })
+            }
             DropdownMenu(layers, { layers = false }) {
                 DropdownMenuItem({ Text("Koordinatengrid") }, { maps.select(null); layers = false })
                 maps.installed.filter { it.minZoom >= 0 }.forEach { map ->
@@ -190,9 +213,10 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                 search != null -> "Suche"
                 else -> "${selected.size}/${available.size}"
             }
-            Text("Filter · $label" + if (hide) " · offen" else "")
+            Icon(Icons.Default.Settings, "Kartenfilter")
+            Text(label + if (hide) " · offen" else "")
         }
-        TextButton(onClick = { zoom = 0f }) { Text("Gesamtansicht") }
+        IconButton(onClick = { zoom = 0f }) { Icon(Icons.Default.Home, "Gesamtansicht") }
     }
     if (!filters) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), horizontalArrangement = gap) {
         FilterChip(!custom && selected == available, { choose(available) }, { Text("Alle") })
@@ -205,6 +229,7 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             title = { Text("Kartenfilter") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Caption("Karte gedrückt halten, um die Position oder einen Marker zu setzen.")
                     FlowRow(horizontalArrangement = gap) {
                         FilterChip(!custom && selected.size == available.size, { choose(available) }, { Text("Alle") })
                         FilterChip(!custom && selected.isEmpty(), { choose(emptyList()) }, { Text("Keine") })
@@ -351,8 +376,16 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                 drawCircle(base, 3.dp.toPx(), at)
             }
         }
-        Column(Modifier.align(Alignment.CenterEnd).background(panel, RoundedCornerShape(14.dp))) {
-            for (factor in listOf(2f, .5f)) TextButton(onClick = {
+        Column(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).background(panel, RoundedCornerShape(14.dp))) {
+            IconButton(onClick = {
+                if (position == null) pressed = camera().origin
+                else {
+                    x = position.x
+                    y = position.y
+                    zoom = max(zoom, 16f)
+                }
+            }) { Icon(Icons.Default.LocationOn, if (position == null) "Position in Kartenmitte setzen" else "Zu meiner Position", tint = accent) }
+            for (factor in listOf(2f, .5f)) IconButton(onClick = {
                 val current = camera()
                 x = current.origin.x
                 y = current.origin.y
@@ -363,20 +396,14 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             Modifier.background(panel).padding(5.dp), color = if (moving != null) accent else ink,
             style = MaterialTheme.typography.labelSmall)
         Text("Open GTA 6 Map · CC BY 4.0 ⓘ", Modifier.align(Alignment.BottomStart)
-            .background(panel).clickable(onClick = info).padding(7.dp), color = accent,
+            .clickable(onClick = info).heightIn(min = 48.dp).wrapContentHeight(Alignment.Bottom).background(panel).padding(6.dp), color = accent,
             style = MaterialTheme.typography.labelMedium)
     }
     Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).clickable(enabled = position != null) {
-            position?.let {
-                x = it.x
-                y = it.y
-                zoom = max(zoom, 16f)
-            }
-        }) {
-            Caption(player.coordinates())
-            if (position == null) Caption("Gedrückt halten für Position oder Marker")
-        }
+        if (position == null) {
+            Text("Position nicht gesetzt", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+            TextButton(onClick = { filters = true }) { Text("Hilfe & Filter") }
+        } else Text("Position gesetzt", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
         if (position != null) {
             TextButton(onClick = { nearby = true }, enabled = points.isNotEmpty()) { Text("Nähe") }
             TextButton(onClick = { move(player.copy(x = null, y = null)) }) { Text("Löschen") }

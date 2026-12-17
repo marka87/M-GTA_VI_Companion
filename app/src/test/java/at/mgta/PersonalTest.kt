@@ -113,6 +113,16 @@ class PersonalTest {
             val text = exportBackup(before, 4, "0.5 (6)", "v", 0)
             assertFalse("pmtiles" in text.lowercase())
             val backup = parseBackup(text)
+            assertNull(backup.mapView)
+            val view = MapViewPrefs(listOf(Group.Car), true, false, 345f, 233f, 4f)
+            val updated = parseBackup(exportBackup(before, 4, "0.7.1", "v", 0, view))
+            assertEquals(view, updated.mapView)
+            assertEquals(backup.data.profiles, updated.data.profiles)
+            MapPackages(app).restoreView(view)
+            assertEquals(view, MapPackages(app).view)
+            assertThrows(IllegalArgumentException::class.java) {
+                MapViewPrefs.parse(view.json().put("zoom", -1))
+            }
             assertEquals(4L, backup.selected)
             assertEquals(1, backup.unknown(setOf("shipmind:prologue", "atlas:completion:vaults-hit", "open-map:garage-002")))
             dao.replaceAll(UserData(listOf(Profile(9, "Andere")), emptyList(), emptyList(), emptyList(), emptyList()))

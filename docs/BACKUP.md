@@ -8,6 +8,8 @@ Eine Datei `m-gta-vi-sicherung-JJJJ-MM-TT.json` mit:
 
 - `format` = `m-gta-vi-companion-backup`, `formatVersion` = 1, `appVersion`, `created` (ISO-8601), `gameData` (Datenversion der installierten Spieldaten), `selectedProfile`.
 - `profiles[]`: `id`, `name`, Spielerposition `x`/`y` (Grid 0–1024, optional), `spoilers`, `progress[]` (`mission`, `status`), `marks[]` (`content`, favorite, found, owned, completed, auch bestätigte 100-%-Kriterien), `pins[]` (eigene Marker mit Kategorie, Farbe, Koordinaten, Datum, erledigt), `history[]` (`content`, `time`).
+- Ab 0.7.1 optional `mapView` für die gemeinsame Kartenansicht mit Kategorien, Offen-Filter, Marker-Sichtbarkeit, Mittelpunkt, Zoom und lokaler Paket-ID. Bei älteren Sicherungen bleiben die Karteneinstellungen erhalten. Eine unbekannte Paket-ID führt zum Grid. Nach erneutem Import die Ebene auswählen.
+- Die installierte Spieldatenversion ist Metadatum. Eine JSON-Wiederherstellung installiert kein Datenpaket. Suche und Detailfokus sind temporär.
 - `mapPackages`: nur ein Hinweis. PMTiles-Kartenpakete sind nicht enthalten.
 
 Alle Verweise nutzen die stabilen IDs der Datenpakete (`shipmind:…`, `open-map:…`, `atlas:…`, `databank:…`). Keine Zugangsdaten, Schlüssel oder Kartendateien.

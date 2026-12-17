@@ -34,6 +34,24 @@ class MapPackagesTest {
         return header.array() + root + meta + tile
     }
 
+    @Test fun mapControlsAndLayerSurviveRestartAndRestore() = runBlocking {
+        val app = RuntimeEnvironment.getApplication()
+        val maps = MapPackages(app)
+        maps.install("Day", 0, {}) { fixture().inputStream() }
+        val day = maps.active!!
+        val view = MapViewPrefs(listOf(Group.Weapon), true, false, 120f, 880f, 12f)
+        maps.saveView(view)
+        val restarted = MapPackages(app)
+        assertEquals(view, restarted.view)
+        assertEquals(day, restarted.active)
+        restarted.select(null)
+        restarted.restoreView(MapViewPrefs.parse(view.copy(layer = day.file.name).json()))
+        assertEquals(day, restarted.active)
+        restarted.restoreView(view.copy(layer = "missing"))
+        assertNull(MapPackages(app).active)
+        assertEquals(1, restarted.installed.size)
+    }
+
     @Test fun importSwitchRestartAndDelete() = runBlocking {
         val app = RuntimeEnvironment.getApplication()
         val maps = MapPackages(app)

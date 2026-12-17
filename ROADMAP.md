@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Phase 7 (0.7) im Code umgesetzt. Es gilt ein **Feature Freeze**: keine großen funktionalen Erweiterungen ohne ausdrücklichen Auftrag. Offen bleiben die Sichtprüfung auf dem Gerät, der exakte Fundortabgleich und die Rechtefreigabe für eine Basiskarte.
+Status: Phase 7 einschließlich UI-Politur 0.7.1 im Code umgesetzt. Es gilt ein **Feature Freeze**: keine großen funktionalen Erweiterungen ohne ausdrücklichen Auftrag. Offen bleiben die Sichtprüfung auf dem Gerät, der exakte Fundortabgleich und die Rechtefreigabe für eine Basiskarte.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.
@@ -41,6 +41,9 @@ Status: Phase 7 (0.7) im Code umgesetzt. Es gilt ein **Feature Freeze**: keine g
 
 ## Phase 7 — Vollständiges UX/UI-Redesign (0.7)
 - Sunset-Header, adaptive Kategorien, kompaktere Übersichten und getrennte Einstellungen umgesetzt. Gerätevergleich und Update mit dem dokumentierten Testschlüssel offen.
+
+### 0.7.1 · UI-Politur
+Kompaktere Ansichten, gemeinsame Fortschrittsanzeige und gespeicherte Karteneinstellungen. Signierter Build und Geräteprüfung offen. Nächster Schritt ist die Qualitätssicherung in 0.9.
 
 ## Phase 8 — Qualitätssicherung und Release-Vorbereitung (0.9)
 - Abschließende Qualitätsprüfung, Performance, Geräteprüfung, Release-Signatur.

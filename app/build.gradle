@@ -25,15 +25,15 @@ android {
         }
         buildTypes.debug.signingConfig signingConfigs.stable
     } else {
-        logger.warn('M-GTA: keine Signaturkonfiguration (mgta.storeFile). Debug-Schlüssel dieses Rechners wird verwendet, Updates können fehlschlagen.')
+        buildTypes.debug.signingConfig = null
     }
     compileSdk 36
     defaultConfig {
         applicationId 'at.mgta.companion'
         minSdk 26
         targetSdk 36
-        versionCode 8
-        versionName '0.7'
+        versionCode 9
+        versionName '0.7.1'
     }
     testOptions.unitTests.includeAndroidResources = true
     buildFeatures { compose true; buildConfig true }
@@ -69,4 +69,24 @@ dependencies {
     testImplementation 'org.json:json:20250517'
     testImplementation 'org.robolectric:robolectric:4.16.1'
     testImplementation 'androidx.compose.ui:ui-test-junit4:1.9.4'
+}
+
+// Both build tools must use the documented certificate. Never fall back to ~/.android/debug.keystore.
+def expectedCertificate = '0785f95220af6e3f2f54636c57d9d142a44e33f19e0eb2fd94e1b61813f346d4'
+def verifyKey = tasks.register('verifyUpdateKey') {
+    doLast {
+        def config = android.signingConfigs.findByName('stable')
+        if (!config?.storeFile?.isFile() || !config.storePassword || !config.keyAlias || !config.keyPassword) {
+            throw new GradleException('Update-Schlüssel fehlt oder ist unvollständig. Siehe docs/SIGNING.md. Kein Debug-Ersatz.')
+        }
+        def store = java.security.KeyStore.getInstance(config.storeFile, config.storePassword.toCharArray())
+        def cert = store.getCertificate(config.keyAlias)
+        if (!cert || !store.isKeyEntry(config.keyAlias) ||
+            java.security.MessageDigest.getInstance('SHA-256').digest(cert.encoded).encodeHex().toString() != expectedCertificate) {
+            throw new GradleException('Falscher Update-Schlüssel. Erwartetes SHA-256: ' + expectedCertificate)
+        }
+    }
+}
+tasks.matching { it.name in ['validateSigningDebug', 'packageDebug', 'signDebugBundle'] }.configureEach {
+    dependsOn verifyKey
 }

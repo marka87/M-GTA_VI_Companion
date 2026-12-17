@@ -356,18 +356,21 @@ fun PlayerScreen(lib: Library, play: Play, spoil: (Boolean) -> Unit, selected: S
         if (settings) {
             BackHandler { settings = false }
             TextButton(onClick = { settings = false }) { Text("‹ Einstellungen") }
+            Heading("Allgemein")
             SpoilerSwitch(spoilers, spoil)
             Tile("Kartenverwaltung", "Offline-Karten und Grid", Group.Service, click = manage)
             BackupSection(lib)
-            Heading("Installierte Spieldaten")
-            DataVersion(lib)
             DataUpdates(lib)
+            Heading("Quellen und Daten")
+            DataVersion(lib)
             OutlinedButton(onClick = info) { Text("Quellen & Lizenzen") }
             return@Column
         }
         Sunset("Mein Spiel")
-        Hero {
-            Tile(current.name, "Ausgewählt", Group.Service, true) { profilesOpen = !profilesOpen }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                Tile(current.name, "Ausgewählt", Group.Service, true) { profilesOpen = !profilesOpen }
+            }
             TextButton(onClick = { profilesOpen = !profilesOpen }) { Text("Profile verwalten") }
         }
         if (profilesOpen) {
@@ -400,6 +403,7 @@ fun PlayerScreen(lib: Library, play: Play, spoil: (Boolean) -> Unit, selected: S
             CardLink(title.removePrefix("Besitz · "), count, collectionGroup(title)) { selectCollection(title) }
         } + CardLink(View.Pins.label, pins.size.toString(), Group.Activity) { show(View.Pins) })
         Tile(View.History.label, "Verlauf dieses Profils") { show(View.History) }
+        HorizontalDivider()
         Tile("Einstellungen", "Karten, Sicherung, Updates & Quellen", Group.Service) { settings = true }
     }
 }
@@ -408,11 +412,13 @@ fun PlayerScreen(lib: Library, play: Play, spoil: (Boolean) -> Unit, selected: S
 @Composable
 fun DataVersion(lib: Library) {
     val s = lib.starter
-    Caption("Open GTA 6 Map · ${s.map.getString("upstreamCommit").take(7)} · ${s.map.getString("retrievedDate")}")
-    Caption("Shipmind · ${s.story.getString("upstreamCommit").take(7)} · ${s.story.getString("retrievedDate")}")
-    Caption("GTA Atlas · ${s.atlas.getString("sha256").take(8)}")
-    Caption("GTA 6 Databank · ${s.databank.getString("sha256").take(8)} · ${s.databank.getString("dataRefreshed")}")
-    Caption("Übersetzungen · ${s.translationManifest.getInt("translated")}/${s.translationManifest.getInt("texts")} Texte · " +
-        s.translationManifest.getString("sha256").take(8))
+    Expandable("Revisionen und Prüfsummen", "versions") {
+        Caption("Open GTA 6 Map · ${s.map.getString("upstreamCommit").take(7)} · ${s.map.getString("retrievedDate")}")
+        Caption("Shipmind · ${s.story.getString("upstreamCommit").take(7)} · ${s.story.getString("retrievedDate")}")
+        Caption("GTA Atlas · ${s.atlas.getString("sha256").take(8)}")
+        Caption("GTA 6 Databank · ${s.databank.getString("sha256").take(8)} · ${s.databank.getString("dataRefreshed")}")
+        Caption("Übersetzungen · ${s.translationManifest.getInt("translated")}/${s.translationManifest.getInt("texts")} Texte · " +
+            s.translationManifest.getString("sha256").take(8))
+    }
     if (lib.orphans > 0) Caption("${lib.orphans} persönliche Einträge verweisen auf Spieldaten, die in dieser Version fehlen. Sie bleiben gespeichert.")
 }

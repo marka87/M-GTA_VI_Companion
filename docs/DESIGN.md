@@ -1,4 +1,4 @@
-# Vice City · Designsystem 0.7
+# Vice City · Designsystem 0.7.1
 
 ## Palette
 Design.kt definiert Hintergrund #11101B, Fläche #201C2D, erhöhte Fläche #30263C, Koralle #FF6B78, Sunset Pink #F34F9B, Text #FFF2DF, Sekundärtext #B9B2C5 und Linien #3D3549.
@@ -20,8 +20,14 @@ Kategorie über Symbol und Farbe erhalten. Persönlichen Status getrennt anzeige
 ## Aufbau und Komponenten
 - Sunset zeichnet Sonne, Küste, Skyline und Palmen hinter geneigten, kräftigen Titeln. Hero bündelt Profil, aktive Mission oder Fortschritt. Lange Texte auf ruhigen Flächen.
 - Categories verteilt Kacheln abhängig von Breite und Schriftmaß auf eine bis vier Spalten. Tile ist die kompakte Listenzeile. Section, Heading, Field und Expandable strukturieren Details und Quellen.
-- ProgressBlock und Meter zeigen getrennte Ringe und Balken mit Zählern. Kein errechneter Gesamtabschluss. Home zeigt höchstens drei Nearby-Treffer und drei Verlaufseinträge.
+- ProgressBlock und Meter zeigen je einen Balken mit Zähler pro Missionsart, Gold für Hauptmissionen und Pink für Nebenmissionen. Bei null bleibt die Spur leer. Kein errechneter Gesamtabschluss. Home zeigt höchstens drei Nearby-Treffer und drei Verlaufseinträge.
 - Material-3-Aktionen, Chips, Dialoge und Karten-Sheet verwenden das gemeinsame dunkle Theme. Die Karte behält die Projektion und nutzt die importierten Ebenen oder das neutrale Grid.
+
+## Politur in 0.7.1
+- Home integriert Community-Hinweis und Suche in die Kopfzeile. Eine leere Mission bekommt eine Zeile. Entdecken beginnt mit Header, Suche, Fundortfilter und Spoilerschalter.
+- Die Küstenstraße auf Home, die Bucht in Entdecken, die Hochhäuser in Story und das Art-déco-Motiv in Mein Spiel unterscheiden die Seiten. Kachelmotive nutzen nur den freien Platz neben Symbol und Zahl. Violettes Herz für Favoriten, Pin für eigene Marker.
+- Die Navigation markiert die Auswahl mit Fläche und korallfarbenem Inhalt. Kapitel zeigen getrennte Zahlen, einen gemeinsamen Balken und den Klappzustand. Ein Haken setzt alle zugehörigen Missionen voraus.
+- Technische Details stehen in aufklappbaren Abschnitten. Bestätigungen und Hinweise auf nicht zugeordnete Daten bleiben sichtbar.
 
 ## Herkunft und Grenzen
 Eigene Compose-Zeichenpfade und Verläufe in Design.kt und Sunset.kt. Keine fremden Grafik- oder Schriftdateien eingebettet. Android stellt die Systemschrift bereit. Bestehende Compose-Material-Symbole über AndroidX (Apache 2.0). Keine Bilddownloads.

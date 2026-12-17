@@ -209,7 +209,10 @@ fun DataUpdates(lib: Library) {
                     Text("Lokal importieren")
                 }
             }
-            Caption("Verbindet sich nur auf Knopfdruck per HTTPS mit github.com (raw.githubusercontent.com). Es werden keine persönlichen Daten übertragen. Die Prüfsumme schützt vor beschädigten Downloads, ist aber keine Herausgeber-Signatur.")
+            Caption("Nur auf Knopfdruck · keine persönlichen Daten")
+            Expandable("Verbindung und Prüfsumme", "network") {
+                Caption("HTTPS über raw.githubusercontent.com. Die Prüfsumme schützt vor beschädigten Downloads, ist aber keine Herausgeber-Signatur.")
+            }
             val previous = lib.packs.previous()
             if (previous != null) {
                 val older = previous.info.version < lib.packs.bundled.version

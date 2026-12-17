@@ -43,15 +43,15 @@ fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, ind
          locate: (Entry) -> Unit, go: (Page) -> Unit, collection: (String) -> Unit, show: (View) -> Unit, editPin: (Pin) -> Unit) {
     val missions = play.missions
     val progress = play.progress
-    val (side, main) = remember(missions) { missions.partition { it.optional() } }
+    val side = remember(missions) { missions.filter { it.optional() } }
     val active = activeMain(missions, progress)
     LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 12.dp)) {
         item(key = "head") {
-            Sunset("Home")
+            Sunset("Home") { go(Page.Search) }
             Column {
                 var menu by remember { mutableStateOf(false) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(player.name, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(player.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     if (profiles.size > 1) Box {
                         TextButton(onClick = { menu = true }) { Text("Profil wechseln") }
                         DropdownMenu(menu, { menu = false }) {
@@ -67,62 +67,58 @@ fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, ind
             }
         }
         item(key = "mission") {
-            Hero {
-                Heading("Aktuelle Mission")
-                when {
-                    !spoilers -> {
-                        Caption("Missionstitel sind durch den Spoilerschutz verborgen.")
-                        TextButton(onClick = { spoil(true) }) { Text("Story & Spoiler anzeigen") }
-                    }
-                    active.isEmpty() -> {
-                        Caption("Keine aktive Hauptmission")
-                        OutlinedButton(onClick = { go(Page.Story) }) { Text("Mission auswählen") }
-                    }
-                    else -> for (m in active) {
-                        Tile(m.title, "▶ Aktuelle Hauptmission · " + missionLine(m.id, play), Group.Main, true) { open(m) }
-                        val places = m.links("locations").mapNotNull(index::entry)
-                        Row(horizontalArrangement = gap) {
-                            if (hasHelp(m, index)) OutlinedButton(onClick = { open(m) }) { Text("Missionshilfe") }
-                            places.firstOrNull()?.let { place -> OutlinedButton(onClick = { locate(place) }) { Text("Auf Karte") } }
-                        }
+            if (!spoilers) {
+                TextButton(onClick = { spoil(true) }) { Text("Story & Spoiler anzeigen") }
+            } else if (active.isEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Caption("Keine aktive Hauptmission") }
+                    TextButton(onClick = { go(Page.Story) }) { Text("Mission auswählen") }
+                }
+            } else Hero {
+                for (m in active) {
+                    Tile(m.title, "▶ Aktuelle Hauptmission · " + missionLine(m.id, play), Group.Main, true) { open(m) }
+                    val places = m.links("locations").mapNotNull(index::entry)
+                    Row(horizontalArrangement = gap) {
+                        if (hasHelp(m, index)) OutlinedButton(onClick = { open(m) }) { Text("Missionshilfe") }
+                        places.firstOrNull()?.let { place -> OutlinedButton(onClick = { locate(place) }) { Text("Auf Karte") } }
                     }
                 }
-                if (spoilers) for (m in side.filter { progress[it.id] == Status.Aktiv }) {
-                    Tile(m.title, "▶ Aktive Nebenmission", Group.Side, true) { open(m) }
-                }
+            }
+            if (spoilers) for (m in side.filter { progress[it.id] == Status.Aktiv }) {
+                Tile(m.title, "▶ Aktive Nebenmission", Group.Side, true) { open(m) }
             }
         }
         item(key = "near") {
-            Section(View.Nearby.label) {
-                if (player.x == null) {
-                    Caption("Position manuell auf der Karte setzen.")
-                    OutlinedButton(onClick = { go(Page.Map) }) { Text("Position setzen") }
-                } else {
-                    val spots = rememberNearby(index, pins, player, marks, NearbyFilter())
-                    if (spots == null) Caption("Wird berechnet …")
-                    else {
-                        var category by remember { mutableStateOf<Group?>(null) }
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = gap) {
-                            FilterChip(category == null, { category = null }, { Text("Alle") })
-                            nearbyGroups.forEach { g ->
-                                FilterChip(category == g, { category = g }, { Text(g.label) }, leadingIcon = { Badge(g) })
-                            }
+            if (player.x == null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Heading(View.Nearby.label) }
+                    TextButton(onClick = { go(Page.Map) }) { Text("Position setzen") }
+                }
+            } else Section(View.Nearby.label) {
+                val spots = rememberNearby(index, pins, player, marks, NearbyFilter())
+                if (spots == null) Caption("Wird berechnet …")
+                else {
+                    var category by remember { mutableStateOf<Group?>(null) }
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = gap) {
+                        FilterChip(category == null, { category = null }, { Text("Alle") })
+                        nearbyGroups.forEach { g ->
+                            FilterChip(category == g, { category = g }, { Text(g.label) }, leadingIcon = { Badge(g) })
                         }
-                        val list = spots.filter { category == null || it.group == category }.take(3)
-                        if (list.isEmpty()) Caption("Keine offenen Einträge.")
-                        list.forEach { spot ->
-                            Tile(spot.title, closeness(spot.distance).label + if (spot.pin != null) " · ◆ Eigener Marker"
-                                else " · " + spot.availability.mark, spot.group) {
-                                spot.entry?.let(open) ?: spot.pin?.let(editPin)
-                            }
+                    }
+                    val list = spots.filter { category == null || it.group == category }.take(3)
+                    if (list.isEmpty()) Caption("Keine offenen Einträge.")
+                    list.forEach { spot ->
+                        Tile(spot.title, closeness(spot.distance).label + if (spot.pin != null) " · ◆ Eigener Marker"
+                            else " · " + spot.availability.mark, spot.group) {
+                            spot.entry?.let(open) ?: spot.pin?.let(editPin)
                         }
-                        Row {
-                            TextButton(onClick = {
-                                lib.nearby = category?.let { NearbyFilter(groups = setOf(it), pins = false) } ?: NearbyFilter()
-                                show(View.Nearby)
-                            }) { Text("Alle anzeigen ›") }
-                            TextButton(onClick = { go(Page.Map) }) { Text("Position ändern") }
-                        }
+                    }
+                    Row {
+                        TextButton(onClick = {
+                            lib.nearby = category?.let { NearbyFilter(groups = setOf(it), pins = false) } ?: NearbyFilter()
+                            show(View.Nearby)
+                        }) { Text("Alle anzeigen ›") }
+                        TextButton(onClick = { go(Page.Map) }) { Text("Position ändern") }
                     }
                 }
             }
@@ -132,7 +128,7 @@ fun Home(lib: Library, profiles: List<Profile>, player: Profile, play: Play, ind
                 val counts = remember(index, marks, spoilers) { collectionCounts(index, marks, spoilers) }
                 Categories(counts.filter { (label, value) -> !label.startsWith("Aktivitäten") || value != "0" }.map { (label, value) ->
                     val group = collectionGroup(label)
-                    CardLink(label, value, group) {
+                    CardLink(label.removeSuffix(" gefunden").removeSuffix(" im Besitz"), value, group) {
                         collection(when {
                             label.endsWith("im Besitz") -> "Besitz · ${group.label}"
                             label.startsWith("Sammelobjekte") -> "Sammelfortschritt · Fundorte"

@@ -1,5 +1,7 @@
 package at.mgta
 
+import org.json.JSONObject
+
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -37,6 +39,21 @@ class MapPackages(context: Context) {
             }
         }
         active = installed.find { it.minZoom >= 0 && it.file.name == prefs.getString("active", null) }
+    }
+
+    var view = prefs.getString("view", null)?.let { runCatching { MapViewPrefs.parse(JSONObject(it)) }.getOrNull() }
+        ?: MapViewPrefs()
+        private set
+
+    fun saveView(next: MapViewPrefs) {
+        if (next == view) return
+        view = next
+        prefs.edit { putString("view", next.json().toString()) }
+    }
+
+    fun restoreView(saved: MapViewPrefs) {
+        saveView(saved)
+        select(installed.find { it.file.name == saved.layer && it.minZoom >= 0 })
     }
 
     fun select(map: MapPackage?) {
@@ -192,5 +209,27 @@ fun MapManagement(maps: MapPackages) {
                     removing = null
                 }) { Text("Löschen") }
             }, dismissButton = { TextButton(onClick = { removing = null }) { Text("Abbrechen") } })
+    }
+}
+
+/** Global map controls. The layer is a local package ID, never a path to open. */
+data class MapViewPrefs(
+    val groups: List<Group> = Group.entries.drop(2), val hide: Boolean = false, val pins: Boolean = true,
+    val x: Float = 512f, val y: Float = 512f, val zoom: Float = 0f, val layer: String? = null
+) {
+    fun json() = JSONObject().put("groups", org.json.JSONArray(groups.map { it.name }))
+        .put("hide", hide).put("pins", pins).put("x", x).put("y", y).put("zoom", zoom).put("layer", layer)
+
+    companion object {
+        fun parse(o: JSONObject): MapViewPrefs {
+            val names = o.getJSONArray("groups")
+            val groups = List(names.length()) { Group.valueOf(names.getString(it)) }
+            require(groups.all { it in Group.entries.drop(2) } && groups.distinct() == groups) { "Ungültige Kartenfilter" }
+            val x = o.getDouble("x").toFloat()
+            val y = o.getDouble("y").toFloat()
+            val zoom = o.getDouble("zoom").toFloat()
+            require(x in 0f..1024f && y in 0f..1024f && (zoom == 0f || zoom in 1f..256f)) { "Ungültige Kartenansicht" }
+            return MapViewPrefs(groups, o.getBoolean("hide"), o.getBoolean("pins"), x, y, zoom, o.optString("layer").ifBlank { null })
+        }
     }
 }

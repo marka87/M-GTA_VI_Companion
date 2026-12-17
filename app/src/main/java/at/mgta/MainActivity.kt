@@ -7,7 +7,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -167,9 +166,9 @@ fun CompanionApp(lib: Library) {
         }
         return
     }
-    val progress by key(player.id) {
+    val loadedProgress by key(player.id) {
         remember { lib.players.progress(player.id).map { list -> list.associate { it.mission to it.status } } }
-            .collectAsState(emptyMap())
+            .collectAsState(initial = null)
     }
     val marks by key(player.id) {
         remember { lib.players.marks(player.id).map { list -> list.associateBy { it.content } } }
@@ -194,6 +193,11 @@ fun CompanionApp(lib: Library) {
     // Detail trail and page to restore when leaving a map opened from "Auf Karte zeigen".
     var mapReturn by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var returnPage by rememberSaveable { mutableStateOf(Page.Home) }
+    val pages = rememberSaveableStateHolder()
+    val progress = loadedProgress ?: run {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
     fun navigate(next: Page) {
         pinEditing = null
         mapReturn = emptyList()
@@ -237,7 +241,6 @@ fun CompanionApp(lib: Library) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(item.label, style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (page == item) FontWeight.Bold else FontWeight.Normal)
-                            if (page == item) Spacer(Modifier.padding(top = 3.dp).size(28.dp, 3.dp).background(accent))
                         }
                     })
             }
@@ -246,7 +249,7 @@ fun CompanionApp(lib: Library) {
         val fullMap = page == Page.Map && detail == null && !info
         Column(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()
             .padding(horizontal = if (fullMap) 0.dp else 14.dp).fillMaxSize()) {
-            if (!fullMap && (page == Page.Home || management || detail != null || info || view != null)) {
+            if (!fullMap && (management || detail != null || info || view != null)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (management || detail != null || info || view != null) TextButton(onClick = ::back) { Text("‹ Zurück") }
                     Column(Modifier.weight(1f)) {
@@ -285,7 +288,6 @@ fun CompanionApp(lib: Library) {
                 target = null
                 navigate(Page.Map)
             }
-            val pages = rememberSaveableStateHolder()
             val byId = remember(rows) { rows.associateBy { it.id } }
             val item = detail?.let { byId[it] }
             val missions = remember(rows) { orderedMissions(rows) }

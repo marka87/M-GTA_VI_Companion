@@ -112,8 +112,12 @@ fun Discovery(index: DiscoverIndex, query: String, edit: (String) -> Unit, spoil
         pending = false
     }
     BackHandler(group != null || query.isNotBlank()) { back() }
+    var placesOnly by rememberSaveable { mutableStateOf(false) }
     val root = group == null && query.isBlank()
-    val results = remember(index, group, type, query, spoilers) { index.find(query, spoilers, group, type) }
+    val results = remember(index, group, type, query, spoilers, placesOnly) {
+        val matches = index.find(query, spoilers, group, type)
+        if (placesOnly) matches.filter { it.x != null } else matches
+    }
     val choices = remember(results) { if (group == null) emptyMap() else results.groupBy(index::subtype).toSortedMap() }
     val browsing = query.isBlank() && type == null && choices.size > 1
     val modes = remember(results, player) {
@@ -142,13 +146,19 @@ fun Discovery(index: DiscoverIndex, query: String, edit: (String) -> Unit, spoil
         mapFilter(if (root) null else visible.flatMap { if (it.x != null) listOf(it) else index.places(it) }
             .mapTo(mutableSetOf()) { it.id })
     }
+    if (root) Sunset("Entdecken")
+    if (group != null && placesOnly) TextButton(onClick = { placesOnly = false; type = null }) { Text("Nur Fundorte ×") }
     OutlinedTextField(query, { edit(it); group = null; type = null; pending = false }, Modifier.fillMaxWidth(),
         singleLine = true, placeholder = { Text("Name, Typ oder Gebiet") }, shape = RoundedCornerShape(16.dp),
         trailingIcon = { if (query.isNotEmpty()) TextButton(onClick = { edit("") }) { Text("Leeren") } })
     key(group, type, query, spoilers, pending, selectedSort) {
         LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
-            if (root) item { Sunset("Entdecken") }
-            if (group == null) item { SpoilerSwitch(spoilers, change) }
+            if (group == null) item {
+                FlowRow(horizontalArrangement = gap) {
+                    FilterChip(placesOnly, { placesOnly = !placesOnly }, { Text("Nur Fundorte") })
+                    SpoilerSwitch(spoilers, change)
+                }
+            }
             if (root) {
                 val counts = results.filterNot { it.hidden() }.groupingBy(index::group).eachCount()
                 item {
@@ -159,7 +169,7 @@ fun Discovery(index: DiscoverIndex, query: String, edit: (String) -> Unit, spoil
                         CardLink(g.label, counts[g].toString(), g) { group = g }
                     })
                 }
-                item { Caption("Einträge inklusive einzelner Fundorte") }
+                item { Caption(if (placesOnly) "Nur Fundorte" else "Einträge inklusive einzelner Fundorte") }
                 return@LazyColumn
             }
             item { TextButton(onClick = ::back) { Text("‹ " + (type ?: group?.label ?: "Alle Kategorien")) } }

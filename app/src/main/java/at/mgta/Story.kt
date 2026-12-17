@@ -27,7 +27,7 @@ fun orderedMissions(rows: List<Entry>): List<Entry> {
 fun summary(list: List<Entry>, progress: Map<String, Status>): String {
     val (side, main) = list.partition { it.optional() }
     fun count(rows: List<Entry>) = "${rows.count { progress[it.id] == Status.Erledigt }}/${rows.size}"
-    return "Haupt ${count(main)}   ·   Neben ${count(side)}"
+    return "Haupt ${count(main)}" + if (side.isEmpty()) "" else "   ·   Neben ${count(side)}"
 }
 
 @Composable
@@ -67,8 +67,28 @@ fun ColumnScope.Story(rows: List<Entry>, play: Play,
             val list = missions.filter { it.chapter == chapter.id }
             val shown = chapter.id in expanded
             item(key = chapter.id) {
-                Tile("${if (shown) "−" else "+"}  ${index + 1} · ${chapter.title}", summary(list, progress)) {
-                    expanded = if (shown) expanded - chapter.id else expanded + chapter.id
+                val done = list.count { progress[it.id] == Status.Erledigt }
+                val complete = list.isNotEmpty() && done == list.size
+                val current = list.any { progress[it.id] == Status.Aktiv }
+                val tint = when {
+                    complete -> Tone.Done.color
+                    current -> accent
+                    else -> Group.Main.tint
+                }
+                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                    color = if (shown || current) raised else panel, onClick = {
+                        expanded = if (shown) expanded - chapter.id else expanded + chapter.id
+                    }) {
+                    Column(Modifier.fillMaxWidth().padding(10.dp), gap) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${index + 1} · ${chapter.title}", Modifier.weight(1f), color = Group.Main.tint,
+                                fontWeight = FontWeight.Bold)
+                            if (complete || current) Text(if (complete) "✓  " else "▶  ", color = tint)
+                            Text(if (shown) "▴" else "▾", color = ink)
+                        }
+                        Caption(summary(list, progress))
+                        ProgressTrack(done, list.size, tint)
+                    }
                 }
             }
             if (shown) for ((optional, section) in list.groupBy { it.optional() }.toSortedMap()) {
@@ -76,8 +96,23 @@ fun ColumnScope.Story(rows: List<Entry>, play: Play,
                 items(section, key = { it.id }) { m ->
                     val group = if (m.optional()) Group.Side else Group.Main
                     val status = progress[m.id] ?: Status.Offen
-                    Box(Modifier.padding(start = 8.dp)) {
-                        Tile(m.title, "${JSONObject(m.payload).getInt("order")} · " + missionLine(m.id, play), group, status == Status.Aktiv, status == Status.Erledigt) { open(m) }
+                    val done = status == Status.Erledigt
+                    val activeRow = status == Status.Aktiv
+                    val availability = play.graph.availability(m.id, progress)
+                    val label = when {
+                        done -> "✓ Erledigt"
+                        activeRow -> "▶ Aktiv"
+                        else -> "${availability.mark} $status"
+                    }
+                    val tint = if (done) Tone.Done.color else if (activeRow) accent else muted
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .background(tint.copy(alpha = if (done || activeRow) .12f else 0f))
+                        .clickable { open(m) }.padding(horizontal = 6.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = gap) {
+                        Text(JSONObject(m.payload).getInt("order").toString(), Modifier.widthIn(min = 24.dp), color = muted)
+                        Badge(group)
+                        Text(m.title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                        Text(label, Modifier.widthIn(max = 94.dp), color = tint, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }

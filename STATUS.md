@@ -1,5 +1,16 @@
 # Projektstatus · 17.12.2026
 
+**0.7.1 · VersionCode 9 · Quellstand, kein signiertes Artefakt** · Feature Freeze
+
+- Fünf Smartphone-Screenshots von 0.7 und vier Referenzentwürfe ausgewertet. Kompaktere Übersichten, differenzierte Illustrationen, Story-Kapitel mit Fortschritt, Kartensteuerung und gruppierte Einstellungen. Siehe [DESIGN.md](docs/DESIGN.md).
+- Alle drei Fortschrittsansichten verwenden denselben Room-Datenstrom. Bis zur ersten Antwort zeigt die App einen Ladezustand. Ein dauerhafter Unterschied durch Spoilerschutz war nicht reproduzierbar. Regressionstest mit 34/91 und 0/2 bei verborgener Story bestanden.
+- Ursache des gemeldeten Einstellungsverlusts auf dem Gerät offen. Reguläre Updates behalten die bestehenden Speicherorte für Profilwahl, Room-Daten (Position, Spoilerschutz, Favoriten, Fortschritt, Marker, Verlauf), Ebene und Datenpaketauswahl. Kartenfilter und Kamera waren nur UI-Zustand und werden jetzt dauerhaft gespeichert. [Backup v1](docs/BACKUP.md) enthält optional die Kartenansicht. Eine Neuinstallation kann lokale Daten verlieren. Eine JSON-Wiederherstellung ersetzt Profildaten und installiert keine Pakete.
+- `gradlew.bat testDebugUnitTest lintDebug` erfolgreich, 42 Tests inklusive 11 Navigationstests. Lint 0 Fehler und 2 Warnungen zu Gradle-Version und Speicherplatzabfrage.
+- `assembleDebug` durch fehlenden [Testschlüssel](docs/SIGNING.md) blockiert. Negativtest mit abweichendem lokalem Zertifikat ebenfalls korrekt abgelehnt. Kein neuer Schlüssel. Eine vorhandene app-debug.apk ist kein Build von 0.7.1.
+- Kein Gerät oder Emulator verfügbar. Installierte Signatur, reguläres Update, visuelle Prüfung und Screenshots von 0.7.1 offen. Vor 0.9 Signatur der Installation abgleichen, passenden Keystore klären und signierten Build prüfen.
+
+## Vorversion
+
 **Phase 7 · Debug-APK 0.7 (versionCode 8)** · `at.mgta.companion` · `app/build/outputs/apk/debug/app-debug.apk`. Feature Freeze bleibt bestehen.
 
 ## Änderungen in 0.7

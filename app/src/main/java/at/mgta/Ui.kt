@@ -54,13 +54,20 @@ fun Expandable(title: String, key: String, content: @Composable ColumnScope.() -
 
 /** Progress row for numeric values with a known total. */
 @Composable
-fun Meter(label: String, done: Int, total: Int, tone: Tone = Tone.Active) {
+fun Meter(label: String, done: Int, total: Int, tone: Tone = Tone.Active, tint: Color = tone.color) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row {
             Text(label, Modifier.weight(1f))
-            Text("$done/$total", style = MaterialTheme.typography.titleLarge, color = if (total in 1..done) Tone.Done.color else ink)
+            Text("$done/$total", style = MaterialTheme.typography.titleMedium, color = if (total in 1..done) Tone.Done.color else ink)
         }
-        LinearProgressIndicator(progress = { if (total > 0) done.coerceAtMost(total).toFloat() / total else 0f },
-            modifier = Modifier.fillMaxWidth(), color = if (total in 1..done) Tone.Done.color else tone.color)
+        ProgressTrack(done, total, if (total in 1..done) Tone.Done.color else tint)
+    }
+}
+
+@Composable
+fun ProgressTrack(done: Int, total: Int, tint: Color) {
+    Box(Modifier.fillMaxWidth().height(4.dp).background(line)) {
+        if (total > 0 && done > 0) Spacer(Modifier.fillMaxHeight()
+            .fillMaxWidth(done.coerceAtMost(total).toFloat() / total).background(tint))
     }
 }

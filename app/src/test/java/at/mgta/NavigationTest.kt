@@ -207,6 +207,16 @@ class NavigationTest {
         ui.onNodeWithText("Welcome to Vice City").assertDoesNotExist()
         ui.onNodeWithText("Story").performClick()
         ui.onNodeWithText("34/91").assertExists()
+        ui.onNode(isToggleable() and isOn()).performClick()
+        ui.waitUntil(5000) { ui.onAllNodes(isToggleable() and isOff()).fetchSemanticsNodes().isNotEmpty() }
+        for (page in listOf("Home", "Mein Spiel", "Story")) {
+            ui.onNodeWithText(page).performClick()
+            awaitText("34/91")
+            ui.onNodeWithText("0/2").assertExists()
+            ui.onNodeWithText("Welcome to Vice City").assertDoesNotExist()
+        }
+        spoilersOn()
+        awaitText("34/91")
         ui.onNodeWithText("Keine aktive Hauptmission").assertExists()
     }
 
@@ -233,7 +243,7 @@ class NavigationTest {
         ui.onNodeWithText("Freigeschaltet durch diese 4 Missionen", substring = true).performScrollTo().assertExists()
         ui.onNodeWithText("Stufe 2 öffnen", substring = true).performScrollTo().performClick()
         ui.onNodeWithText("Auf Karte zeigen").performScrollTo().performClick()
-        awaitText("Filter · Fokus")
+        awaitText("Fokus")
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
         awaitText("Missionshilfe")
         ui.onNodeWithText("Pipework").assertExists()
@@ -315,12 +325,12 @@ class NavigationTest {
         awaitText("Mitchel Auto Center")
         ui.onNodeWithText("Mitchel Auto Center").performClick()
         ui.onNodeWithText("Auf Karte zeigen").performClick()
-        ui.onNodeWithText("Filter · Fokus").performClick()
+        ui.onNodeWithText("Fokus").performClick()
         ui.onNodeWithText("Fahrzeuge").performClick()
         awaitText("Fertig · 849 Orte")
         ui.onNodeWithText("Waffen").performScrollTo().performClick()
         ui.onNodeWithText("Fertig · 1211 Orte").performClick()
-        ui.onNodeWithText("Gesamtansicht").performClick()
+        ui.onNodeWithContentDescription("Gesamtansicht").performClick()
         awaitText("1211 Orte · unbestätigt")
         ui.onNodeWithText("Mein Spiel").performClick()
         ui.onNodeWithText("Einstellungen").performScrollTo().performClick()
@@ -328,7 +338,7 @@ class NavigationTest {
         ui.onNodeWithText("Kartenpaket importieren").assertExists()
         ui.onNodeWithText("Karte").performClick()
         awaitText("1211 Orte · unbestätigt")
-        ui.onNodeWithText("Filter · 2/8").performClick()
+        ui.onNodeWithText("2/8").performClick()
         ui.onNodeWithText("Keine").performScrollTo().performClick()
         ui.onNodeWithText("Fertig · 0 Orte").performClick()
         awaitText("0 Orte · unbestätigt")

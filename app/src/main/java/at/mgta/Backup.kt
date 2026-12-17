@@ -24,7 +24,7 @@ const val BACKUP_VERSION = 1
 private const val MAX_BACKUP = 20 * 1024 * 1024
 
 /** Validated backup content; nothing is written before the user confirms. */
-class Backup(val data: UserData, val selected: Long?, val created: String, val app: String, val gameData: String) {
+class Backup(val data: UserData, val selected: Long?, val created: String, val app: String, val gameData: String, val mapView: MapViewPrefs? = null) {
     fun unknown(known: Set<String>) = (data.progress.map { it.mission } + data.marks.map { it.content } +
         data.visits.map { it.content }).count { it !in known }
 }
@@ -33,7 +33,7 @@ private fun iso(time: Long) = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Local
     .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(time))
 
 /** Personal data only: no map packages, credentials or game data. */
-fun exportBackup(data: UserData, selected: Long, app: String, gameData: String, now: Long): String {
+fun exportBackup(data: UserData, selected: Long, app: String, gameData: String, now: Long, mapView: MapViewPrefs? = null): String {
     val profiles = JSONArray()
     for (p in data.profiles) {
         profiles.put(JSONObject().put("id", p.id).put("name", p.name).put("x", p.x ?: JSONObject.NULL)
@@ -53,7 +53,7 @@ fun exportBackup(data: UserData, selected: Long, app: String, gameData: String, 
     return JSONObject().put("format", BACKUP_FORMAT).put("formatVersion", BACKUP_VERSION).put("appVersion", app)
         .put("created", iso(now)).put("gameData", gameData).put("selectedProfile", selected)
         .put("mapPackages", "nicht enthalten · nach Neuinstallation erneut importieren")
-        .put("profiles", profiles).toString(2)
+        .put("mapView", mapView?.json()).put("profiles", profiles).toString(2)
 }
 
 /** Checks everything up front; any problem rejects the whole file. */
@@ -114,7 +114,8 @@ fun parseBackup(text: String): Backup {
         }
         val selected = if (root.isNull("selectedProfile")) null else root.getLong("selectedProfile")
         return Backup(UserData(profiles, progress, marks, pins, visits), selected?.takeIf { s -> profiles.any { it.id == s } },
-            root.optString("created"), root.optString("appVersion"), root.optString("gameData"))
+            root.optString("created"), root.optString("appVersion"), root.optString("gameData"),
+            if (root.has("mapView")) MapViewPrefs.parse(root.getJSONObject("mapView")) else null)
     } catch (e: org.json.JSONException) {
         throw IllegalArgumentException("Unvollständige oder beschädigte Sicherung.")
     }
@@ -128,7 +129,8 @@ fun appVersion(context: Context): String = context.packageManager.getPackageInfo
 private fun safetyDir(context: Context) = File(context.filesDir, "backups")
 
 suspend fun Library.backupText(context: Context) =
-    exportBackup(players.dump(), selected, appVersion(context), starter.version, System.currentTimeMillis())
+    exportBackup(players.dump(), selected, appVersion(context), starter.version, System.currentTimeMillis(),
+        maps.view.copy(layer = maps.active?.file?.name))
 
 /** Saves the current state first, then replaces all personal data in one transaction. */
 suspend fun Library.restore(context: Context, backup: Backup) {
@@ -138,6 +140,7 @@ suspend fun Library.restore(context: Context, backup: Backup) {
         dir.listFiles()?.sortedByDescending { it.name }?.drop(5)?.forEach { it.delete() }
         players.replaceAll(backup.data)
     }
+    backup.mapView?.let(maps::restoreView)
     select(backup.selected ?: backup.data.profiles.first().id)
 }
 
@@ -186,7 +189,10 @@ fun BackupSection(lib: Library) {
         }
     }
     Heading("Sicherung")
-    Caption("JSON-Datei mit Profilen, Fortschritt, Markierungen, eigenen Markern, Verlauf, Position und Spoiler-Einstellung. Kartenpakete sind nicht enthalten und müssen nach einer Neuinstallation erneut importiert werden.")
+    Caption("Alle Profile und Kartenansicht · ohne Kartenpakete")
+    Expandable("Was wird gesichert?", "backup-content") {
+        Caption("Fortschritt, Favoriten, Marker, Verlauf, Position, Spoilerschutz und Kartenfilter. Kartenpakete nach Neuinstallation erneut importieren.")
+    }
     Row(horizontalArrangement = gap) {
         Button(enabled = !busy, onClick = {
             save.launch("m-gta-vi-sicherung-" + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date()) + ".json")
