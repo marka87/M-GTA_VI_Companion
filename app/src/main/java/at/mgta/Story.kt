@@ -31,7 +31,7 @@ fun summary(list: List<Entry>, progress: Map<String, Status>): String {
 }
 
 @Composable
-fun Story(rows: List<Entry>, missions: List<Entry>, progress: Map<String, Status>,
+fun ColumnScope.Story(rows: List<Entry>, missions: List<Entry>, progress: Map<String, Status>,
           spoilers: Boolean, change: (Boolean) -> Unit, open: (Entry) -> Unit,
           transfer: (String, Set<String>) -> Unit) {
     var wizard by rememberSaveable { mutableStateOf(false) }
@@ -79,7 +79,7 @@ fun Story(rows: List<Entry>, missions: List<Entry>, progress: Map<String, Status
                         Status.Verfügbar -> "◇"
                     }
                     Box(Modifier.padding(start = 8.dp)) {
-                        Tile(m.title, "${group.label}  ·  $mark $status", group, status == Status.Aktiv) { open(m) }
+                        Tile(m.title, "$mark $status", group, status == Status.Aktiv, status == Status.Erledigt) { open(m) }
                     }
                 }
             }
@@ -87,17 +87,21 @@ fun Story(rows: List<Entry>, missions: List<Entry>, progress: Map<String, Status
     }
 }
 
+fun gaps(main: List<Entry>, target: Entry, progress: Map<String, Status>) =
+    main.takeWhile { it.id != target.id }.filter { progress[it.id] != Status.Erledigt }
+
 @Composable
-private fun Takeover(main: List<Entry>, progress: Map<String, Status>, cancel: () -> Unit,
-                     confirm: (String, Set<String>) -> Unit) {
+fun ColumnScope.Takeover(main: List<Entry>, progress: Map<String, Status>, cancel: () -> Unit,
+             fixed: Entry? = null, state: Status = Status.Aktiv,
+             confirm: (String, Set<String>) -> Unit) {
     var current by rememberSaveable { mutableStateOf<String?>(null) }
     var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
-    val target = main.find { it.id == current }
+    val target = fixed ?: main.find { it.id == current }
     fun back() {
-        if (target == null) cancel() else current = null
+        if (fixed != null || target == null) cancel() else current = null
     }
     BackHandler { back() }
-    TextButton(onClick = ::back) { Text(if (target == null) "Abbrechen" else "‹ Andere Mission") }
+    TextButton(onClick = ::back) { Text(if (fixed != null || target == null) "Abbrechen" else "‹ Andere Mission") }
     if (target == null) {
         Text("Aktuelle Hauptmission wählen", fontWeight = FontWeight.Bold)
         LazyColumn(verticalArrangement = gap) {
@@ -110,13 +114,18 @@ private fun Takeover(main: List<Entry>, progress: Map<String, Status>, cancel: (
         }
         return
     }
-    val earlier = main.takeWhile { it != target }.filter { progress[it.id] != Status.Erledigt }
+    val earlier = gaps(main, target, progress)
+    val priorChapters = earlier.filter { it.chapter != target.chapter }.map { it.id }
+    val chapters = main.map { it.chapter }.distinct()
     key(target.id) {
-        LazyColumn(verticalArrangement = gap) {
+        LazyColumn(Modifier.weight(1f), verticalArrangement = gap) {
             item {
-                Heading("Neu aktiv · ${target.title}")
+                Heading("${target.title} → $state")
+                if (progress[target.id] == Status.Erledigt && state == Status.Aktiv)
+                    Text("Diese Mission wird erneut aktiv und zählt dann nicht mehr als erledigt.", color = rose)
+                if (earlier.isNotEmpty()) Heading("Frühere Missionen offen")
                 Caption("Bisher ${progress[target.id] ?: Status.Offen}. Die Quellenreihenfolge belegt keine Voraussetzungen. Nur markierte Hauptmissionen werden erledigt. Unklare Zweige auslassen.")
-                for (m in main.filter { it != target && progress[it.id] == Status.Aktiv }) {
+                for (m in main.filter { it != target && progress[it.id] == Status.Aktiv && (state == Status.Aktiv || it.id in selected) }) {
                     Text("${m.title} → " + if (m.id in selected) "Erledigt" else "Offen", color = rose)
                 }
                 Caption("Bereits erledigte Vorgänger und alle Nebenmissionen bleiben unverändert.")
@@ -126,24 +135,44 @@ private fun Takeover(main: List<Entry>, progress: Map<String, Status>, cancel: (
                     TextButton(onClick = { selected = earlier.map { it.id } }) {
                         Text("Alle vorherigen Hauptmissionen auswählen")
                     }
+                    if (priorChapters.isNotEmpty()) TextButton(onClick = {
+                        selected = (selected + priorChapters).distinct()
+                    }) { Text("Alle früheren Kapitel auswählen") }
                     TextButton(onClick = { selected = emptyList() }) { Text("Auswahl aufheben") }
                     Caption("${selected.size} von ${earlier.size} ausgewählt")
                 }
             }
-            items(earlier, key = { it.id }) { m ->
-                val checked = m.id in selected
-                Row(Modifier.fillMaxWidth().toggleable(checked) {
-                    selected = if (it) selected + m.id else selected - m.id
-                }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked, null)
-                    Text(m.title, Modifier.padding(start = 10.dp))
+            val sections = earlier.groupBy { it.chapter }
+            for ((chapter, group) in sections) {
+                val ids = group.map { it.id }
+                val all = selected.containsAll(ids)
+                val label = if (chapter == target.chapter) "Frühere im aktuellen Kapitel"
+                    else "Kapitel ${chapters.indexOf(chapter) + 1}"
+                item {
+                    Row(Modifier.fillMaxWidth().toggleable(all) {
+                        selected = if (it) (selected + ids).distinct() else selected - ids.toSet()
+                    }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(all, null)
+                        Heading("$label · ${ids.count { it in selected }}/${ids.size}")
+                    }
                 }
             }
-            item {
-                Button(onClick = { confirm(target.id, selected.toSet()) }) {
-                    Text("Bestätigen · ${selected.size} abschließen")
+            for ((chapter, group) in sections) {
+                if (sections.size > 1) item { Heading("Kapitel ${chapters.indexOf(chapter) + 1}") }
+                items(group, key = { it.id }) { m ->
+                    val checked = m.id in selected
+                    Row(Modifier.fillMaxWidth().toggleable(checked) {
+                        selected = if (it) selected + m.id else selected - m.id
+                    }.padding(start = 16.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked, null)
+                        Text(m.title, Modifier.padding(start = 10.dp))
+                    }
                 }
             }
+        }
+        Button(onClick = { confirm(target.id, selected.toSet()) }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (state == Status.Aktiv) "Bestätigen · ${selected.size} abschließen"
+                else "Bestätigen · ${selected.size + 1} abschließen")
         }
     }
 }

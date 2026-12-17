@@ -1,6 +1,6 @@
 # M-GTA VI Companion
 
-Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.3 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+Unabhängiger Android-Spielbegleiter für GTA VI (APK). Version 0.3.1 läuft lokal ab Android 8.0. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
 
 ## Debug-Build unter Windows
 
@@ -14,9 +14,9 @@ Die signierte APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Für 
 
 ## Bedienung
 
-- Unter **Entdecken** eine Kategorie und einen Typ wählen oder global suchen. Katalog und Fundorte sind getrennt. Treffer nach Name und je nach Daten nach Preis oder Nähe sortieren. Neue Suchfilter übernimmt die Karte. **Alle** zeigt die Gesamtübersicht.
-- Die waagerechte Filterleiste gruppiert Fundorte. Mehrere Kategorien sind kombinierbar. **Keine** leert die Auswahl, **Nur offene** verbirgt gefundene und abgeschlossene Orte. Gruppen antippen zum Vergrößern, Einzelmarker oder Gruppen am Zoomlimit für die Liste antippen. Mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die Position. Koordinaten antippen zum Zentrieren, **Nähe** für die relative Sortierung.
-- **Story & Spoiler anzeigen** schaltet die Storydaten auch für die Suche frei. Für **Spielstand übernehmen** die aktuelle Hauptmission wählen, frühere Hauptmissionen gesammelt oder einzeln auswählen, Ausnahmen abwählen und die Anzahl vor der Bestätigung prüfen. Bisher aktive Hauptmissionen wechseln auf offen, wenn sie nicht zum Abschließen ausgewählt wurden. Jede Mission lässt sich einzeln korrigieren. Unter **Mein Spiel** sind Profile und Lizenzen verfügbar.
+- Unter **Entdecken** eine Kategorie und einen Typ wählen oder global suchen. Katalog und Fundorte sind getrennt. Treffer nach Name und je nach Daten nach Preis oder Nähe sortieren. Neue Suchfilter übernimmt die Karte. In den Details öffnet **Daten & Quellen anzeigen** die Grid-Koordinaten und Quellenangaben.
+- **Gesamtansicht** passt den Ausschnitt an die gefilterten Fundorte an. Unter **Filter** zeigt **Alle** sämtliche Kategorien. Mehrere Kategorien sind kombinierbar. **Keine** leert die Auswahl, **Nur offene** verbirgt gefundene und abgeschlossene Orte. Gruppen antippen zum Vergrößern, Einzelmarker oder Gruppen am Zoomlimit für die Liste antippen. Mit zwei Fingern zoomen. Langes Drücken setzt oder verschiebt die Position. Koordinaten antippen zum Zentrieren, **Nähe** für die relative Sortierung.
+- **Story & Spoiler anzeigen** schaltet die Storydaten auch für die Suche frei. Für **Spielstand übernehmen** die aktuelle Hauptmission wählen, frühere Hauptmissionen gesammelt oder einzeln auswählen, Ausnahmen abwählen und die Anzahl vor der Bestätigung prüfen. Beim Aktivieren oder Abschließen einer Hauptmission mit offenen Vorgängern erscheint dieselbe Auswahl. Kapitel oder frühere Missionen des aktuellen Kapitels markieren und einzelne Ausnahmen abwählen. Ohne Auswahl ändert die Bestätigung nur den Zielstatus und gegebenenfalls die bisher aktive Mission. Nur bei Aktivierung wechseln bisher aktive Hauptmissionen auf offen, wenn sie nicht zum Abschließen ausgewählt wurden. Jede Mission lässt sich einzeln korrigieren. Unter **Mein Spiel** sind Profile und Lizenzen verfügbar.
 
 ## Day und Night offline importieren
 

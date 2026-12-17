@@ -112,15 +112,18 @@ class DatabaseTest {
             dao.save(Progress(2, main[4], Status.Aktiv))
             suspend fun states() = dao.progress(1).first().associate { it.mission to it.status }
             val before = states()
-            dao.activate(1, main, main[42], setOf(main[0], main[3]))
+            dao.applyStory(1, main, main[42], setOf(main[0], main[3]), Status.Aktiv)
             assertEquals(before + mapOf(main[0] to Status.Erledigt, main[3] to Status.Erledigt,
                 main[4] to Status.Offen, main[42] to Status.Aktiv), states())
             dao.save(Progress(1, main[3], Status.Offen))
             assertEquals(Status.Offen, states()[main[3]])
             for (bad in listOf(side.first(), main[45])) {
-                val result = runCatching { dao.activate(1, main, main[20], setOf(bad)) }
+                val result = runCatching { dao.applyStory(1, main, main[20], setOf(bad), Status.Erledigt) }
                 assertTrue(result.isFailure)
             }
+            val prior = states()
+            dao.applyStory(1, main, main[30], setOf(main[2]), Status.Erledigt)
+            assertEquals(prior + mapOf(main[2] to Status.Erledigt, main[30] to Status.Erledigt), states())
             assertEquals(Status.Aktiv, states()[main[42]])
             assertEquals(listOf(Progress(2, main[4], Status.Aktiv)), dao.progress(2).first())
             db.close()

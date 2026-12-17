@@ -96,12 +96,13 @@ interface Players {
     suspend fun deactivate(profile: Long, main: List<String>)
 
     @Transaction
-    suspend fun activate(profile: Long, main: List<String>, current: String, completed: Set<String>) {
+    suspend fun applyStory(profile: Long, main: List<String>, current: String, completed: Set<String>, state: Status) {
+        require(state == Status.Aktiv || state == Status.Erledigt)
         val index = main.indexOf(current)
         require(index >= 0 && main.take(index).containsAll(completed))
-        deactivate(profile, main)
+        if (state == Status.Aktiv) deactivate(profile, main)
         completed.forEach { save(Progress(profile, it, Status.Erledigt)) }
-        save(Progress(profile, current, Status.Aktiv))
+        save(Progress(profile, current, state))
     }
 }
 

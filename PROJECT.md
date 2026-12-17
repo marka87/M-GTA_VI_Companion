@@ -10,7 +10,7 @@ Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter 
 - Interaktive Karte mit manuell gesetzter Spielerposition und wählbaren Kartenmarkern. Zoomabhängige Cluster, Kategoriegruppen und relative Entfernungssortierung.
 - Globales Entdecken/Suchen über alle Kategorien; Standort- und Filteransichten.
 - Kategorien für Fahrzeuge, Garagen/Immobilien, Waffen, Safes, Geld, Geheimnisse, Sammelobjekte, Aktivitäten und Story — nur tatsächlich belegte Inhalte anzeigen.
-- Spielstandübernahme pro Profil anhand der Quellenreihenfolge. Nur ausdrücklich gewählte frühere Hauptmissionen nach Bestätigung abschließen. Höchstens eine neu aktivierte Hauptmission, Nebenmissionen separat behandeln.
+- Spielstandübernahme pro Profil anhand der Quellenreihenfolge. Bei Lücken vor dem Aktivieren oder Abschließen eine kapitelweise Auswahl anbieten. Nur ausdrücklich gewählte frühere Hauptmissionen nach Bestätigung abschließen. Höchstens eine neu aktivierte Hauptmission, Nebenmissionen separat behandeln.
 - Missionen manuell als offen/verfügbar/aktiv/erledigt führen; Hinweise in mehreren Spoilerstufen.
 - Gefunden/Besessen/Favorit unabhängig vom Story-Fortschritt speichern.
 - Keine automatische Minimap-, Kamera- oder GPS-Erkennung der Spielfigur.

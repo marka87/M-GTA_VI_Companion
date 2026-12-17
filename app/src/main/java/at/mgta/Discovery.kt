@@ -41,7 +41,7 @@ class DiscoverIndex(rows: List<Entry>) {
             (data.value("price") ?: data.value("reportedPrice"))?.toDoubleOrNull()?.let { prices[row.id] = it }
             groups[row.id] = group
             types[row.id] = when {
-                row.x == null -> data.value("type") ?: row.category
+                row.x == null -> data.value("type")?.fieldLabel() ?: row.category
                 group in ownable -> data.value("typeDe") ?: data.value("type") ?: row.category
                 else -> row.category
             }
@@ -69,7 +69,7 @@ class DiscoverIndex(rows: List<Entry>) {
             (spoilers || !row.hidden()) &&
                 (group == null || group(row) == group && !row.hidden()) &&
                 (type == null || subtype(row) == type) &&
-                words.all { it in row.search || it in group(row).label.lowercase() }
+                words.all { it in row.search || it in group(row).label.lowercase() || it in types.getValue(row.id).lowercase() }
         }
     }
 }
@@ -79,8 +79,8 @@ fun ResultTile(row: Entry, player: Profile, mark: Mark?, open: (Entry) -> Unit) 
     val data = remember(row) { JSONObject(row.payload) }
     val subtitle = listOfNotNull(row.category.takeUnless { it == row.title },
         data.value("area") ?: data.value("region"),
-        if (row.x != null) "X ${row.x} Y ${row.y}" else null,
-        row.distance(player)?.let { "Δ %.2f".format(it) },
+        data.value("typeDe") ?: data.value("type")?.fieldLabel(),
+        row.distance(player)?.let { "Abstand %.2f (relativ)".format(it) },
         if (mark?.favorite == true) "★" else null, if (mark?.found == true) "✓ Gefunden" else null,
         if (mark?.owned == true) "✓ Besitz" else null, if (mark?.completed == true) "✓ Erledigt" else null)
     Tile(row.title, subtitle.joinToString(" · "), row.group()) { open(row) }

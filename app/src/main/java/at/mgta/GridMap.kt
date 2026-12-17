@@ -142,35 +142,55 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = ink.toArgb()
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = with(density) { 12.dp.toPx() }
+            textSize = with(density) { 11.dp.toPx() }
             isFakeBoldText = true
         }
     }
     val mapsContext = androidx.compose.ui.platform.LocalContext.current
     val active = maps.active
     val custom = search != null || target != null
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
-        item { FilterChip(!custom && selected.size == available.size, {
-            reset()
-            selected = available
-            zoom = 0f
-        }, { Text("Alle") }) }
-        item { FilterChip(!custom && selected.isEmpty(), { reset(); selected = arrayListOf() }, { Text("Keine") }) }
-        if (custom) item {
-            FilterChip(true, { reset(); selected = available },
-                { Text(if (target != null) "Fokus ×" else "Suche ×") })
+    var filters by rememberSaveable { mutableStateOf(false) }
+    fun choose(next: List<Group>) {
+        selected = next
+        reset()
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        TextButton(onClick = { filters = true }, modifier = Modifier.weight(1f)) {
+            val label = when {
+                target != null -> "Fokus"
+                search != null -> "Suche"
+                else -> "${selected.size}/${available.size}"
+            }
+            Text("Filter · $label" + if (hide) " · offen" else "")
         }
-        items(available) { group ->
-            FilterChip(!custom && group in selected, {
-                selected = when {
-                    custom -> arrayListOf(group)
-                    group in selected -> selected - group
-                    else -> selected + group
+        TextButton(onClick = { zoom = 0f }, modifier = Modifier.weight(1f)) { Text("Gesamtansicht") }
+    }
+    if (filters) {
+        AlertDialog(onDismissRequest = { filters = false }, containerColor = panel,
+            title = { Text("Kartenfilter") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    FlowRow(horizontalArrangement = gap) {
+                        FilterChip(!custom && selected.size == available.size, { choose(available) }, { Text("Alle") })
+                        FilterChip(!custom && selected.isEmpty(), { choose(emptyList()) }, { Text("Keine") })
+                        FilterChip(hide, { hide = !hide; if (target != null) reset() }, { Text("Nur offene") })
+                        if (custom) FilterChip(true, { choose(available) },
+                            { Text(if (target != null) "Fokus ×" else "Suche ×") })
+                    }
+                    FlowRow(horizontalArrangement = gap) {
+                        for (group in available) {
+                            FilterChip(!custom && group in selected, {
+                                choose(when {
+                                    custom -> listOf(group)
+                                    group in selected -> selected - group
+                                    else -> selected + group
+                                })
+                            }, { Text(group.label) }, leadingIcon = { Badge(group) })
+                        }
+                    }
                 }
-                reset()
-            }, { Text(group.label) }, leadingIcon = { Badge(group) })
-        }
-        item { FilterChip(hide, { hide = !hide; if (target != null) reset() }, { Text("Nur offene") }) }
+            },
+            confirmButton = { TextButton(onClick = { filters = false }) { Text("Fertig · ${points.size} Orte") } })
     }
     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clipToBounds().background(base)) {
         val size = IntSize(constraints.maxWidth, constraints.maxHeight)
@@ -203,7 +223,7 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                     if (p.x in 0f..1024f && p.y in 0f..1024f) move(player.copy(x = p.x.toDouble(), y = p.y.toDouble()))
                 }, onTap = { tap ->
                     val cam = camera()
-                    var best = 23.dp.toPx()
+                    var best = 24.dp.toPx()
                     var found = emptyList<Entry>()
                     latest.visible(cam, best) { cell, at ->
                         val distance = (tap - at).getDistance()
@@ -241,20 +261,20 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
                     drawLine(line, Offset(start.x, py), Offset(end.x, py))
                 }
             }
-            val radius = 16.dp.toPx()
+            val radius = 14.dp.toPx()
             latest.visible(cam, radius) { cell, at ->
                 val single = cell.members.singleOrNull()
                 drawCircle(panel, radius, at)
                 drawCircle(cell.tint(groups),
                     radius, at, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
-                if (single != null) symbol(groups.getValue(single.category), at, 19.dp.toPx())
+                if (single != null) symbol(groups.getValue(single.category), at, 17.dp.toPx())
                 else drawContext.canvas.nativeCanvas.drawText(cell.count, at.x, at.y + paint.textSize * .36f, paint)
             }
             focus?.let {
                 val at = cam.screen(it.point())
                 drawCircle(accent, radius + 3.dp.toPx(), at)
                 drawCircle(base, radius, at)
-                symbol(groups.getValue(it.category), at, 20.dp.toPx())
+                symbol(groups.getValue(it.category), at, 18.dp.toPx())
             }
             position?.let {
                 val at = cam.screen(it)

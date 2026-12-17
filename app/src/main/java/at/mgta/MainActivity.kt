@@ -184,18 +184,33 @@ fun CompanionApp(lib: Library) {
             val pages = rememberSaveableStateHolder()
             val item = detail?.let { id -> rows.find { it.id == id } }
             val missions = remember(rows) { orderedMissions(rows) }
-            val main = remember(missions) { missions.filterNot { it.optional() }.map { it.id } }
+            val primary = remember(missions) { missions.filterNot { it.optional() } }
+            val main = remember(primary) { primary.map { it.id } }
             fun activate(id: String, previous: Set<String>) {
-                lib.write { activate(player.id, main, id, previous) }
+                lib.write { applyStory(player.id, main, id, previous, Status.Aktiv) }
             }
             if (management) MapManagement(lib.maps)
             else if (info) Information(lib, item)
             else if (item != null) {
-                key(item.id) {
-                    Details(item, { info = true }, lib.index, player, marks,
-                        { mark -> lib.write { save(mark) } }, progress[item.id] ?: Status.Offen, { status ->
-                        if (status == Status.Aktiv && item.id in main) activate(item.id, emptySet())
-                        else lib.write { save(Progress(player.id, item.id, status)) }
+                key(item.id, player.id) {
+                    var requested by rememberSaveable { mutableStateOf<Status?>(null) }
+                    val pending = requested
+                    val current = progress[item.id] ?: Status.Offen
+                    if (pending != null) {
+                        Takeover(primary, progress, { requested = null }, item, pending) { id, previous ->
+                            lib.write { applyStory(player.id, main, id, previous, pending) }
+                            requested = null
+                        }
+                    } else Details(item, { info = true }, lib.index, player, marks,
+                        { mark -> lib.write { save(mark) } }, current, { status ->
+                        when {
+                            status == current -> Unit
+                            item.id in main && (status == Status.Aktiv || status == Status.Erledigt) &&
+                                (current == Status.Erledigt || gaps(primary, item, progress).isNotEmpty()) ->
+                                requested = status
+                            item.id in main && status == Status.Aktiv -> activate(item.id, emptySet())
+                            else -> lib.write { save(Progress(player.id, item.id, status)) }
+                        }
                     }, open) { place ->
                         target = place.id
                         focusRequest++

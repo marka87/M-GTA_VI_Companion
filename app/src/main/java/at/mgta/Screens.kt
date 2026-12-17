@@ -25,14 +25,15 @@ fun Heading(text: String) = Text(text, color = accent, fontWeight = FontWeight.B
     modifier = Modifier.padding(top = 8.dp))
 
 @Composable
-fun Tile(title: String, subtitle: String, group: Group? = null, active: Boolean = false, click: () -> Unit) {
-    Surface(onClick = click, shape = RoundedCornerShape(12.dp), color = panel,
+fun Tile(title: String, subtitle: String, group: Group? = null, active: Boolean = false, done: Boolean = false, click: () -> Unit) {
+    Surface(onClick = click, shape = RoundedCornerShape(12.dp),
+        color = if (done) Group.Cash.tint.copy(alpha = .09f).compositeOver(panel) else panel,
         border = if (active) BorderStroke(1.dp, accent) else null) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             group?.let { Badge(it) }
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.SemiBold)
-                Caption(subtitle)
+                Text(subtitle, color = if (done) Group.Cash.tint else muted, style = MaterialTheme.typography.bodyMedium)
             }
             Text("›", color = accent, style = MaterialTheme.typography.headlineSmall)
         }
@@ -84,11 +85,42 @@ fun Source(source: JSONObject) {
     source.value("licenseUrl")?.let { Caption(it) }
 }
 
+private val fieldLabels = mapOf(
+    "clothing" to "Kleidung", "bar" to "Bar", "mall" to "Einkaufszentrum",
+    "strip-club" to "Stripclub", "barber" to "Friseur", "restaurant" to "Restaurant",
+    "motel" to "Motel", "souvenir" to "Souvenirgeschäft", "market" to "Markt",
+    "liquor-store" to "Spirituosengeschäft", "electronics" to "Elektronik",
+    "footwear" to "Schuhe", "pawn-shop" to "Pfandhaus", "gun-shop" to "Waffenladen",
+    "shooting-range" to "Schießstand", "car-dealer" to "Autohändler",
+    "bowling-alley" to "Bowlingbahn", "mod-shop" to "Tuningwerkstatt",
+    "illegal-goods" to "Illegale Waren", "club" to "Club", "tattoo" to "Tattoo",
+    "Exploration and Activities" to "Erkundung und Aktivitäten", "Discoveries" to "Entdeckungen",
+    "Story and Tasks" to "Story und Aufgaben", "animals" to "Tiere", "decks" to "Decks",
+    "discoveries" to "Entdeckungen", "flamingos" to "Flamingos", "items" to "Gegenstände",
+    "jobs" to "Aufträge", "medals" to "Medaillen", "operations" to "Operationen",
+    "playlists" to "Playlists", "scans" to "Scans", "sets" to "Sets", "spots" to "Orte",
+    "styles" to "Stile", "trials" to "Prüfungen", "usd" to "US-Dollar", "vaults" to "Tresore",
+    "vehicles" to "Fahrzeuge", "weapons" to "Waffen"
+)
+
+fun String.fieldLabel() = fieldLabels[this] ?: this
+
+private fun confidence(value: String?) = when (value) {
+    "confirmed" -> "laut Quelle bestätigt"
+    "likely" -> "wahrscheinlich"
+    "tbc", "unverified" -> "unbestätigt"
+    "reported" -> "gemeldet"
+    "community" -> "Community-Meldung"
+    "press" -> "Pressebericht"
+    else -> "unbekannt"
+}
+
 @Composable
 fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile,
             marks: Map<String, Mark>, update: (Mark) -> Unit, status: Status, save: (Status) -> Unit,
             open: (Entry) -> Unit, locate: (Entry) -> Unit) {
     val data = remember(item) { JSONObject(item.payload) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     var reveal by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), gap) {
         val group = item.group()
@@ -99,8 +131,8 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
         Text(item.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if (item.x != null) {
             Text(listOfNotNull(data.value("typeDe") ?: data.value("type"), data.value("area"),
-                data.value("region"), data.value("edition")).joinToString(" · "))
-            Caption("X ${item.x}   Y ${item.y} · Verfügbarkeit unbekannt")
+                data.value("region"), data.value("edition")?.replace("ultimate", "Ultimate Edition")).joinToString(" · "))
+            Caption("Verfügbarkeit unbekannt")
             item.distance(player)?.let { Caption("Relative Entfernung · %.2f".format(it)) }
             Button(onClick = { locate(item) }) { Text("Auf Karte zeigen") }
             data.value("reportedPrice")?.let { Text("Gemeldeter Preis · $it") }
@@ -111,11 +143,10 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
                         else "Gemeldete Codes anzeigen")
                 }
             }
-            Caption("Quellenstatus · " + (data.value("sourceConfidence") ?: "unbekannt"))
         }
         if (item.atlas()) {
             data.value("manufacturer")?.let { Text(it) }
-            data.value("type")?.let { Text(it) }
+            data.value("type")?.let { Text(it.fieldLabel()) }
             data.value("price")?.let { Text("Gemeldeter Preis · $it") }
             data.value("reportedParkingSpots")?.let { Text("Gemeldete Stellplätze · $it") }
             val hints = mapOf("acquisition" to "Erwerb", "requires" to "Voraussetzungen",
@@ -133,22 +164,34 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
             }
         }
         if (item.chapter != null) {
+            var correction by rememberSaveable { mutableStateOf<Status?>(null) }
+            correction?.let { next ->
+                AlertDialog(onDismissRequest = { correction = null },
+                    title = { Text("Abschluss zurücknehmen?") },
+                    text = { Text("${item.title} wird auf „$next“ gesetzt.") },
+                    confirmButton = { TextButton(onClick = { correction = null; save(next) }) { Text("Status ändern") } },
+                    dismissButton = { TextButton(onClick = { correction = null }) { Text("Abbrechen") } })
+            }
             Heading("Missionsstatus")
             if (!item.optional()) Caption("Aktiv setzt andere aktive Hauptmissionen auf offen.")
             Status.entries.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = gap) {
                     pair.forEach { state ->
-                        FilterChip(status == state, { save(state) }, { Text(state.name) },
+                        FilterChip(status == state, {
+                                if (status == Status.Erledigt && state != status &&
+                                    (state != Status.Aktiv || item.optional())) correction = state
+                                else save(state)
+                            }, { Text(state.name) },
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp))
                     }
                 }
             }
         }
         if (item.category == "Cheats") Caption("Keine bestätigte Eingabe verfügbar.")
-        data.value("needed")?.let { Text("Gemeldetes Ziel · $it " + data.optString("unit")) }
+        data.value("needed")?.let { Text("Gemeldetes Ziel · $it " + data.optString("unit").fieldLabel()) }
         data.value("groupDe")?.let { Text(it) }
         val mark = marks[item.id] ?: Mark(player.id, item.id)
-        Column {
+        FlowRow(horizontalArrangement = gap) {
             FilterChip(mark.favorite, { update(mark.copy(favorite = !mark.favorite)) },
                 { Text(if (mark.favorite) "★ Favorit entfernen" else "☆ Zu Favoriten") })
             if (item.x != null || (item.atlas() && group == Group.Collect && !item.hidden()))
@@ -182,7 +225,16 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
             item.id.startsWith("open-map:") -> "Open GTA 6 Map · CC BY 4.0"
             else -> "Shipmind Labs · MIT"
         })
-        TextButton(onClick = info) { Text("Quellen & Lizenzen") }
+        TextButton(onClick = { expanded = !expanded }) {
+            Text(if (expanded) "Details ausblenden" else "Daten & Quellen anzeigen")
+        }
+        if (expanded) {
+            if (item.x != null) Caption("Grid · X ${item.x}   Y ${item.y}")
+            if (item.x != null || item.atlas())
+                Caption("Quellenstatus · " + confidence(data.value("sourceConfidence") ?: data.value("confidence")))
+            data.value("last_verified")?.let { Caption("Prüfdatum der Quelle · $it") }
+            TextButton(onClick = info) { Text("Quellen & Lizenzen") }
+        }
     }
 }
 
@@ -212,7 +264,7 @@ fun Information(lib: Library, item: Entry?) {
             if (item.atlas()) {
                 Heading("GTA Atlas · CC BY-SA 4.0")
                 Caption("https://atlasgta.com/data/")
-                data.value("confidence")?.let { Caption("Quellenstatus · $it") }
+                data.value("confidence")?.let { Caption("Quellenstatus · ${confidence(it)}") }
                 data.value("last_verified")?.let { Caption("Prüfdatum der Quelle · $it") }
             } else Source(if (map) lib.starter.map else lib.starter.story)
             Caption(item.id)
