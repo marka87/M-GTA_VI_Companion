@@ -1,0 +1,32 @@
+# Datenmodell (Entwurf, keine festgelegte Datenbankmigration)
+
+## GameData (aktualisierbar)
+- Source: id, url, licenseId, attribution, retrievedAt.
+- Category: id, parentId?, name, iconKey.
+- Location: id, name, categoryId, mapX?, mapY?, coordinateSystemId, region?, description?, provenanceId, verificationStatus.
+- Item: id, type (vehicle/weapon/property/safe/collectible/activity/...), name, description?, attributes (typisiert/erweiterbar), sourceId.
+- Availability: itemId, requirementType, referencedMissionId?, details?, status (verified/unknown).
+- ItemLocation: itemId, locationId, acquisitionType (find/buy/reward/unknown), price?, conditions?, confidence.
+- Mission: id, title, chapterId?, previousIds, prerequisites, startLocationId?, description?, verified.
+- Hint: missionId, stepLevel (1/2/3), order, text, spoilerLevel, sourceId.
+- ContentRelation: fromId, toId, type (in_location/requires/unlocks/related).
+- MapSource: id, coordinateSystemId, tilesInfo, attribution, licenseId.
+
+## UserData (niemals durch Spieldatenupdates ersetzen)
+- Profile: id, name, gameMode, createdAt.
+- CurrentPosition: profileId, mapX, mapY, coordinateSystemId, updatedAt.
+- MissionProgress: profileId, missionId, state (unknown/available/active/completed), updatedAt.
+- ContentProgress: profileId, itemId, state (found/owned/completed), updatedAt.
+- Favorite: profileId, contentId.
+- CustomMarker: id, profileId, mapX, mapY, label, note?.
+- Settings: profileId, spoilerMode, language, categoryFilters.
+
+## Wichtige Regeln
+- Alle IDs stabil, externe IDs mit Namensraum (provider:type:id).
+- Nicht jedes Fahrzeug hat genau einen Ort: ItemLocation ist n:m.
+- Unbekannt nicht mit false, kostenlos oder verfügbar gleichsetzen.
+- Kein Kauf-/Besitzstatus aus Fundort allein ableiten.
+- Ein Missionsnetz kann verzweigen; keine künstlich lineare Chapter-Sperre.
+- Distanzberechnung nur für Koordinaten im gleichen bekannten Referenzsystem.
+- Import in Staging validieren, atomar freigeben; Nutzerdaten unverändert lassen.
+- Feldnennung bedeutet nicht, dass die Quelle diesen Inhalt tatsächlich liefert.

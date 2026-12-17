@@ -1,0 +1,45 @@
+# M-GTA VI Companion — Projektdefinition
+
+Stand: 2026-12-17. Phase: Planung, keine Android-Implementierung.
+
+## Ziel
+Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter für GTA VI. Nutzer sollen Orte, Fahrzeuge, Waffen, Garagen, Immobilien, Safes, Geheimnisse, Sammelobjekte, Aktivitäten und Missionen finden und ihren persönlichen Fortschritt pflegen. Die Story ist ein Modul unter mehreren.
+
+## Beschlossene Anforderungen
+- Android-APK, mobil bedienbar; kein Desktop-Client erforderlich.
+- Interaktive Karte mit manuell gesetzter Spielerposition und wählbaren Kartenmarkern.
+- Globales Entdecken/Suchen über alle Kategorien; Standort- und Filteransichten.
+- Kategorien für Fahrzeuge, Garagen/Immobilien, Waffen, Safes, Geld, Geheimnisse, Sammelobjekte, Aktivitäten und Story — nur tatsächlich belegte Inhalte anzeigen.
+- Missionen manuell als offen/verfügbar/aktiv/erledigt führen; Hinweise in mehreren Spoilerstufen.
+- Gefunden/Besessen/Favorit und eigene Marker unabhängig vom Story-Fortschritt speichern.
+- Keine automatische Minimap-, Kamera- oder GPS-Erkennung der Spielfigur.
+- Spieldaten und Nutzerdaten strikt getrennt, kein erfundener Inhalt.
+
+## Geplante Architektur (noch zu bestätigen)
+- Kotlin, Jetpack Compose, Room/SQLite, lokale Volltextsuche, WorkManager für Datenupdates.
+- Kartenkomponente bevorzugt MapLibre Android; Alternativprüfung auf Grundlage zulässiger Map-Daten. Keine Kartenbibliothek festlegen, bevor Lizenz und Offline-Test geklärt sind.
+- Gemeinsames Datenmodell, Importadapter je Quelle, Validierung, Provenienz und Konfidenz je Datensatz.
+- Offline-first: nutzbare Basisdaten bei Installation; Aktualisierung kontrolliert über Internet. Keine verpflichtenden Konten oder Server.
+- Persönliche Daten auf dem Gerät; JSON-Sicherung/Import geplant.
+- Story-Modus zunächst priorisiert; Online-Daten separat modellieren, Unterstützung nicht zugesagt.
+
+## UI-Konzept
+Fünf Hauptbereiche: Home, Karte, Entdecken, Story, Mein Spiel. Zentrale Suche, Kategorien, kontextbezogene Detailseiten, Marker- und Favoritenaktionen; dunkles, eigenständiges Design ohne kopierte Rockstar-Markenassets.
+
+## Technische Grundprinzipien
+- Externe Quellen nicht zur Laufzeit als unveränderliche Wahrheit voraussetzen.
+- Quellen-/Lizenzhinweise und Status geprüft/unbestätigt je Datensatz.
+- Keine Inhalte von Drittseiten ohne nachweisbare Erlaubnis in APK oder Repo bündeln.
+- Entwicklungsphasen klein, überprüfbar, dokumentiert; Codex implementiert erst nach Auftrag.
+
+## Akzeptanzkriterien MVP
+1. APK startet auf Android und funktioniert ohne Anmeldung.
+2. Offline-Karte mit Quellenangabe zeigt importierte, lizenzierte Marker; Spielerposition kann manuell gesetzt, verändert und gelöscht werden.
+3. Suche und Kategorien führen zur Detailseite und Kartendarstellung derselben Daten-ID.
+4. Missionen lassen sich pro Profil als aktiv oder abgeschlossen markieren; Story-Hinweise respektieren Spoilerstufen.
+5. Favoriten und gefundene/gekaufte Inhalte bleiben nach App-Neustart erhalten.
+6. Import toleriert fehlende Felder, erkennt Duplikate und überschreibt niemals Nutzerdaten.
+7. Keine unüberprüften Spielinhalte werden als sicher ausgegeben.
+
+## Offen
+Lizenz- und Bildrechte, konkreter Basisdatensatz, Offline-Größe, genaue Kartenbibliothek, Datenupdates, GTA-Online-Abdeckung, deutsche Übersetzungen sowie vollständige Missionsabhängigkeiten. Siehe docs/DATA_SOURCES.md.
