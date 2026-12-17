@@ -1,24 +1,21 @@
-# Projektstatus
+# Projektstatus · 17.12.2026
 
-Stand: 17.12.2026
+**Phase 1 umgesetzt.** Installierbare Debug-APK 0.1 ab Android 8 (API 26), Ziel-API 36. Build und Bedienung siehe [README.md](README.md). Lokales Artefakt unter `app/build/outputs/apk/debug/app-debug.apk`, nicht versioniert.
 
-**Phase 0: Starterdaten verfügbar; Kartenhintergrund, Vollkatalog und tiefere Spielhilfe noch offen. Phase 1 kann mit den vorhandenen Daten und neutralem Grid starten.**
+## Umsetzung
+- Kotlin, Compose Material 3, fünf Hauptbereiche und dunkles Design. Keine Anmeldung, Internet- oder Standortberechtigung.
+- Ein Android-Modul mit getrennten Dateien für Import, Room, App-Zustand, Ansichten und Grid. Spielkatalog in game.db, Profile, Positionen und Missionsstatus in users.db. Aktive Profil-ID in lokalen Einstellungen.
+- Starterpakete aus [data/](data/README.md) mit Lizenzen und Quellen. Validierung vor transaktionalem Austausch bei geänderten Upstream-Commits. Suche über den lokalen Katalog im Speicher.
+- 55 Kategorien, 10.324 eindeutige Punkt-IDs, davon zwei Aliase. 10.322 wählbare Marker. Detailansicht mit Quellenstatus und Kartenaktion, Codes erst nach Klick. Keine Modellzuordnung aus Fundorten.
+- 5 Kapitel, 91 Hauptmissionen und 2 optionale Einträge, 23 Spielziele, 4 Cheat-Namen ohne Eingaben. Storydaten nach Freigabe sichtbar. Status pro Profil manuell wählbar.
 
-## Erledigt
-- Projektdokumentation, Architektur und UI-Konzept.
-- Upstream-Dateien von Open GTA 6 Map und Shipmind Labs abgerufen; tatsächliche JSON-Daten geparst und strukturell validiert.
-- Importfähiger Faktensnapshot: 10.324 Kartenpunkteinträge, 55 Kategorien, deutsche Labels; 849 Fahrzeugmarker, 362 Waffenmarker, 334 Safes (17 explizite Code-Meldungen), 31 Immobilien/Safehouses (21 Garagen); 8 explizite Preise, 13 Stellplatzangaben.
-- Story-Snapshot: 5 Kapitel, 91 Hauptmissionen, 2 optionale Einträge, 23 Completion-Kriterien, 4 nicht vollständig verifizierte Cheats.
-- Lizenztexte, Attribution, Commit-Referenzen, Quellmanifest und Importregeln unter data/.
-- GTA Atlas als nächster Vollkatalog-Kandidat ausgewählt; Manifest und erste JSON-Zeilen eingesehen, genaue URLs dokumentiert. Kein vollständiger GTA-Atlas-Dump.
+## Verifikation
+- JDK 21, Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21, Room 2.8.4. Clean-Build sowie `testDebugUnitTest assembleDebug lintDebug --offline` mit lokalem Cache erfolgreich.
+- 5 Tests bestanden. Snapshot und fehlerhafte Eingaben, App-Start, Room-Rollback, Reimport und Profiltrennung, Compose-Ablauf mit Suche, Detail, Karte, Position setzen/löschen und Missionsabschluss unter Robolectric API 35.
+- Lint meldet 0 Fehler und 13 Warnungen (12 Versionshinweise und ein Hinweis auf ältere Backup-Regeln trotz deaktiviertem Backup). Gradle meldet veraltete Funktionen für Gradle 9.
+- APK-Signatur v2 mit apksigner bestätigt. Paket und Start-Activity mit aapt geprüft. Alle 23 Asset-Dateien stimmen per SHA-256 mit den Originaldateien überein.
 
-## Offen
-- Kein unabhängiger In-Game-Test der Community-Daten; fehlendes Confidence-Feld bedeutet unbekannt.
-- Detaillierte Fahrzeug-/Waffen-/Immobilienkataloge, zuverlässige Missionsabhängigkeiten, gestaffelte Hinweise, vollständige Safe-Codes und echte Freischaltbedingungen.
-- Basiskarte/PMTiles noch nicht eingebunden; Rechte an konkretem Bildmaterial, Datei-/Offline-Größe und Android-Kompatibilität ausstehend.
-- Android-Code, Tests, APK und echte Update-Implementierung existieren noch nicht.
-
-## Nächster Schritt
-Codex Phase 1: Dokumentation lesen, Kotlin/Compose-Projekt, Room, Starterdatenimport, Navigation und erste lauffähige APK; neutraler Grid statt ungeprüfter Grafik. Keine vollständige Roadmap implementieren. Phase 2: rechtmäßig nutzbare Hintergrundkarte testen; GTA Atlas erst nach vollständiger Prüfung als getrenntes Datenpaket ergänzen.
-
-Siehe [data/README.md](data/README.md), [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+## Grenzen und nächster Schritt
+- Kein angeschlossenes Gerät und kein lokaler Emulator. Installation, Bedienung, Performance des dichten Grids und Kaltstart auf echter Hardware bleiben zu testen.
+- Community-Daten sind nicht unabhängig im Spiel geprüft. Keine echten Kartenbilder, automatischen Freischaltungen, gestaffelten Hinweise, externen Updates oder weiteren Provider. Quellenprüfung siehe [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+- Zuerst APK auf einem Smartphone im Flugmodus prüfen, einschließlich Profilwechsel und Neustart. Für Phase 2 Kartenrechte und Offline-Größe vor jeder Asset-Integration klären.

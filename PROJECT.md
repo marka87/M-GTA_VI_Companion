@@ -1,6 +1,6 @@
 # M-GTA VI Companion — Projektdefinition
 
-Stand: 2026-12-17. Phase: Starterdaten vorhanden, keine Android-Implementierung.
+Stand: 2026-12-17. Phase 1 mit nativer Debug-APK. Aktueller Umfang siehe STATUS.md.
 
 ## Ziel
 Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter für GTA VI. Nutzer sollen Orte, Fahrzeuge, Waffen, Garagen, Immobilien, Safes, Geheimnisse, Sammelobjekte, Aktivitäten und Missionen finden und ihren persönlichen Fortschritt pflegen. Die Story ist ein Modul unter mehreren.
@@ -15,8 +15,8 @@ Eine unabhängig entwickelte Android-APK als All-in-One-Second-Screen-Begleiter 
 - Keine automatische Minimap-, Kamera- oder GPS-Erkennung der Spielfigur.
 - Spieldaten und Nutzerdaten strikt getrennt, kein erfundener Inhalt.
 
-## Geplante Architektur (noch zu bestätigen)
-- Kotlin, Jetpack Compose, Room/SQLite, lokale Volltextsuche, WorkManager für Datenupdates.
+## Architektur
+- Kotlin, Jetpack Compose, Room/SQLite, lokaler Textfilter im Arbeitsspeicher. Volltextindex und WorkManager für spätere Datenupdates vorgesehen.
 - Kartenkomponente bevorzugt MapLibre Android; Alternativprüfung auf Grundlage zulässiger Map-Daten. Bis zur Prüfung der Basiskarte neutrales Koordinatengrid als Entwicklungsansicht.
 - Gemeinsames Datenmodell, Importadapter je Quelle, Validierung, Provenienz und Konfidenz je Datensatz.
 - Offline-first: nutzbare Basisdaten bei Installation; Aktualisierung kontrolliert über Internet. Keine verpflichtenden Konten oder Server.

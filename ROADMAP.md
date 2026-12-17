@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Starterdaten vorhanden; noch keine Software implementiert.
+Status: Phase 1 umfasst laut Auftrag auch erste Grid-, Such-, Detail- und Missionsfunktionen aus den Phasen 2–4. Die weiterführenden Aufgaben bleiben offen.
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.

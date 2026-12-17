@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+    id 'org.jetbrains.kotlin.android' version '2.2.21'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.2.21'
+    id 'com.google.devtools.ksp' version '2.3.4'
+}
+
+android {
+    namespace 'at.mgta'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'at.mgta.companion'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1'
+    }
+    testOptions.unitTests.includeAndroidResources = true
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('starter')
+}
+
+def starter = tasks.register('copyStarter', Sync) {
+    from('../data') {
+        include 'open-map/points-*.json', 'open-map/categories.json',
+                'story/chapters.json', 'story/missions.json', 'story/completion.json', 'story/cheats.json',
+                'open-map/manifest.json', 'story/manifest.json', 'open-map/LICENSE.txt', 'story/LICENSE.txt'
+    }
+    into layout.buildDirectory.dir('starter')
+}
+preBuild.dependsOn starter
+
+kotlin {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+}
+
+dependencies {
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    implementation 'androidx.compose.material3:material3:1.4.0'
+    implementation 'androidx.compose.material:material-icons-core:1.7.6'
+    implementation 'androidx.room:room-runtime:2.8.4'
+    ksp 'androidx.room:room-compiler:2.8.4'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250517'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+    testImplementation 'androidx.compose.ui:ui-test-junit4:1.9.4'
+}
