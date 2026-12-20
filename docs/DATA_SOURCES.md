@@ -65,3 +65,26 @@ Quellen und Datensatz-IDs erhalten; Confidence nicht hochstufen. Datensätze aus
 `python -I tools/check_sources.py` vergleicht die erfassten Revisionen mit dem öffentlichen Stand: Git-HEAD von Open GTA 6 Map und Shipmind, SHA-256 der acht Atlas-Dateien, Missionsliste der Databank. Ergebnis am 17.12.2026: alle Quellen unverändert (Open Map `0f16daf`, Shipmind `6afa7a5`, Atlas 8/8 Dateien gleich, Databank 59 Missionen ohne neue oder entfernte). Der Datenbestand bleibt deshalb unverändert. Missionsabhängigkeiten ab Kapitel 2, Belohnungen, Freischaltungen, Missionsorte, Safe-Codes und Cheat-Eingaben sind gegenüber 0.5 nicht erweitert, weil keine neuen belegten Angaben vorliegen.
 
 Veröffentlicht werden die Daten als Paket in diesem öffentlichen Repository (`updates/`), unter denselben Lizenzen wie in `data/`. Jedes Paket enthält die fünf Lizenzdateien, und `latest.json` nennt Quelle, Revision und Lizenz. Fremddaten ohne Weitergabeerlaubnis (Vice City API, GTA Town, Kartengrafik) bleiben ausgeschlossen.
+
+## Datenqualität 0.9.1 · Paket 1
+
+Auswertung mit PersonalTest.acquisitionCoverage über den importierten Index ohne Aliaszeilen. Katalog und Karte zählen unterschiedliche IDs, auch bei möglichen Treffern. Mehrfach bedeutet mindestens zwei verschiedene Arten. Die Spalten der Erwerbsarten überschneiden sich. Alle Angaben stammen aus der Community und wurden nicht unabhängig im Spiel bestätigt.
+
+| Kategorie | Gesamt | Bekannt | Kauf | Fund ohne Kostenzusage | Sonstige | Mehrfach | Unbekannt | Preise | Bedingungen |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Immobilien und Garagen, Katalog | 19 | 8 | 8 | 0 | 0 | 0 | 11 | 8 | 0 |
+| Immobilien und Garagen, Karte | 31 | 8 | 8 | 0 | 0 | 0 | 23 | 8 | 0 |
+| Waffen, Katalog | 198 | 194 | 76 | 150 | 5 | 36 | 4 | 65 | 5 |
+| Waffen, Karte | 362 | 247 | 0 | 247 | 0 | 0 | 115 | 0 | 0 |
+| Fahrzeuge, Katalog | 324 | 322 | 0 | 251 | 73 | 2 | 2 | 0 | 12 |
+| Fahrzeuge, Karte | 849 | 10 | 0 | 10 | 0 | 0 | 839 | 0 | 0 |
+| Sammelobjekte, Katalog | 39 | 0 | 0 | 0 | 0 | 0 | 39 | 0 | 0 |
+| Sammelobjekte, Karte | 2149 | 0 | 0 | 0 | 0 | 0 | 2149 | 0 | 0 |
+| Geld, Karte | 1501 | 0 | 0 | 0 | 0 | 0 | 1501 | 0 | 0 |
+| Geheimnisse, Karte | 665 | 0 | 0 | 0 | 0 | 0 | 665 | 0 | 0 |
+
+In **jeder Zeile** sind explizit kostenlose Funde, eindeutig zugeordnete Missionsbelohnungen, Story- und Herausforderungsfreischaltungen sowie maschinell prüfbare Missionsbedingungen jeweils 0. Bedingungen zählen Editions-, Vorbesteller- und Mitgliedschaftshinweise auch für Varianten. Die Verfügbarkeit bleibt unbekannt.
+
+- GTA Atlas und import_atlas.py liefern 401 Fund-, 76 Kauf-, 63 Diebstahl-, 24 Bonus- und 3 Missionszeilen. Letztere beschreiben Story-Ausrüstung ohne belegte Belohnung. Ammu-Nation ist in allen Kaufzeilen genannt. 11 davon ohne Preis. Bei Immobilien gilt ein positiver Objektpreis als Kaufhinweis.
+- Open GTA 6 Map belegt mit Weapon pickup und Vehicle spawn konkrete Fundarten sowie mit reportedPrice acht Garagenpreise. Ein Parkhaus unter Verkehr, ein Safehouse, ein auffälliges Fahrzeug oder ein eindeutiger Waffenname allein belegen keinen Erwerb. Dauer, Wiederholung und Nutzungsrechte sind nicht zuverlässig dokumentiert.
+- Shipmind liefert die Missions-IDs. GTA 6 Databank und import_databank.py liefern unter anderem vier reward-Texte und Missionsbeziehungen. Der Missionsabgleich liefert keine belastbare Zuordnung dieser Belohnungen zu Objekt-IDs. Die Texte bleiben bei den Missionen. Keine zusätzliche Quelle oder Rechtefreigabe.

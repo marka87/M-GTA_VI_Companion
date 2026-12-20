@@ -20,6 +20,60 @@ class PersonalTest {
     private fun point(id: String, kind: String, x: Double, y: Double) =
         Entry("open-map:$id", id, kind, null, null, x, y, id, JSONObject().put("kind", kind).toString())
 
+    @Test fun acquisitionConditionsAndBackup() {
+        val row = point("test", "weapon", 1.0, 2.0)
+        val options = acquisitions(row, JSONObject("""{"acquisitions":[
+            {"method":"PURCHASE","source":"test"},
+            {"method":"FREE_FIND","source":"test","missions":["a","b"],"description":"Spoiler"}]}"""))
+        assertNull(options.first().price)
+        assertNull(options.last().details(false))
+        assertEquals("Spoiler", options.last().details(true))
+        assertEquals(Availability.Gesperrt, options.last().state(emptyMap()))
+        val partial = mapOf("a" to Status.Erledigt)
+        assertEquals(Availability.Teilweise, options.last().state(partial))
+        val done = partial + ("b" to Status.Erledigt)
+        val f = AcquisitionFilter(setOf(Method.FREE_FIND, Method.OTHER), Availability.Verfügbar, Personal.Missing)
+        assertTrue(f.matches(options, null, done))
+        assertFalse(f.matches(options, null, partial))
+        assertFalse(f.copy(methods = setOf(Method.PURCHASE)).matches(options, null, done))
+        val mark = Mark(1, row.id, favorite = true, owned = true)
+        assertFalse(f.matches(options, mark, done))
+        val view = MapViewPrefs(filters = mapOf("map" to f))
+        val data = UserData(listOf(Profile(1, "Test")), emptyList(), listOf(mark), emptyList(), emptyList())
+        val backup = parseBackup(exportBackup(data, 1, "0.9.1", "v", 0, view))
+        assertEquals(view, backup.mapView)
+        assertEquals(data.marks, backup.data.marks)
+        assertEquals(MapViewPrefs(), MapViewPrefs.parse(view.json().apply { remove("filters") }))
+    }
+
+    @Test fun locationFiltersAndNearby() {
+        val row = point("test", "weapon", 1.0, 2.0)
+        val pickup = row.copy(id = "pickup", payload = JSONObject(row.payload).put("type", "Weapon pickup").toString())
+        val model = row.copy(id = "atlas:weapons:test", x = null, y = null,
+            payload = """{"acquisition":"Kauf","locationIds":["pickup"]}""")
+        val index = DiscoverIndex(listOf(row, pickup, model))
+        val buy = AcquisitionFilter(setOf(Method.PURCHASE))
+        assertTrue(buy.matches(index.options.getValue(model.id), null, emptyMap()))
+        assertFalse(buy.matches(index.options.getValue(index.places(model).single().id), null, emptyMap()))
+        fun nearby(method: Method) = filteredNearby(index, listOf(row, pickup), emptyList(),
+            Profile(1, "Test", 0.0, 0.0), emptyMap(), NearbyFilter(), AcquisitionFilter(setOf(method)), emptyMap())
+        assertEquals(row, nearby(Method.UNKNOWN).single().entry)
+        assertEquals(pickup, nearby(Method.FIND).single().entry)
+        assertTrue(nearby(Method.FREE_FIND).isEmpty())
+    }
+
+    @Test fun acquisitionCoverage() {
+        val index = DiscoverIndex(starter().parse())
+        index.entries.filter { !it.hidden() && index.group(it) in acquisitionGroups }
+            .groupBy { index.group(it).name + if (it.atlas()) " Katalog" else " Karte" }
+            .forEach { (name, rows) ->
+                val sets = rows.map { index.options.getValue(it.id).map { option -> option.method }.toSet() }
+                assertTrue(sets.all { it.isNotEmpty() })
+                val conditions = rows.count { row -> index.options.getValue(row.id).any { it.condition != null } }
+                println("Coverage $name conditions=$conditions ${sets.size} ${Method.entries.map { method -> sets.count { method in it } }} multi=${sets.count { it.size > 1 }} prices=${rows.count { it.id in index.prices }}")
+            }
+    }
+
     @Test fun invalidOptionalFieldsMustNotSilentlyEraseData() {
         val data = UserData(listOf(Profile(1, "Test")), emptyList(), emptyList(), emptyList(), emptyList())
         val raw = exportBackup(data, 1, "0.9.0", "v", 0)

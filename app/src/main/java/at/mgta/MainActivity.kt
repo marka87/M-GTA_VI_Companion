@@ -326,7 +326,7 @@ fun CompanionApp(lib: Library) {
                     }, open, ::locate)
                 }
             } else if (view != null) when (view!!) {
-                View.Nearby -> NearbyView(lib, lib.index, pins, player, marks, open, { pinEditing = it },
+                View.Nearby -> NearbyView(progress, lib, lib.index, pins, player, marks, open, { pinEditing = it },
                     { navigate(Page.Map) }, ::showOnMap)
                 View.History -> HistoryView(lib.index, visits, spoilers, open, { id -> lib.write { forget(player.id, id) } },
                     { lib.write { clearVisits(player.id) } })
@@ -337,10 +337,10 @@ fun CompanionApp(lib: Library) {
                 when (page) {
                     Page.Home -> Home(lib, profiles, player, play, lib.index, marks, pins, visits, spoilers, spoil, open,
                         ::locate, ::navigate, { collection = it; navigate(Page.Player) }, { view = it }) { pinEditing = it }
-                    Page.Map -> GridMap(rows, lib.locationFilter, target, focusRequest, player, marks, lib.maps,
+                    Page.Map -> GridMap(lib.index, progress, rows, lib.locationFilter, target, focusRequest, player, marks, lib.maps,
                         { target = null; lib.locationFilter = null }, { lib.write { move(it) } }, open, { info = true },
                         { mark -> lib.write { save(mark) } }, pins, { pin -> lib.write { save(pin) } }, { pin -> lib.write { remove(pin) } })
-                    Page.Search -> Discovery(lib.index, query, { query = it }, spoilers, spoil, player,
+                    Page.Search -> Discovery(lib.maps, progress, lib.index, query, { query = it }, spoilers, spoil, player,
                         marks, open) { ids ->
                         if (lib.lastSearch != ids) {
                             lib.lastSearch = ids

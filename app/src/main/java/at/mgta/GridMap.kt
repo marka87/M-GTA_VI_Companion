@@ -110,7 +110,7 @@ fun nearest(points: List<Entry>, pos: Offset) = points.sortedBy { (it.point() - 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: String?, request: Int,
+fun ColumnScope.GridMap(index: DiscoverIndex, progress: Map<String, Status>, results: List<Entry>, search: Set<String>?, target: String?, request: Int,
             player: Profile, marks: Map<String, Mark>, maps: MapPackages, reset: () -> Unit,
             move: (Profile) -> Unit, open: (Entry) -> Unit, info: () -> Unit,
             updateMark: (Mark) -> Unit, pins: List<Pin> = emptyList(), savePin: (Pin) -> Unit = {}, deletePin: (Pin) -> Unit = {}) {
@@ -121,10 +121,11 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
     var hide by remember { mutableStateOf(maps.view.hide) }
     var query by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(request) { if (target != null) query = "" }
-    val points = remember(all, selected, hide, marks, search, target, query) {
+    val acquisition = maps.view.filters["map"]
+    val points = remember(acquisition, index, progress, all, selected, hide, marks, search, target, query) {
         all.filter { row ->
             val mark = marks[row.id]
-            row.id == target || row.title.contains(query.trim(), ignoreCase = true) && (if (search != null && target == null) row.id in search
+            row.id == target || (acquisition == null || acquisition.matches(index.options[row.id].orEmpty(), mark, progress)) && row.title.contains(query.trim(), ignoreCase = true) && (if (search != null && target == null) row.id in search
                 else groups[row.category] in selected) && (!hide || mark?.found != true && mark?.completed != true)
         }
     }
@@ -171,12 +172,12 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
     var filters by rememberSaveable { mutableStateOf(false) }
     // A detail focus or a search is temporary and must not overwrite the normal map.
     DisposableEffect(custom) {
-        onDispose { if (!custom) maps.saveView(MapViewPrefs(selected, hide, showPins, x, y, zoom)) }
+        onDispose { if (!custom) maps.saveView(MapViewPrefs(selected, hide, showPins, x, y, zoom, filters = maps.view.filters)) }
     }
     LaunchedEffect(custom, selected, hide, showPins, x, y, zoom) {
         if (!custom) {
             kotlinx.coroutines.delay(250)
-            maps.saveView(MapViewPrefs(selected, hide, showPins, x, y, zoom))
+            maps.saveView(MapViewPrefs(selected, hide, showPins, x, y, zoom, filters = maps.view.filters))
         }
     }
     fun choose(next: List<Group>) {
@@ -227,6 +228,7 @@ fun ColumnScope.GridMap(results: List<Entry>, search: Set<String>?, target: Stri
             title = { Text("Kartenfilter") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
+                    AcquisitionControls(maps, "map") { if (target != null) reset() }
                     Caption("Karte gedrückt halten, um die Position oder einen Marker zu setzen.")
                     FlowRow(horizontalArrangement = gap) {
                         FilterChip(!custom && selected.size == available.size, { choose(available) }, { Text("Alle") })

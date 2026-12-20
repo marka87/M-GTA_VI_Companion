@@ -1,3 +1,11 @@
+# Projektstatus · 20.12.2026
+
+**0.9.1 (11) · Testversion** · [APK direkt herunterladen](https://github.com/marka87/M-GTA_VI_Companion/releases/download/v0.9.1/M-GTA-VI-Companion-0.9.1.apk)
+
+Erwerbsarten, Verfügbarkeit und persönlicher Status sind getrennt. Entdecken, Karte und Smart Nearby speichern ihre neuen Filter separat. 36 Waffen und 2 Fahrzeuge im Katalog haben mehrere Arten. [Datenbericht](docs/DATA_SOURCES.md) mit offenen Fragen zu Kosten, Freischaltungen und Besitzdauer. Keine neuen Spieldaten oder Migrationen. Feature- und Design-Freeze wieder aktiv.
+
+49/49 Tests bestanden. Lint meldet zwei Warnungen und keine Fehler. Testsignatur geprüft. Keine Geräteprüfung möglich. [Prüfprotokoll](docs/RELEASE_CHECKLIST.md).
+
 # Projektstatus · 17.12.2026
 
 **Phase 8 · 0.9.0 (10) · RC-Prüfstand mit Testsignatur**

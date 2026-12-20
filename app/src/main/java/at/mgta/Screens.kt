@@ -115,9 +115,29 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
         Text(item.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black,
             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
         if (item.x != null) {
-            State("?", Availability.Unbekannt.label, Tone.Neutral)
+            if (group !in acquisitionGroups) State("?", Availability.Unbekannt.label, Tone.Neutral)
             item.distance(player)?.let { State("◎", "${closeness(it).label} · Abstand %.1f (relativ)".format(it), Tone.Neutral) }
             Button(onClick = { locate(item) }) { Text("Auf Karte zeigen") }
+        }
+        if (!item.hidden() && group in acquisitionGroups) Section("Erwerbsmöglichkeiten") {
+            val options = index.options.getValue(item.id)
+            if (options.all { it.method == Method.UNKNOWN }) {
+                Caption("Erwerbsart noch nicht dokumentiert.")
+                Caption(options.first().state(play.progress).label)
+            } else {
+                Caption("Community-Angaben · nicht unabhängig im Spiel bestätigt")
+                options.forEach { option ->
+                    Field(option.variant ?: option.method.label, listOfNotNull(
+                        option.price?.let { "${option.currency.orEmpty()}${it.toBigDecimal().stripTrailingZeros().toPlainString()}" },
+                        option.state(play.progress).label, option.details(player.spoilers || reveal)
+                    ).joinToString(" · "))
+                }
+                if (player.spoilers || reveal) options.flatMap { it.missions }.distinct().forEach { id ->
+                    index.entry(id)?.let { mission -> TextButton({ open(mission) }) { Text(mission.title) } }
+                }
+                if (!player.spoilers && options.any { it.description != null || it.missions.isNotEmpty() || it.condition != null || it.place != null })
+                    TextButton({ reveal = !reveal }) { Text(if (reveal) "Details verbergen" else "Details anzeigen · Spoiler") }
+            }
         }
         val mark = marks[item.id] ?: Mark(player.id, item.id)
         FlowRow(horizontalArrangement = gap) {
@@ -162,7 +182,7 @@ fun Details(item: Entry, info: () -> Unit, index: DiscoverIndex, player: Profile
                 data.value("price")?.let { "Gemeldeter Preis" to it },
                 data.value("reportedParkingSpots")?.let { "Gemeldete Stellplätze" to it })
             if (facts.isNotEmpty()) Section("Informationen") { facts.forEach { (label, value) -> Field(label, value) } }
-            val hints = mapOf("acquisition" to "Erwerb", "requires" to "Voraussetzungen",
+            val hints = mapOf("requires" to "Voraussetzungen",
                 "location" to "Standort", "hint" to "Hinweis").filterKeys { data.value(it) != null }
             if (hints.isNotEmpty()) Section("Hinweise") {
                 OutlinedButton(onClick = { reveal = !reveal }) {

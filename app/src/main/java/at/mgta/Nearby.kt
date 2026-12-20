@@ -66,13 +66,32 @@ fun rankNearby(points: List<Entry>, group: (Entry) -> Group, pins: List<Pin>, pl
     }, { it.distance }))
 }
 
+fun filteredNearby(index: DiscoverIndex, points: List<Entry>, pins: List<Pin>, player: Profile,
+                   marks: Map<String, Mark>, filter: NearbyFilter, acquisition: AcquisitionFilter?,
+                   progress: Map<String, Status>): List<Spot> {
+    val active = acquisition?.takeUnless { it == AcquisitionFilter() }
+    val selected = if (active == null) points else points.filter {
+        active.matches(index.options.getValue(it.id), marks[it.id], progress)
+    }
+    return rankNearby(selected, index::group, if (active != null) emptyList() else pins, player, marks, filter) { row ->
+        val options = index.options.getValue(row.id)
+        if (options.size == 1) return@rankNearby options.first().state(progress)
+        options.filter { acquisition == null ||
+            acquisition.matches(listOf(it), marks[row.id], progress) }
+            .map { it.state(progress) }.minBy { it.ordinal }
+    }
+}
+
 /** Ranks off the main thread; over 10 000 points stay responsive. */
 @Composable
 fun rememberNearby(index: DiscoverIndex, pins: List<Pin>, player: Profile, marks: Map<String, Mark>,
-                   filter: NearbyFilter): List<Spot>? {
+                   filter: NearbyFilter, acquisition: AcquisitionFilter? = null,
+                   progress: Map<String, Status> = emptyMap()): List<Spot>? {
     val points = remember(index) { index.entries.filter { it.x != null } }
-    val result by produceState<List<Spot>?>(null, points, pins, player.x, player.y, marks, filter) {
-        value = withContext(Dispatchers.Default) { rankNearby(points, index::group, pins, player, marks, filter) }
+    val result by produceState<List<Spot>?>(null, points, pins, player.x, player.y, marks, filter, acquisition, progress) {
+        value = withContext(Dispatchers.Default) {
+            filteredNearby(index, points, pins, player, marks, filter, acquisition, progress)
+        }
     }
     return result
 }
@@ -94,9 +113,11 @@ fun SpotTile(spot: Spot, marks: Map<String, Mark>, open: (Entry) -> Unit, pin: (
 }
 
 @Composable
-fun NearbyView(lib: Library, index: DiscoverIndex, pins: List<Pin>, player: Profile, marks: Map<String, Mark>,
+fun NearbyView(progress: Map<String, Status>, lib: Library, index: DiscoverIndex, pins: List<Pin>, player: Profile, marks: Map<String, Mark>,
                open: (Entry) -> Unit, pin: (Pin) -> Unit, position: () -> Unit, map: (Set<String>) -> Unit) {
-    val filter = lib.nearby
+    val acquisition = lib.maps.view.filters["nearby"]
+    val showDone = acquisition?.personal in setOf(Personal.Found, Personal.Owned, Personal.Done)
+    val filter = if (showDone) lib.nearby.copy(hideDone = false) else lib.nearby
     fun set(next: NearbyFilter) { lib.nearby = next }
     if (player.x == null) {
         Column(verticalArrangement = gap) {
@@ -105,13 +126,14 @@ fun NearbyView(lib: Library, index: DiscoverIndex, pins: List<Pin>, player: Prof
         }
         return
     }
-    val spots = rememberNearby(index, pins, player, marks, filter)
+    val spots = rememberNearby(index, pins, player, marks, filter, acquisition, progress)
     LazyColumn(verticalArrangement = gap, contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Column(verticalArrangement = gap) {
+                AcquisitionControls(lib.maps, "nearby")
                 Caption("Position ${player.coordinates()} · relative Grid-Einheiten, keine Meter oder Fahrzeiten.")
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = gap) {
-                    FilterChip(filter.hideDone, { set(filter.copy(hideDone = !filter.hideDone)) }, { Text("Erledigte ausblenden") })
+                    if (!showDone) FilterChip(filter.hideDone, { set(filter.copy(hideDone = !filter.hideDone)) }, { Text("Erledigte ausblenden") })
                     FilterChip(filter.favoritesFirst, { set(filter.copy(favoritesFirst = !filter.favoritesFirst)) }, { Text("★ zuerst") })
                     FilterChip(filter.favoritesOnly, { set(filter.copy(favoritesOnly = !filter.favoritesOnly)) }, { Text("Nur ★") })
                     FilterChip(filter.pins, { set(filter.copy(pins = !filter.pins)) }, { Text("◆ Eigene Marker") })

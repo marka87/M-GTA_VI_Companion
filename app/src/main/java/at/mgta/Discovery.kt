@@ -36,6 +36,7 @@ class DiscoverIndex(rows: List<Entry>) {
     /** Searchable rows; exactly matched duplicates of Story missions are merged into the Shipmind mission. */
     val entries = all.filterNot { counterparts[it.id]?.second == "exact" }
     private val groups = mutableMapOf<String, Group>()
+    val options = mutableMapOf<String, List<Acquisition>>()
     val prices = mutableMapOf<String, Double>()
     private val types = mutableMapOf<String, String>()
     private val places = mutableMapOf<String, List<Entry>>()
@@ -45,8 +46,10 @@ class DiscoverIndex(rows: List<Entry>) {
         for (row in entries) {
             val data = JSONObject(row.payload)
             val group = if (row.x != null) groupFor(data.getString("kind")) else row.group()
-            (data.value("price") ?: data.value("reportedPrice"))?.toDoubleOrNull()?.let { prices[row.id] = it }
             groups[row.id] = group
+            val methods = acquisitions(row, data)
+            options[row.id] = methods
+            methods.mapNotNull { it.price }.minOrNull()?.let { prices[row.id] = it }
             types[row.id] = when {
                 row.x == null -> data.value("type")?.fieldLabel() ?: row.category
                 group in ownable -> data.value("typeDe") ?: data.value("type") ?: row.category
@@ -83,9 +86,11 @@ class DiscoverIndex(rows: List<Entry>) {
 }
 
 @Composable
-fun ResultTile(row: Entry, player: Profile, mark: Mark?, open: (Entry) -> Unit) {
+fun ResultTile(row: Entry, player: Profile, mark: Mark?, open: (Entry) -> Unit, options: List<Acquisition>? = null) {
     val data = remember(row) { JSONObject(row.payload) }
-    val subtitle = listOfNotNull(row.category.takeUnless { it == row.title },
+    val subtitle = listOfNotNull(
+        options?.map { it.method.label }?.distinct()?.joinToString(" / "),
+        row.category.takeUnless { it == row.title },
         data.value("area") ?: data.value("region"),
         data.value("typeDe") ?: data.value("type")?.fieldLabel(),
         row.distance(player)?.let { "Abstand %.2f (relativ)".format(it) },
@@ -96,7 +101,7 @@ fun ResultTile(row: Entry, player: Profile, mark: Mark?, open: (Entry) -> Unit) 
 }
 
 @Composable
-fun Discovery(index: DiscoverIndex, query: String, edit: (String) -> Unit, spoilers: Boolean,
+fun Discovery(maps: MapPackages, progress: Map<String, Status>, index: DiscoverIndex, query: String, edit: (String) -> Unit, spoilers: Boolean,
               change: (Boolean) -> Unit, player: Profile, marks: Map<String, Mark>,
               open: (Entry) -> Unit, mapFilter: (Set<String>?) -> Unit) {
     var group by rememberSaveable { mutableStateOf<Group?>(null) }
@@ -120,30 +125,38 @@ fun Discovery(index: DiscoverIndex, query: String, edit: (String) -> Unit, spoil
     }
     val choices = remember(results) { if (group == null) emptyMap() else results.groupBy(index::subtype).toSortedMap() }
     val browsing = query.isBlank() && type == null && choices.size > 1
+    val relevant = group in acquisitionGroups || group == null && !root
+    val filter = if (relevant) maps.view.filters["discover"]?.takeUnless { it == AcquisitionFilter() } else null
     val modes = remember(results, player) {
         buildList {
             add("A–Z")
             add("Z–A")
             if (player.x != null && results.any { it.x != null }) add("Nähe")
-            if (results.any { it.id in index.prices }) add("Preis ↑")
+            if (results.any { it.id in index.prices }) addAll(listOf("Preis ↑", "Preis ↓"))
+            add("Fortschritt")
         }
     }
     val selectedSort = sort.takeIf { it in modes } ?: modes.first()
-    val visible = remember(results, pending, marks, player, selectedSort, root, browsing) {
-        if (root || browsing) return@remember results
-        val list = if (!pending) results else results.filter {
+    val visible = remember(results, pending, marks, player, selectedSort, root, browsing, filter, progress) {
+        if (root) return@remember results
+        val list = results.filter {
+            if (filter != null && !filter.matches(index.options.getValue(it.id), marks[it.id], progress)) return@filter false
+            if (!pending) return@filter true
             val state = marks[it.id]
             state == null || !(state.found || state.owned || state.completed)
         }
         when (selectedSort) {
             "Nähe" -> list.sortedBy { it.distance(player) ?: Double.MAX_VALUE }
+            "Fortschritt" -> list.sortedByDescending { marks[it.id]?.run { owned || completed || found } == true }
+            "Preis ↓" -> list.sortedByDescending { index.prices[it.id] ?: Double.NEGATIVE_INFINITY }
             "Preis ↑" -> list.sortedBy { index.prices[it.id] ?: Double.MAX_VALUE }
             "Z–A" -> list.sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title })
             else -> list.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
         }
     }
-    LaunchedEffect(visible, root) {
+    LaunchedEffect(visible, root, filter, marks, progress) {
         mapFilter(if (root) null else visible.flatMap { if (it.x != null) listOf(it) else index.places(it) }
+            .filter { filter == null || filter.matches(index.options.getValue(it.id), marks[it.id], progress) }
             .mapTo(mutableSetOf()) { it.id })
     }
     if (root) Sunset("Entdecken")
@@ -173,8 +186,10 @@ fun Discovery(index: DiscoverIndex, query: String, edit: (String) -> Unit, spoil
                 return@LazyColumn
             }
             item { TextButton(onClick = ::back) { Text("‹ " + (type ?: group?.label ?: "Alle Kategorien")) } }
+            if (relevant) item { AcquisitionControls(maps, "discover") }
             if (browsing) {
-                choices.forEach { (name, list) ->
+                if (visible.isEmpty()) item { Caption("Keine passenden Einträge.") }
+                visible.groupBy(index::subtype).toSortedMap().forEach { (name, list) ->
                     item { Tile(name, "${list.size} Einträge", group) { type = name } }
                 }
                 return@LazyColumn
@@ -190,7 +205,8 @@ fun Discovery(index: DiscoverIndex, query: String, edit: (String) -> Unit, spoil
             }
             visible.groupBy(index::section).forEach { (section, rows) ->
                 item { Heading("$section · ${rows.size}") }
-                items(rows, key = { it.id }) { row -> ResultTile(row, player, marks[row.id], open) }
+                items(rows, key = { it.id }) { row -> ResultTile(row, player, marks[row.id], open,
+                    index.options[row.id]?.takeIf { index.group(row) in acquisitionGroups && !row.hidden() }) }
             }
         }
     }

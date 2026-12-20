@@ -62,3 +62,11 @@ Siehe [data/README.md](../data/README.md). Die Starterdaten sind ein reiner Posi
 ## Datenpakete (0.6)
 
 Spieldaten sind ein versioniertes Paket: `data/pack.json` (packVersion, dataSchema, minAppVersion, Quellen mit Revision und Lizenz, Übersetzungsstand, Änderungen, SHA-256 jeder Datei) und die gelisteten Dateien. Mitgeliefert in der APK, heruntergeladen und lokal importiert gilt dieselbe Struktur mit demselben Importer (`Starter`). `game.db` speichert als Datenversion die Quellrevisionen plus die Prüfsumme von `pack.json`. Jede Dateiänderung löst so genau einen Neuimport aus. `users.db` bleibt Version 3 und wird von Datenupdates nie geändert. Format, Prüfungen und Startregeln stehen in [DATA_UPDATES.md](DATA_UPDATES.md).
+
+## Erwerb und Verfügbarkeit ab 0.9.1
+
+Der DiscoverIndex bildet pro stabiler Eintrags-ID eine Liste von Acquisition ab. Kartenpunkte sind eigenständige ItemLocations. Mögliche Katalogtreffer übertragen weder Kaufpreis noch Erwerbsart oder Besitz. FIND bezeichnet eine Fundangabe ohne Kostenzusage. FREE_FIND erfordert einen expliziten Beleg. Für die Filter genügt eine passende Option, die sowohl die gewählte Art als auch die Verfügbarkeit erfüllt. Der persönliche Status kommt ausschließlich aus Mark.
+
+Das optionale JSON-Feld acquisitions ist ein Array. Jede Option enthält method (PURCHASE, FIND, FREE_FIND, MISSION_REWARD, STORY_UNLOCK, CHALLENGE_REWARD, OTHER oder UNKNOWN) und source (Quellenreferenz). Optional sind quality, price (nichtnegativ, nur für Kauf), currency, place, description, condition, missions (Shipmind-IDs) und availability (Verfügbar, Teilweise, Gesperrt, Unbekannt). missions darf nur vollständige belegte Voraussetzungssätze enthalten. Alle erledigt ergibt verfügbar, einige teilweise, keine gesperrt. Ohne Missionsliste gilt der dokumentierte Status, standardmäßig unbekannt. Freitext und Kapitel lösen keine Freischaltung aus.
+
+Die geräteweiten Filter liegen je Ansicht unter mapView.filters im bestehenden JSON-Backup. Fehlende Filter lassen alle Einträge zu. Room, Profile und Fortschritt bleiben unverändert.

@@ -1,6 +1,8 @@
 # Roadmap
 
-Status: Phase 8 · 0.9.0 im RC-Test. Design Freeze aktiv. Es gilt ein **Feature Freeze**: keine großen funktionalen Erweiterungen ohne ausdrücklichen Auftrag. Offen bleiben die Sichtprüfung auf dem Gerät, der exakte Fundortabgleich und die Rechtefreigabe für eine Basiskarte.
+Status: Phase 8 · 0.9.1 im RC-Test. Design Freeze aktiv. Es gilt ein **Feature Freeze**: keine großen funktionalen Erweiterungen ohne ausdrücklichen Auftrag. Offen bleiben die Sichtprüfung auf dem Gerät, der exakte Fundortabgleich und die Rechtefreigabe für eine Basiskarte.
+Die genehmigte Ausnahme für Erwerbsfilter und Verfügbarkeit ist umgesetzt. Der Freeze gilt wieder. Offene Datenlücken siehe [Quellenbericht](docs/DATA_SOURCES.md).
+
 
 ## Phase 0 — Quellen und Rechte
 - Datenprovider, Endpunkte, Attribution, Lizenz, Offline-Redistribution prüfen.

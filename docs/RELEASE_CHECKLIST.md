@@ -1,3 +1,10 @@
+# Prüfstand 0.9.1 · 20.12.2026
+
+- [x] 10 gezielte PersonalTest-Tests. Abschließend gradlew.bat --offline :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --continue erfolgreich. 49/49 Tests einschließlich Sicherung, Import und Navigation. Lint ohne Fehler, bekannte Warnungen zu Gradle-Version und Speicherplatz.
+- [x] python -I tools/build_pack.py --check meldet Paket 1 aktuell.
+- [x] aapt bestätigt at.mgta.companion 0.9.1 (11). apksigner bestätigt den Testschlüssel aus SIGNING.md. APK-SHA-256 9d41d4abf08090bccd0120c68b63d6152468628122006d86b1e5f5fc7e27bb55.
+- [ ] Kein Gerät in adb devices. Update über 0.9.0, Filterkombinationen, Sicherung und Wiederherstellung sowie Kartenansicht auf Android praktisch prüfen. Stabile Freigabe offen.
+
 # RC-Prüfung 0.9.0 · 17.12.2026
 
 **Stand** · Technischer Prüfbuild. Geräteabnahme und Freigabe durch den Nutzer offen.

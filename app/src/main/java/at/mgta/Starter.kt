@@ -106,6 +106,14 @@ class Starter(private val read: (String) -> String) {
             databankEntries(databank, read("databank/missions.json"))
         val translated = translations.apply(linkMissions(all, JSONObject(missionMap), notes))
         require(translated.map { it.id }.toSet().size == translated.size && translated.all { it.category.isNotBlank() })
+        val missionIds = missions.map { it.getString("id") }.toSet()
+        for (row in translated) if ("\"acquisitions\"" in row.payload) {
+            val payload = JSONObject(row.payload)
+            payload.getJSONArray("acquisitions")
+            require(acquisitions(row, payload).all { missionIds.containsAll(it.missions) }) {
+                "Unbekannte Missionsreferenz bei ${row.id}"
+            }
+        }
         return translated
     }
 }

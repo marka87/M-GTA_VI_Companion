@@ -1,8 +1,10 @@
 # M-GTA VI Companion
 
-Inoffizieller, unabhängiger Android-Spielbegleiter für GTA VI. Keine Verbindung zu Rockstar Games oder Take-Two. Der [RC-Prüfstand 0.9.0](docs/RELEASE_CHECKLIST.md) läuft lokal ab Android 8.0 und braucht kein Internet. Nur die Datenupdates nutzen es auf Knopfdruck. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+Inoffizieller, unabhängiger Android-Spielbegleiter für GTA VI. Keine Verbindung zu Rockstar Games oder Take-Two. Der [Prüfstand 0.9.1](docs/RELEASE_CHECKLIST.md) läuft lokal ab Android 8.0 und braucht kein Internet. Nur die Datenupdates nutzen es auf Knopfdruck. Der aktuelle Umfang steht in [STATUS.md](STATUS.md).
+**Erwerb & Status** in Entdecken, Kartenfilter und Smart Nearby speichert die Auswahl je Ansicht. Mehrere Arten gelten alternativ. Verfügbarkeit und persönliche Markierung müssen zusätzlich passen. Fund / Spawn sagt nichts über Kosten oder dauerhaften Besitz aus. Die [Datenabdeckung](docs/DATA_SOURCES.md) erklärt leere Filterergebnisse.
 
-[Designsystem](docs/DESIGN.md) · VersionCode 10. Vor einer Update-Installation das Zertifikat mit dem bisherigen Build vergleichen. Das direkte Update von 0.7 auf 0.7.1 wurde auf dem Testgerät bestätigt.
+
+[Designsystem](docs/DESIGN.md) · VersionCode 11. Vor einer Update-Installation das Zertifikat mit dem bisherigen Build vergleichen. Das direkte Update von 0.7 auf 0.7.1 wurde auf dem Testgerät bestätigt.
 
 ## Debug-Build unter Windows
 

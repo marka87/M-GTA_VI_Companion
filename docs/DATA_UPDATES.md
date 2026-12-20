@@ -104,3 +104,7 @@ Die INTERNET-Berechtigung dient nur den Schaltflächen **Nach Updates suchen** u
 7. Ältere Pakete unter `updates/packs/` dürfen entfernt werden, sobald niemand mehr auf sie verweist. Ein Rollback in der App nutzt die lokale Kopie.
 
 Ändert sich das Datenlayout so, dass ältere Apps es nicht lesen können, `DATA_SCHEMA` in `Packs.kt` und `build_pack.py` gemeinsam erhöhen. Braucht ein Paket eine neuere App, `MIN_APP` erhöhen.
+
+## Kompatibilität mit 0.9.1
+
+Paket 1 bleibt unverändert. Die App wertet vorhandene Felder lokal aus. Ohne dokumentierte Erwerbsmöglichkeit gilt UNKNOWN. Für zukünftige Pakete mit dem optionalen Feld acquisitions gilt das [Datenmodell](DATA_MODEL.md). Der Import prüft die Methoden und Missionsreferenzen. Für Pakete, die diese neue Auswertung voraussetzen, minAppVersion auf mindestens 11 setzen. Beim Rollback wird der Index aus den jeweils aktiven Daten erstellt. Filter und Fortschritt verbleiben in den Nutzerdaten.

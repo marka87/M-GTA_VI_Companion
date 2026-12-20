@@ -41,8 +41,8 @@ class MapPackages(context: Context) {
         active = installed.find { it.minZoom >= 0 && it.file.name == prefs.getString("active", null) }
     }
 
-    var view = prefs.getString("view", null)?.let { runCatching { MapViewPrefs.parse(JSONObject(it)) }.getOrNull() }
-        ?: MapViewPrefs()
+    var view by mutableStateOf(prefs.getString("view", null)?.let { runCatching { MapViewPrefs.parse(JSONObject(it)) }.getOrNull() }
+        ?: MapViewPrefs())
         private set
 
     fun saveView(next: MapViewPrefs) {
@@ -215,10 +215,12 @@ fun MapManagement(maps: MapPackages) {
 /** Global map controls. The layer is a local package ID, never a path to open. */
 data class MapViewPrefs(
     val groups: List<Group> = Group.entries.drop(2), val hide: Boolean = false, val pins: Boolean = true,
-    val x: Float = 512f, val y: Float = 512f, val zoom: Float = 0f, val layer: String? = null
+    val x: Float = 512f, val y: Float = 512f, val zoom: Float = 0f, val layer: String? = null,
+    val filters: Map<String, AcquisitionFilter> = emptyMap()
 ) {
     fun json() = JSONObject().put("groups", org.json.JSONArray(groups.map { it.name }))
         .put("hide", hide).put("pins", pins).put("x", x).put("y", y).put("zoom", zoom).put("layer", layer)
+        .put("filters", JSONObject(filters.mapValues { it.value.json() }))
 
     companion object {
         fun parse(o: JSONObject): MapViewPrefs {
@@ -229,7 +231,10 @@ data class MapViewPrefs(
             val y = o.getDouble("y").toFloat()
             val zoom = o.getDouble("zoom").toFloat()
             require(x in 0f..1024f && y in 0f..1024f && (zoom == 0f || zoom in 1f..256f)) { "Ungültige Kartenansicht" }
-            return MapViewPrefs(groups, o.getBoolean("hide"), o.getBoolean("pins"), x, y, zoom, o.optString("layer").ifBlank { null })
+            return MapViewPrefs(groups, o.getBoolean("hide"), o.getBoolean("pins"), x, y, zoom, o.optString("layer").ifBlank { null },
+                o.optJSONObject("filters")?.let { filters ->
+                    filters.keys().asSequence().associateWith { AcquisitionFilter.parse(filters.getJSONObject(it)) }
+                }.orEmpty())
         }
     }
 }
